@@ -115,7 +115,7 @@ function playerThrow() {
             }
             
             let score = isP1 ? currentMatch.p1Score : currentMatch.p2Score;
-            let isDIDO = activeTournament && activeTournament.format === 'DIDO';
+            const isDIDO = !currentMatch.isSpectatorExhibition && activeTournament?.format === 'DIDO';
             let dartsLeft = 3 - currentMatch.dartsThrown;
             const aiPlayer = currentMatch.isDoubles
                 ? getDoublesCurrentThrower(isP1)
@@ -133,7 +133,8 @@ function playerThrow() {
             if (currentMatch.isTournament && !currentMatch.isDoubles && typeof getWorldMastersMatchRatings === 'function') {
                 aiStats = getWorldMastersMatchRatings(aiPlayer, aiStats);
             }
-            const tournamentForm = currentMatch.isSpectator && typeof getTournamentSimulationForm === 'function'
+            const tournamentForm = currentMatch.isSpectator && !currentMatch.isSpectatorExhibition
+                && typeof getTournamentSimulationForm === 'function'
                 ? getTournamentSimulationForm(aiPlayer)
                 : 0;
             aiStats.scoring = (Number(aiStats.scoring) || 0) + tournamentForm;

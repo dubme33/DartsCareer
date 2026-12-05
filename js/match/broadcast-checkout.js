@@ -27,9 +27,12 @@ var matchBroadcastCheckout = (function () {
         const match = /^([TD]?)([1-9]|1\d|20)$/.exec(token);
         return match ? Number(match[2]) * (match[1] === 'T' ? 3 : match[1] === 'D' ? 2 : 1) : NaN;
     }
+    function usesMasterOut() {
+        return (typeof currentMatch === 'undefined' || !currentMatch?.isSpectatorExhibition)
+            && typeof activeTournament !== 'undefined' && activeTournament?.format === 'masterOut';
+    }
     function route(score, dartsLeft = 3) {
-        if (typeof activeTournament !== 'undefined' && activeTournament?.format === 'masterOut'
-            && typeof getMasterOutCheckoutRoute === 'function') {
+        if (usesMasterOut() && typeof getMasterOutCheckoutRoute === 'function') {
             return getMasterOutCheckoutRoute(score,dartsLeft).map(aim => aim.sector===25 ? 'BULL'
                 : `${aim.mult===3?'T':aim.mult===2?'D':''}${aim.sector}`);
         }
@@ -60,7 +63,7 @@ var matchBroadcastCheckout = (function () {
     function nineDartPossible(score, dartsThrownInLeg) {
         if (!Number.isInteger(score) || !Number.isInteger(dartsThrownInLeg)
             || dartsThrownInLeg < 3 || dartsThrownInLeg >= 9) return false;
-        if (typeof activeTournament !== 'undefined' && activeTournament?.format === 'masterOut') {
+        if (usesMasterOut()) {
             if (!masterOutNineDartFinishes) {
                 masterOutNineDartFinishes = [new Set(),new Set([...finishes.map(finish => finish.points),
                     ...Array.from({length:20},(_,i)=>(i+1)*3)])];

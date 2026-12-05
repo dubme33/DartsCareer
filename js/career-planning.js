@@ -34,6 +34,7 @@ const CAREER_PLANNING_TEXT = {
     ukOpenChallenge16: ['TOP 16 Rising Stars bez karty — start od Last 160', 'Rising Stars Top 16 without Tour Cards — enter at Last 160', 'Top 16 Rising Stars ohne Tour Card — Einstieg bei Last 160', 'Top 16 Rising Stars zonder Tour Card — instroom bij Last 160'],
     ukOpenDevelopment16: ['TOP 16 Future Champions bez karty — start od Last 160', 'Future Champions Top 16 without Tour Cards — enter at Last 160', 'Top 16 Future Champions ohne Tour Card — Einstieg bei Last 160', 'Top 16 Future Champions zonder Tour Card — instroom bij Last 160'],
     ukOpenNote: ['UK Open obejmuje 128 posiadaczy kart PDC według ich kolejności w OOM oraz po 16 najwyżej sklasyfikowanych graczy bez karty z Rising Stars i Future Champions. Zawodnik spełniający obie ścieżki zajmuje jedno miejsce, a druga tabela przekazuje miejsce kolejnej uprawnionej osobie.', 'The UK Open field contains 128 Tour Card holders in OOM order plus the highest-ranked 16 non-card players from both Rising Stars and Future Champions. A player qualifying through both routes takes one place and the second ranking passes its place to the next eligible player.', 'Das UK-Open-Feld umfasst 128 Tour-Card-Inhaber nach OOM sowie je 16 bestplatzierte Spieler ohne Karte aus Rising Stars und Future Champions. Wer beide Wege erfüllt, belegt nur einen Platz; die zweite Rangliste rückt nach.', 'Het UK Open-veld bestaat uit 128 Tour Card-houders volgens de OOM plus de beste 16 spelers zonder kaart uit zowel Rising Stars als Future Champions. Wie via beide routes kwalificeert, bezet één plek; de andere ranglijst schuift door.'],
+    ukOpenPreviousSeasonNote: ['Od 2027 po 16 miejsc z każdego cyklu pobocznego przypada graczom bez karty według końcowych klasyfikacji poprzedniego sezonu. Podwójny awans zwalnia miejsce dla kolejnego uprawnionego zawodnika.', 'From 2027, each secondary-tour route uses the previous season’s final standings for 16 non-card places. A duplicate qualifier passes a place to the next eligible player.', 'Ab 2027 zählen für je 16 Plätze ohne Tour Card die Abschlusstabellen der beiden Nebenserien aus der Vorsaison. Bei doppelter Qualifikation rückt der nächste berechtigte Spieler nach.', 'Vanaf 2027 tellen de eindstanden van het vorige seizoen voor 16 plekken zonder Tour Card per neventour. Bij dubbele kwalificatie schuift een plek door naar de volgende speelgerechtigde speler.'],
     reserves: ['Uzupełnienie: zawodnicy bez karty według OOM', 'Reserves: non-card players by OOM', 'Nachrücker ohne Tour Card nach OOM', 'Reserves zonder Tour Card volgens OOM'],
     etReserves: ['Lista rezerwowa European Tour', 'European Tour reserve list', 'European-Tour-Nachrückerliste', 'European Tour-reservelijst'],
     etReserveButton: ['Lista rezerwowa', 'Reserve list', 'Nachrückerliste', 'Reservelijst'],
@@ -77,7 +78,7 @@ const CAREER_PLANNING_TEXT = {
     slamNote: ['Grand Slam ma 40 miejsc bezpośrednich i 8 z kwalifikatora kartowiczów. Powtarzający się zawodnik zajmuje tylko jedno miejsce. Braki uzupełniają najpierw zwycięzcy European Tour, potem Players Championship; przy równej liczbie zwycięstw decyduje OOM.', 'The Grand Slam has 40 direct places and 8 from the Tour Card Holder Qualifier. A duplicate player occupies only one place. European Tour winners fill gaps first, followed by Players Championship winners; OOM breaks ties in win counts.', 'Der Grand Slam hat 40 Direktplätze und 8 Plätze aus der Tour-Card-Qualifikation. Doppelt qualifizierte Spieler belegen nur einen Platz. Zuerst rücken European-Tour-Sieger nach, dann Players-Championship-Sieger; bei gleicher Siegzahl entscheidet die OOM.', 'De Grand Slam heeft 40 rechtstreekse plaatsen en 8 via de Tour Card Holder Qualifier. Een dubbele speler bezet maar één plaats. Eerst vullen winnaars van de European Tour aan, daarna winnaars van Players Championship; bij een gelijk aantal zeges beslist de OOM.'],
     crownOom24: ['Top 24 OOM — awans bezpośredni', 'Top 24 OOM — direct qualification', 'Top 24 OOM — direkte Qualifikation', 'Top 24 OOM — directe plaatsing'],
     crownQualifier: ['Kwalifikacje: 8 miejsc', 'Qualifier: 8 places', 'Qualifikation: 8 Plätze', 'Kwalificatie: 8 plaatsen'],
-    crownMastersNote: ['Top 24 posiadaczy karty według OOM awansuje bezpośrednio. O osiem pozostałych miejsc walczą inni kartowicze oraz TOP 8 Rising Stars i TOP 8 Future Champions z poprzedniego sezonu. Gdy wcześniejsza tabela nie istnieje (pierwsza edycja 2026), kolejność zastępcza wynika z OVR, potem OOM.', 'The Top 24 Tour Card holders by OOM qualify directly. Other card holders plus the previous season’s Rising Stars Top 8 and Future Champions Top 8 compete for eight places. If no prior table exists (the first 2026 edition), OVR and then OOM provide the fallback order.', 'Die Top 24 Tour-Card-Inhaber der OOM sind direkt qualifiziert. Die übrigen Karteninhaber sowie die Top 8 der Rising Stars und Future Champions aus der Vorsaison spielen um acht Plätze. Fehlt eine frühere Rangliste (erste Ausgabe 2026), entscheidet ersatzweise OVR, dann OOM.', 'De Top 24 Tour Card-houders volgens de OOM plaatsen zich direct. De overige kaarthouders plus de Top 8 van Rising Stars en Future Champions van het vorige seizoen spelen om acht plaatsen. Ontbreekt zo’n eerdere stand (de eerste editie van 2026), dan bepaalt eerst OVR en daarna OOM de volgorde.'],
+    crownMastersNote: ['Top 24 OOM awansuje bezpośrednio. Pozostali kartowicze i uprawnieni liderzy poprzedniego sezonu z cykli pobocznych grają o osiem miejsc. 32 rozstawionych uczestników eliminacji czeka w Last 64 na 32 zwycięzców grup.', 'The OOM Top 24 qualify directly. Other card holders and eligible leaders of the previous season’s secondary tours compete for eight places. The 32 preliminary seeds meet 32 group winners in the Last 64.', 'Die Top 24 der OOM sind direkt qualifiziert. Die übrigen Karteninhaber und berechtigten Spieler aus den Nebenserien der Vorsaison spielen um acht Plätze. Die 32 Gesetzten treffen in der Runde der letzten 64 auf die 32 Gruppensieger.', 'De Top 24 van de OOM plaatst zich direct. De overige kaarthouders en speelgerechtigde leiders van de neventours van vorig seizoen spelen om acht plekken. De 32 geplaatste spelers treffen de 32 groepswinnaars in de laatste 64.'],
     ws24: ['Top 24 World Series (braki uzupełnia OOM)', 'Top 24 World Series (gaps filled by OOM)', 'Top 24 World Series (freie Plätze nach OOM)', 'Top 24 World Series (aangevuld via OOM)'],
     wsOom4: ['4 kolejnych według OOM', 'Next 4 by OOM', 'Nächste 4 nach OOM', 'Volgende 4 volgens OOM'],
     region: ['Pula regionalna: {region}', 'Regional route: {region}', 'Regionaler Weg: {region}', 'Regionale route: {region}'],
@@ -105,6 +106,9 @@ const CAREER_PLANNING_TEXT = {
     noBoundary: ['Brak zawodnika poza tym progiem.', 'No player beyond this cutoff.', 'Kein Spieler außerhalb dieser Grenze.', 'Geen speler buiten deze grens.'],
     tieNote: ['Równa kwota nie gwarantuje miejsca. Top 64 OOM chroni kartę PDC; Top 80 to bezpośrednia ścieżka do MŚ.', 'An equal total does not guarantee a place. Top 64 OOM protects a Tour Card; Top 80 is the direct World Championship route.', 'Ein gleicher Betrag garantiert keinen Platz. Top 64 schützt die Tour Card; Top 80 ist der direkte WM-Weg.', 'Een gelijk bedrag garandeert geen plaats. Top 64 beschermt de Tour Card; Top 80 is de directe WK-route.'],
     expiries: ['Terminy utraty pieniędzy rankingowych', 'Ranking money expiry dates', 'Ablaufdaten des Ranglistenpreisgeldes', 'Vervaldata van rankinggeld'],
+    defenceYear: ['Rok wygaśnięcia', 'Expiry year', 'Ablaufjahr', 'Vervaljaar'],
+    defenceYearTotal: ['Do obrony w {year}', 'Money to defend in {year}', 'Zu verteidigendes Preisgeld {year}', 'Te verdedigen in {year}'],
+    noYearExpiries: ['W tym roku nie wygasają już żadne nagrody.', 'No remaining prizes expire this year.', 'In diesem Jahr verfällt kein weiteres Preisgeld.', 'Dit jaar vervalt er geen prijzengeld meer.'],
     expiryDate: ['Data wygaśnięcia', 'Expiry date', 'Ablaufdatum', 'Vervaldatum'],
     prize: ['Źródło nagrody', 'Prize source', 'Preisgeldquelle', 'Bron van prijzengeld'],
     amount: ['Kwota', 'Amount', 'Betrag', 'Bedrag'],
@@ -171,7 +175,7 @@ function buildQualificationPreview(tournament, candidates, referenceDate = curre
         const state = typeof previewCrownMastersQualification === 'function'
             ? previewCrownMastersQualification(tournament, all, referenceDate)
             : saved;
-        const locked = saved?.year === year && saved?.version === CROWN_MASTERS_QUALIFICATION_VERSION;
+        const locked = state === saved && saved?.year === year;
         add('crownOom24', 24, resolve(state?.automaticPlayerIds || []), locked);
         const qualified = resolve(state?.qualifiedPlayerIds || []).slice(0, 8);
         const complete = state?.completed === true && qualified.length === 8;
@@ -202,13 +206,15 @@ function buildQualificationPreview(tournament, candidates, referenceDate = curre
     } else if (kind === 'ranking') {
         const ukOpenLocked = typeof isUKOpenTournament === 'function' && isUKOpenTournament(tournament)
             && typeof isValidUKOpenQualificationState === 'function'
-            && isValidUKOpenQualificationState(tournament.ukOpenQualification, referenceDate);
+            && isValidUKOpenQualificationState(tournament.ukOpenQualification, referenceDate, hasUKOpenQualificationStarted(tournament));
         (getRankingQualificationGroups(tournament, all) || []).forEach(group => {
             add(group.key, group.places, group.players, ukOpenLocked || group.confirmed, group.pending, group.eligible || []);
             if (group.label) groups.at(-1).label = group.label;
         });
         size = groups.reduce((sum, group) => sum + group.places, 0);
-        if (typeof isUKOpenTournament === 'function' && isUKOpenTournament(tournament)) note = 'ukOpenNote';
+        if (typeof isUKOpenTournament === 'function' && isUKOpenTournament(tournament)) {
+            note = year >= 2027 ? 'ukOpenPreviousSeasonNote' : 'ukOpenNote';
+        }
     } else if (kind === 'continental') {
         const saved = tournament.continentalQualification;
         const locked = saved?.year === year && saved.version === CONTINENTAL_QUALIFICATION_VERSION
@@ -354,6 +360,7 @@ function buildQualificationPreview(tournament, candidates, referenceDate = curre
 
 let careerPlanningTab = 'qualification';
 let careerPlanningTournamentIndex = null;
+let careerPlanningDefenceYear = null;
 
 function getPlanningDate(date) {
     const locale = { pl: 'pl-PL', en: 'en-GB', de: 'de-DE', nl: 'nl-NL' }[currentLang] || 'en-GB';
@@ -509,6 +516,9 @@ function getPlanningPrizeName(entry) {
 
 function renderPlanningDefence(candidates) {
     const overview = getMainOomDefenceOverview(player, candidates, currentDate);
+    const currentYear = currentDate.getFullYear();
+    const years = [currentYear, currentYear + 1, currentYear + 2];
+    if (!years.includes(careerPlanningDefenceYear)) careerPlanningDefenceYear = currentYear;
     const cards = overview.windows.map(window => `<section class="planning-card"><h3>${escapeHtml(trPlanning('days', { days: window.days }))}</h3>
         <span>${escapeHtml(trPlanning('expires'))}</span><strong class="planning-loss">${planningMoney(window.expiring)}</strong>
         <p>${escapeHtml(trPlanning('remaining', { money: planningMoney(window.remaining) }))}</p>
@@ -516,10 +526,30 @@ function renderPlanningDefence(candidates) {
     const targets = overview.targets.map(target => `<section class="planning-card"><h3>${escapeHtml(trPlanning(target.inside ? 'inside' : 'outside', { limit: target.limit }))}</h3>
         <p>${escapeHtml(target.difference === null ? trPlanning('noBoundary') : trPlanning(target.inside ? 'margin' : 'gap', { money: planningMoney(target.difference) }))}</p>
         ${target.boundary ? `<small>${escapeHtml(target.boundary.name)}</small>` : ''}</section>`).join('');
-    const entries = overview.entries.map(entry => `<tr><td>${getPlanningDate(entry.expiresAt)}</td><td>${escapeHtml(getPlanningPrizeName(entry))}</td><td>${planningMoney(entry.amount)}</td></tr>`).join('');
     return `<p class="planning-note">${escapeHtml(trPlanning('asOf', { date: getPlanningDate(currentDate) }))}</p>
         <section class="planning-status"><strong>${escapeHtml(player.name)} · #${overview.rank} · ${planningMoney(overview.total)}</strong><p>${escapeHtml(trPlanning('total'))}</p></section>
         <div class="planning-grid">${cards}</div><p class="planning-note">${escapeHtml(trPlanning('forecastNote'))}</p>
-        <div class="planning-grid">${targets}</div><p class="planning-note">${escapeHtml(trPlanning('tieNote'))}</p>
-        <h3>${escapeHtml(trPlanning('expiries'))}</h3>${entries ? `<div class="planning-table-wrap"><table class="planning-table"><thead><tr><th scope="col">${escapeHtml(trPlanning('expiryDate'))}</th><th scope="col">${escapeHtml(trPlanning('prize'))}</th><th scope="col">${escapeHtml(trPlanning('amount'))}</th></tr></thead><tbody>${entries}</tbody></table></div>` : `<p class="planning-note">${escapeHtml(trPlanning('noExpiries'))}</p>`}`;
+        <h3>${escapeHtml(trPlanning('expiries'))}</h3>
+        <label class="planning-label" for="planning-defence-year">${escapeHtml(trPlanning('defenceYear'))}</label>
+        <select id="planning-defence-year" onchange="changePlanningDefenceYear(this.value)" aria-controls="planning-defence-year-content">${years.map(year =>
+            `<option value="${year}"${year === careerPlanningDefenceYear ? ' selected' : ''}>${year}</option>`).join('')}</select>
+        <div id="planning-defence-year-content">${renderPlanningDefenceYear(overview.entries, careerPlanningDefenceYear)}</div>
+        <div class="planning-grid">${targets}</div><p class="planning-note">${escapeHtml(trPlanning('tieNote'))}</p>`;
+}
+
+function renderPlanningDefenceYear(expiries, year) {
+    const { entries, total } = getMainOomDefenceYear(expiries, year);
+    const rows = entries.map(entry => `<tr><td>${getPlanningDate(entry.expiresAt)}</td><td>${escapeHtml(getPlanningPrizeName(entry))}</td><td>${planningMoney(entry.amount)}</td></tr>`).join('');
+    return `<section class="planning-status" aria-live="polite"><strong>${planningMoney(total)}</strong><p>${escapeHtml(trPlanning('defenceYearTotal', { year }))}</p></section>
+        ${rows ? `<div class="planning-table-wrap"><table class="planning-table"><thead><tr><th scope="col">${escapeHtml(trPlanning('expiryDate'))}</th><th scope="col">${escapeHtml(trPlanning('prize'))}</th><th scope="col">${escapeHtml(trPlanning('amount'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+            : `<p class="planning-note">${escapeHtml(trPlanning(expiries.length ? 'noYearExpiries' : 'noExpiries'))}</p>`}`;
+}
+
+function changePlanningDefenceYear(value) {
+    const year = Number(value), currentYear = currentDate.getFullYear();
+    if (!Number.isInteger(year) || year < currentYear || year > currentYear + 2) return false;
+    careerPlanningDefenceYear = year;
+    const content = document.getElementById('planning-defence-year-content');
+    if (content) content.innerHTML = renderPlanningDefenceYear(getMainOomDefence(player, currentDate).entries, year);
+    return true;
 }

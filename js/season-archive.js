@@ -2,6 +2,8 @@
 // baselines cover the roster; no match logs or player objects are duplicated.
 const SEASON_ARCHIVE_VERSION = 1;
 const SEASON_AWARD_MIN_MATCHES = 10;
+const SEASON_ARCHIVE_PERIOD_TOTALS = ['played', 'wins', 'losses', 'averageTotal', 'averageCount', 'doubleMatches',
+    'doubleHits', 'doubleAttempts', 'estimatedDoubleMatches', 'titles', 'teamTitles', 'earnings', 'rankingEarnings', 'growth'];
 
 function seasonArchiveNumber(value) {
     return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
@@ -71,6 +73,7 @@ function beginSeasonArchiveYear(fullSeason = false) {
     const current = { year: currentDate.getFullYear(), startedAt: currentDate.getTime(), fullSeason, baselines: [] };
     current.baselines = candidates.map(candidate => createSeasonArchiveBaseline(candidate, current, ranks.get(seasonArchivePersonKey(candidate)), fullSeason));
     state.current = current;
+    ensureSeasonArchivePeriodTracking(current);
     return current;
 }
 
@@ -120,7 +123,7 @@ function buildSeasonArchiveSummary(candidate, current, ranks) {
         fullSeason: current.fullSeason === true, person: seasonArchivePerson(candidate),
         rank: ranks.get(seasonArchivePersonKey(candidate)) || null, oomMoney: seasonArchiveNumber(candidate.prizeMoney),
         ovr, startOvr, growth: ovr !== null && startOvr !== null ? Number((ovr - startOvr - (baseline?.modOvrAdjustment || 0)).toFixed(4)) : null,
-        average: count('averageCount') ? count('averageTotal') / count('averageCount') : null,
+        average: count('averageCount') ? count('averageTotal') / count('averageCount') : null, averageTotal: count('averageTotal'),
         averageCount: count('averageCount'), played: count('played'), wins: count('wins'), losses: count('losses'),
         checkout: count('doubleMatches') && count('doubleAttempts') ? 100 * count('doubleHits') / count('doubleAttempts') : null,
         doubleMatches: count('doubleMatches'), doubleHits: count('doubleHits'), doubleAttempts: count('doubleAttempts'),
@@ -134,6 +137,60 @@ function buildSeasonArchiveSummary(candidate, current, ranks) {
 function getLiveSeasonArchiveSummary() {
     const current = initializeSeasonArchive().current;
     return buildSeasonArchiveSummary(player, current, seasonArchiveRankings(seasonArchivePlayers()));
+}
+
+function seasonArchivePeriodIndex(date = currentDate) {
+    return Math.floor(date.getMonth() / 2);
+}
+
+function seasonArchivePeriodTotals(summary) {
+    return Object.fromEntries(SEASON_ARCHIVE_PERIOD_TOTALS.map(key => [key, summary[key]]));
+}
+
+function ensureSeasonArchivePeriodTracking(current) {
+    if (current.periodTracking) return current.periodTracking;
+    const summary = buildSeasonArchiveSummary(player, current, new Map());
+    const fullPeriod = current.fullSeason && current.startedAt === summary.asOf
+        && !summary.played && !summary.earnings && !summary.titles && !summary.teamTitles;
+    current.periodTracking = { period: seasonArchivePeriodIndex(), startedAt: summary.asOf, fullPeriod,
+        baseline: seasonArchivePeriodTotals(summary), rows: [] };
+    return current.periodTracking;
+}
+
+function buildSeasonArchivePeriodSummary(summary, tracking, closed = false) {
+    if (tracking.period !== seasonArchivePeriodIndex(new Date(summary.asOf))) return null;
+    const totals = Object.fromEntries(SEASON_ARCHIVE_PERIOD_TOTALS.map(key => {
+        const now = summary[key], start = tracking.baseline[key];
+        const difference = Number.isFinite(now) && Number.isFinite(start) ? now - start : null;
+        return [key, difference < 0 && key !== 'growth' ? null : difference];
+    }));
+    return { ...totals, year: summary.year, period: tracking.period, closed, fullPeriod: tracking.fullPeriod,
+        startedAt: tracking.startedAt, asOf: summary.asOf, rank: summary.rank, ovr: summary.ovr,
+        average: totals.averageCount > 0 && totals.averageTotal !== null ? totals.averageTotal / totals.averageCount : null,
+        checkout: totals.doubleAttempts > 0 && totals.doubleHits !== null ? 100 * totals.doubleHits / totals.doubleAttempts : null };
+}
+
+function finalizeSeasonArchivePeriod(summary = null) {
+    const month = currentDate.getMonth();
+    if (month % 2 === 0 || currentDate.getDate() !== new Date(currentDate.getFullYear(), month + 1, 0).getDate()) return null;
+    const current = initializeSeasonArchive().current;
+    const tracking = ensureSeasonArchivePeriodTracking(current);
+    if (tracking.period !== seasonArchivePeriodIndex()) return null;
+    const cumulative = summary ?? buildSeasonArchiveSummary(player, current, seasonArchiveRankings(seasonArchivePlayers()));
+    const row = buildSeasonArchivePeriodSummary(cumulative, tracking, true);
+    tracking.rows.push(row);
+    tracking.period++;
+    tracking.startedAt = new Date(current.year, month + 1, 1).getTime();
+    tracking.fullPeriod = true;
+    tracking.baseline = seasonArchivePeriodTotals(cumulative);
+    return row;
+}
+
+function getSeasonArchivePeriodRows(summary) {
+    if (summary.closed) return Array.isArray(summary.periods) ? summary.periods : [];
+    const tracking = ensureSeasonArchivePeriodTracking(initializeSeasonArchive().current);
+    const live = buildSeasonArchivePeriodSummary(summary, tracking);
+    return live ? [...tracking.rows, live] : tracking.rows;
 }
 
 function selectSeasonArchiveAwards(summaries, fullSeason) {
@@ -165,7 +222,9 @@ function finalizeSeasonArchive(year = currentDate.getFullYear()) {
     const summaries = candidates.map(candidate => buildSeasonArchiveSummary(candidate, state.current, ranks));
     const own = summaries.find(row => seasonArchivePersonKey(row.person) === seasonArchivePersonKey(player));
     if (!own) return null;
-    const summary = { ...own, closed: true, awards: selectSeasonArchiveAwards(summaries, state.current.fullSeason) };
+    finalizeSeasonArchivePeriod(own);
+    const summary = { ...own, closed: true, periods: [...ensureSeasonArchivePeriodTracking(state.current).rows],
+        awards: selectSeasonArchiveAwards(summaries, state.current.fullSeason) };
     state.seasons.push(summary);
     state.seasons.sort((a, b) => a.year - b.year);
     if (typeof recordWorldNewsSeasonReview === 'function') recordWorldNewsSeasonReview(year, summary, summaries);
@@ -216,6 +275,11 @@ function restoreSeasonArchive() {
         return true;
     });
     if (!findSeasonArchiveBaseline(player, current)) current.fullSeason = false;
+    const tracking = current.periodTracking;
+    if (!Array.isArray(tracking?.rows) || !tracking.baseline || !Number.isInteger(tracking.period)
+        || tracking.period < seasonArchivePeriodIndex() || tracking.period > seasonArchivePeriodIndex() + 1
+        || !Number.isFinite(tracking.startedAt)) delete current.periodTracking;
+    ensureSeasonArchivePeriodTracking(current);
 }
 
 function snapshotSeasonArchiveModRatings() {

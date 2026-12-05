@@ -11,12 +11,12 @@
         if(!element||element.hidden||!match)return;
         const lang=typeof currentLang==='string'?currentLang:'en';
         element.querySelector('.match-caller-label').textContent=labels[lang]||labels.en;
-        element.querySelector('.match-caller-name').textContent=MATCH_CALLERS[match.callerId]||'';
+        element.querySelector('.match-caller-name').textContent=getMatchCallerName(initializeMatchCaller(match));
     }
     function show(candidate=typeof currentMatch==='undefined'?null:currentMatch) {
         hide();
         if(!candidate||typeof initializeMatchCaller!=='function'||typeof document==='undefined')return false;
-        initializeMatchCaller(candidate);match=candidate;
+        match=candidate;
         if(!element){
             element=document.createElement('aside');element.className='match-caller-card';
             element.setAttribute('role','status');element.setAttribute('aria-live','polite');

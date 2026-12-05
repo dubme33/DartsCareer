@@ -1,8 +1,11 @@
 const SEASON_ARCHIVE_TEXT = {
     pl: {
-        title: 'Archiwum sezonów', tile: 'Porównaj lata, rozwój i nagrody roczne.',
-        intro: 'Twoja kariera rok po roku. Sezon zamykamy 31 grudnia, przed zmianami rankingu i wieku.',
+        title: 'Archiwum sezonów', tile: 'Porównaj wyniki z kolejnych okresów i podsumowania roczne.',
+        intro: 'Sprawdź wyniki w dwumiesięcznych okresach. Podsumowania i nagrody roczne znajdziesz w widoku całego sezonu.',
         year: 'Sezon do podsumowania', metric: 'Metryka wykresu', chart: 'Wykres rozwoju', comparison: 'Porównanie sezonów',
+        view: 'Widok', periods: 'Co 2 miesiące', annual: 'Podsumowanie roczne', periodPicker: 'Okres', periodComparison: 'Porównanie okresów',
+        noPeriods: 'Brak danych dwumiesięcznych dla tego sezonu. Podsumowanie znajdziesz w widoku rocznym.',
+        periodChartNote: 'Wybierz okres, aby przesunąć wykres. Pusty punkt oznacza okres w toku.',
         rank: 'Ranking OOM', ovr: 'OVR', average: 'Średnia meczowa', checkout: 'Checkout %', titles: 'Tytuły singlowe', earnings: 'Nagrody turniejowe',
         season: 'Sezon', live: 'W toku', closed: 'Zakończony', partial: 'Niepełne dane', full: 'Śledzony od początku',
         period: 'Stan na {date} · pomiar od {start}', empty: 'Zakończone sezony pojawią się tutaj po zmianie roku. Na razie możesz śledzić bieżący sezon.',
@@ -20,9 +23,12 @@ const SEASON_ARCHIVE_TEXT = {
         back: 'Wróć do Menu'
     },
     en: {
-        title: 'Season archive', tile: 'Compare seasons, development and annual awards.',
-        intro: 'Your career year by year. Seasons close on 31 December, before ranking expiry and ageing.',
+        title: 'Season archive', tile: 'Compare two-month results and season summaries.',
+        intro: 'Review your results in two-month periods. Switch to the annual view for season summaries and awards.',
         year: 'Season summary', metric: 'Chart metric', chart: 'Development chart', comparison: 'Season comparison',
+        view: 'View', periods: 'Every 2 months', annual: 'Annual summary', periodPicker: 'Period', periodComparison: 'Period comparison',
+        noPeriods: 'Two-month records are unavailable for this season. The summary is available in the annual view.',
+        periodChartNote: 'Select a period to move the chart. Hollow points mark an ongoing period.',
         rank: 'OOM rank', ovr: 'OVR', average: 'Match average', checkout: 'Checkout %', titles: 'Singles titles', earnings: 'Tournament earnings',
         season: 'Season', live: 'In progress', closed: 'Completed', partial: 'Partial data', full: 'Tracked from the start',
         period: 'As of {date} · tracked since {start}', empty: 'Completed seasons will appear after the year changes. You can track the current season now.',
@@ -40,9 +46,12 @@ const SEASON_ARCHIVE_TEXT = {
         back: 'Back to Menu'
     },
     de: {
-        title: 'Saisonarchiv', tile: 'Saisons, Entwicklung und Jahresauszeichnungen vergleichen.',
-        intro: 'Deine Karriere, Jahr für Jahr. Abschluss am 31. Dezember, vor Ranglistenverfall und Alterung.',
+        title: 'Saisonarchiv', tile: 'Zweimonatsergebnisse und Saisonübersichten vergleichen.',
+        intro: 'Sieh dir deine Ergebnisse für jeweils zwei Monate an. Saisonübersichten und Auszeichnungen findest du in der Jahresansicht.',
         year: 'Saisonübersicht', metric: 'Diagrammwert', chart: 'Entwicklung', comparison: 'Saisonvergleich',
+        view: 'Ansicht', periods: 'Alle 2 Monate', annual: 'Jahresübersicht', periodPicker: 'Zeitraum', periodComparison: 'Zeitraumvergleich',
+        noPeriods: 'Für diese Saison sind keine Zweimonatsdaten verfügbar. Die Übersicht findest du in der Jahresansicht.',
+        periodChartNote: 'Wähle einen Zeitraum, um das Diagramm zu verschieben. Hohle Punkte zeigen einen laufenden Zeitraum.',
         rank: 'OOM-Platz', ovr: 'OVR', average: 'Matchschnitt', checkout: 'Checkout %', titles: 'Einzeltitel', earnings: 'Turnierpreisgeld',
         season: 'Saison', live: 'Läuft', closed: 'Abgeschlossen', partial: 'Unvollständige Daten', full: 'Seit Saisonbeginn erfasst',
         period: 'Stand: {date} · erfasst seit {start}', empty: 'Abgeschlossene Saisons erscheinen nach dem Jahreswechsel. Die laufende Saison ist bereits sichtbar.',
@@ -60,9 +69,12 @@ const SEASON_ARCHIVE_TEXT = {
         back: 'Zurück zum Menü'
     },
     nl: {
-        title: 'Seizoensarchief', tile: 'Vergelijk seizoenen, ontwikkeling en jaarprijzen.',
-        intro: 'Je carrière, jaar voor jaar. Seizoenen sluiten op 31 december, vóór rankingverval en veroudering.',
+        title: 'Seizoensarchief', tile: 'Vergelijk resultaten per twee maanden en seizoensoverzichten.',
+        intro: 'Bekijk je resultaten per twee maanden. Seizoensoverzichten en jaarprijzen staan in de jaarweergave.',
         year: 'Seizoensoverzicht', metric: 'Grafiekwaarde', chart: 'Ontwikkeling', comparison: 'Seizoensvergelijking',
+        view: 'Weergave', periods: 'Elke 2 maanden', annual: 'Jaaroverzicht', periodPicker: 'Periode', periodComparison: 'Periodes vergelijken',
+        noPeriods: 'Voor dit seizoen ontbreken gegevens per twee maanden. Het overzicht staat in de jaarweergave.',
+        periodChartNote: 'Kies een periode om de grafiek te verschuiven. Open punten markeren een lopende periode.',
         rank: 'OOM-positie', ovr: 'OVR', average: 'Wedstrijdgemiddelde', checkout: 'Checkout %', titles: 'Singlestitels', earnings: 'Toernooiprijzengeld',
         season: 'Seizoen', live: 'Bezig', closed: 'Afgerond', partial: 'Onvolledige gegevens', full: 'Vanaf de start gevolgd',
         period: 'Stand: {date} · gevolgd sinds {start}', empty: 'Afgeronde seizoenen verschijnen na de jaarwisseling. Je kunt het huidige seizoen al volgen.',
@@ -83,6 +95,8 @@ const SEASON_ARCHIVE_TEXT = {
 const SEASON_ARCHIVE_METRICS = ['rank', 'ovr', 'average', 'checkout', 'titles', 'earnings'];
 let seasonArchiveSelectedYear = null;
 let seasonArchiveSelectedMetric = 'ovr';
+let seasonArchiveSelectedView = 'periods';
+let seasonArchiveSelectedPeriod = null;
 
 function trSeasonArchive(key, values = {}) {
     const lang = typeof currentLang === 'string' ? currentLang : 'en';
@@ -118,13 +132,28 @@ function getSeasonArchiveRows() {
     return rows.sort((a, b) => a.year - b.year);
 }
 
-function renderSeasonArchiveChart(rows = getSeasonArchiveRows()) {
+function seasonArchiveRowLabel(row) {
+    if (!Number.isInteger(row.period)) return String(row.year);
+    const format = new Intl.DateTimeFormat(seasonArchiveLocale(), { month: 'short' });
+    return [row.period * 2, row.period * 2 + 1].map(month => format.format(new Date(row.year, month, 1))).join('–');
+}
+
+function getSeasonArchiveChartRows() {
+    const rows = getSeasonArchiveRows();
+    if (seasonArchiveSelectedView === 'annual') return rows;
+    return getSeasonArchivePeriodRows(rows.find(row => row.year === seasonArchiveSelectedYear) ?? rows.at(-1));
+}
+
+function renderSeasonArchiveChart(rows = getSeasonArchiveChartRows()) {
     const target = document.getElementById('season-archive-chart');
     if (!target) return;
+    if (!rows.length) { target.innerHTML = `<p class="archive-empty">${escapeHtml(trSeasonArchive('noPeriods'))}</p>`; return; }
+    const byPeriod = Number.isInteger(rows[0].period);
+    const isSelected = row => byPeriod ? row.period === seasonArchiveSelectedPeriod : row.year === seasonArchiveSelectedYear;
     const metric = seasonArchiveSelectedMetric;
     const narrow = typeof window !== 'undefined' && window.innerWidth < 650;
     const limit = narrow ? 4 : 10;
-    const selectedIndex = rows.findIndex(row => row.year === seasonArchiveSelectedYear);
+    const selectedIndex = rows.findIndex(isSelected);
     const end = Math.min(rows.length, Math.max(limit, selectedIndex + 1));
     const visible = rows.slice(Math.max(0, end - limit), end);
     const values = visible.map(row => seasonArchiveNumber(row[metric])).filter(value => value !== null);
@@ -149,13 +178,14 @@ function renderSeasonArchiveChart(rows = getSeasonArchiveRows()) {
     });
     const points = visible.map((row, i) => {
         const value = seasonArchiveNumber(row[metric]);
-        return `<text x="${x(i)}" y="228" text-anchor="middle" class="archive-chart-label">${row.year}</text>${value === null ? '' :
-            `<circle cx="${x(i)}" cy="${y(value)}" r="${row.year === seasonArchiveSelectedYear ? 6 : 4}" class="archive-chart-point${row.closed ? '' : ' archive-chart-live'}"><title>${escapeHtml(`${row.year}: ${seasonArchiveFormat(value, metric, metric === 'checkout' && row.estimatedDoubleMatches > 0)} · ${trSeasonArchive(row.closed ? 'closed' : 'live')}`)}</title></circle>`}`;
+        const label = seasonArchiveRowLabel(row);
+        return `<text x="${x(i)}" y="228" text-anchor="middle" class="archive-chart-label">${escapeHtml(label)}</text>${value === null ? '' :
+            `<circle cx="${x(i)}" cy="${y(value)}" r="${isSelected(row) ? 6 : 4}" class="archive-chart-point${row.closed ? '' : ' archive-chart-live'}"><title>${escapeHtml(`${label}: ${seasonArchiveFormat(value, metric, metric === 'checkout' && row.estimatedDoubleMatches > 0)} · ${trSeasonArchive(row.closed ? 'closed' : 'live')}`)}</title></circle>`}`;
     }).join('');
     target.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${escapeHtml(trSeasonArchive('chart') + ': ' + trSeasonArchive(metric))}">
         ${ticks.map(value => `<line x1="${left}" y1="${y(value)}" x2="${right}" y2="${y(value)}" class="archive-chart-grid"/><text x="${left - 9}" y="${y(value) + 4}" text-anchor="end" class="archive-chart-label">${escapeHtml(tick(value))}</text>`).join('')}
         <path d="${path}" class="archive-chart-line"/>${points}</svg>
-        <p class="archive-note">${escapeHtml(trSeasonArchive('chartNote', { first: visible[0].year, last: visible.at(-1).year }))}${metric === 'rank' ? ` ${escapeHtml(trSeasonArchive('rankNote'))}` : ''}</p>`;
+        <p class="archive-note">${escapeHtml(byPeriod ? trSeasonArchive('periodChartNote') : trSeasonArchive('chartNote', { first: visible[0].year, last: visible.at(-1).year }))}${metric === 'rank' ? ` ${escapeHtml(trSeasonArchive('rankNote'))}` : ''}</p>`;
 }
 
 function renderSeasonArchiveAwards(row) {
@@ -174,40 +204,60 @@ function renderSeasonArchiveAwards(row) {
 function renderSeasonArchive() {
     const target = document.getElementById('season-archive-content');
     if (!target) return;
-    const rows = getSeasonArchiveRows();
-    if (!rows.some(row => row.year === seasonArchiveSelectedYear)) seasonArchiveSelectedYear = rows.filter(row => row.closed).at(-1)?.year || rows.at(-1).year;
-    const selected = rows.find(row => row.year === seasonArchiveSelectedYear);
-    const coverage = Object.fromEntries(['played', 'wins', 'losses', 'averageCount', 'doubleMatches']
-        .map(key => [key, seasonArchiveNumber(selected[key]) ?? '—']));
+    const years = getSeasonArchiveRows();
+    const byPeriod = seasonArchiveSelectedView === 'periods';
+    const year = years.find(row => row.year === seasonArchiveSelectedYear) ?? years.at(-1);
+    seasonArchiveSelectedYear = year.year;
+    const rows = byPeriod ? getSeasonArchivePeriodRows(year) : years;
+    const selected = byPeriod ? rows.find(row => row.period === seasonArchiveSelectedPeriod) ?? rows.at(-1) : year;
+    if (byPeriod) seasonArchiveSelectedPeriod = selected?.period ?? null;
     const yearSelect = document.getElementById('season-archive-year');
     if (yearSelect) {
-        yearSelect.innerHTML = [...rows].reverse().map(row => `<option value="${row.year}">${row.year} · ${escapeHtml(trSeasonArchive(row.closed ? 'closed' : 'live'))}</option>`).join('');
+        yearSelect.innerHTML = [...years].reverse().map(row => `<option value="${row.year}">${row.year} · ${escapeHtml(trSeasonArchive(row.closed ? 'closed' : 'live'))}</option>`).join('');
         yearSelect.value = String(seasonArchiveSelectedYear);
+    }
+    const viewSelect = document.getElementById('season-archive-view');
+    if (viewSelect) {
+        viewSelect.innerHTML = ['periods', 'annual'].map(view => `<option value="${view}">${escapeHtml(trSeasonArchive(view))}</option>`).join('');
+        viewSelect.value = seasonArchiveSelectedView;
+    }
+    const periodPicker = document.getElementById('season-archive-period-picker');
+    const periodSelect = document.getElementById('season-archive-period');
+    if (periodPicker && periodSelect) {
+        periodPicker.hidden = !byPeriod || !selected;
+        periodSelect.innerHTML = byPeriod ? [...rows].reverse().map(row => `<option value="${row.period}">${escapeHtml(seasonArchiveRowLabel(row))}</option>`).join('') : '';
+        periodSelect.value = String(seasonArchiveSelectedPeriod);
     }
     const metricSelect = document.getElementById('season-archive-metric');
     if (metricSelect) {
         metricSelect.innerHTML = SEASON_ARCHIVE_METRICS.map(metric => `<option value="${metric}">${escapeHtml(trSeasonArchive(metric))}</option>`).join('');
         metricSelect.value = seasonArchiveSelectedMetric;
     }
-    target.innerHTML = `<div class="archive-summary-head"><h3>${selected.year} · ${escapeHtml(trSeasonArchive(selected.closed ? 'closed' : 'live'))}</h3>
-        <span class="archive-status${selected.fullSeason ? '' : ' archive-partial'}">${escapeHtml(trSeasonArchive(selected.fullSeason ? 'full' : 'partial'))}</span></div>
+    renderSeasonArchiveChart(rows);
+    if (!selected) { target.innerHTML = ''; return; }
+    const hasFullCoverage = row => byPeriod ? row.fullPeriod : row.fullSeason;
+    const title = byPeriod ? `${seasonArchiveRowLabel(selected)} ${selected.year}` : seasonArchiveRowLabel(selected);
+    const coverage = Object.fromEntries(['played', 'wins', 'losses', 'averageCount', 'doubleMatches']
+        .map(key => [key, seasonArchiveNumber(selected[key]) ?? '—']));
+    target.innerHTML = `<div class="archive-summary-head"><h3>${escapeHtml(title)} · ${escapeHtml(trSeasonArchive(selected.closed ? 'closed' : 'live'))}</h3>
+        <span class="archive-status${hasFullCoverage(selected) ? '' : ' archive-partial'}">${escapeHtml(trSeasonArchive(hasFullCoverage(selected) ? 'full' : 'partial'))}</span></div>
         <p class="archive-note">${escapeHtml(trSeasonArchive('period', { date: seasonArchiveDate(selected.asOf), start: seasonArchiveDate(selected.startedAt) }))}</p>
-        ${rows.some(row => row.closed) ? '' : `<p class="archive-empty">${escapeHtml(trSeasonArchive('empty'))}</p>`}
+        ${byPeriod || rows.some(row => row.closed) ? '' : `<p class="archive-empty">${escapeHtml(trSeasonArchive('empty'))}</p>`}
         <div class="archive-stat-grid">${SEASON_ARCHIVE_METRICS.map(metric => `<div><span>${escapeHtml(trSeasonArchive(metric))}</span><strong>${escapeHtml(seasonArchiveFormat(selected[metric], metric, metric === 'checkout' && selected.estimatedDoubleMatches > 0))}</strong></div>`).join('')}</div>
         <p class="archive-note">${escapeHtml(trSeasonArchive('coverage', { ...coverage, estimated: seasonArchiveNumber(selected.estimatedDoubleMatches) ?? '—' }))}</p>
         <p class="archive-note">${escapeHtml(trSeasonArchive('detail', { growth: seasonArchiveGrowth(selected.growth), teamTitles: seasonArchiveNumber(selected.teamTitles) ?? '—', rankingEarnings: seasonArchiveFormat(selected.rankingEarnings, 'rankingEarnings') }))}</p>
-        <h3>${escapeHtml(trSeasonArchive('awards'))} · ${selected.year}</h3>${renderSeasonArchiveAwards(selected)}
-        <h3 id="season-archive-comparison-title">${escapeHtml(trSeasonArchive('comparison'))}</h3>
+        ${byPeriod ? '' : `<h3>${escapeHtml(trSeasonArchive('awards'))} · ${selected.year}</h3>${renderSeasonArchiveAwards(selected)}`}
+        <h3 id="season-archive-comparison-title">${escapeHtml(trSeasonArchive(byPeriod ? 'periodComparison' : 'comparison'))}</h3>
         <div class="archive-table-wrap" role="region" aria-labelledby="season-archive-comparison-title" tabindex="0"><table class="archive-table">
-            <thead><tr><th scope="col">${escapeHtml(trSeasonArchive('season'))}</th>${SEASON_ARCHIVE_METRICS.map(metric => `<th scope="col">${escapeHtml(trSeasonArchive(metric))}</th>`).join('')}</tr></thead>
-            <tbody>${[...rows].reverse().map(row => `<tr${row.year === selected.year ? ' class="archive-selected-row"' : ''}><th scope="row">${row.year}<small>${escapeHtml(trSeasonArchive(row.closed ? 'closed' : 'live'))}${row.fullSeason ? '' : ' · ' + escapeHtml(trSeasonArchive('partial'))}</small></th>${SEASON_ARCHIVE_METRICS.map(metric => `<td>${escapeHtml(seasonArchiveFormat(row[metric], metric, metric === 'checkout' && row.estimatedDoubleMatches > 0))}</td>`).join('')}</tr>`).join('')}</tbody>
+            <thead><tr><th scope="col">${escapeHtml(trSeasonArchive(byPeriod ? 'periodPicker' : 'season'))}</th>${SEASON_ARCHIVE_METRICS.map(metric => `<th scope="col">${escapeHtml(trSeasonArchive(metric))}</th>`).join('')}</tr></thead>
+            <tbody>${[...rows].reverse().map(row => `<tr${row === selected ? ' class="archive-selected-row"' : ''}><th scope="row">${escapeHtml(seasonArchiveRowLabel(row))}<small>${escapeHtml(trSeasonArchive(row.closed ? 'closed' : 'live'))}${hasFullCoverage(row) ? '' : ' · ' + escapeHtml(trSeasonArchive('partial'))}</small></th>${SEASON_ARCHIVE_METRICS.map(metric => `<td>${escapeHtml(seasonArchiveFormat(row[metric], metric, metric === 'checkout' && row.estimatedDoubleMatches > 0))}</td>`).join('')}</tr>`).join('')}</tbody>
         </table></div>`;
-    renderSeasonArchiveChart(rows);
 }
 
 function refreshSeasonArchiveTranslations() {
     const ids = { 'season-archive-tile-title': 'title', 'season-archive-title': 'title', 'season-archive-tile-desc': 'tile',
         'season-archive-intro': 'intro', 'season-archive-year-label': 'year', 'season-archive-metric-label': 'metric',
+        'season-archive-view-label': 'view', 'season-archive-period-label': 'periodPicker',
         'season-archive-chart-title': 'chart', 'season-archive-data-note': 'dataNote', 'season-archive-rules-title': 'rules',
         'season-archive-rules': 'criteria', 'season-archive-back': 'back' };
     for (const [id, key] of Object.entries(ids)) {
@@ -225,7 +275,22 @@ function showSeasonArchive() {
 
 function changeSeasonArchiveYear(value) {
     const year = Number(value);
-    if (Number.isInteger(year)) seasonArchiveSelectedYear = year;
+    if (!Number.isInteger(year)) return;
+    seasonArchiveSelectedYear = year;
+    seasonArchiveSelectedPeriod = null;
+    renderSeasonArchive();
+}
+
+function changeSeasonArchiveView(value) {
+    if (!['periods', 'annual'].includes(value)) return;
+    seasonArchiveSelectedView = value;
+    renderSeasonArchive();
+}
+
+function changeSeasonArchivePeriod(value) {
+    const period = Number(value);
+    if (!Number.isInteger(period) || period < 0 || period > 5) return;
+    seasonArchiveSelectedPeriod = period;
     renderSeasonArchive();
 }
 

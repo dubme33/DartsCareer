@@ -269,7 +269,7 @@ const TUTORIAL_NEW_CHAPTERS = {
             bullets: [
                 'Pseudonim wybierasz przy tworzeniu zawodnika, a później zmieniasz w sekcji Więcej. Widać go na walk-onie i w profilu.',
                 'W edytorze zawodników można zmieniać pseudonimy, dane i zdjęcia także innych darterów. Muzykę walk-on można dodać lub zmienić osobno.',
-                'W sklepie zbudujesz zestaw lotek: wybierzesz m.in. grip dla przodu, środka i tyłu barrela, jego długość 35–55 mm oraz wagę 12–40 g.',
+                'W sklepie zbudujesz zestaw lotek z gripem na wybranych odcinkach, barrelem o długości 35–60 mm i wagą 12–40 g.',
                 'Możesz wybierać piórka i systemy zintegrowane albo wgrać własną grafikę na piórka. Wygląd, rozmiar i waga zestawu nie zmieniają celności.',
                 'Koszulki, dom, gabloty i efekty wejścia są ozdobami kariery; nie podnoszą umiejętności zawodnika.'
             ],
@@ -279,7 +279,7 @@ const TUTORIAL_NEW_CHAPTERS = {
             id: 'careerChoices', icon: '🎙️', title: 'Praca, media i konferencje prasowe',
             summary: 'Twoje decyzje poza tarczą wpływają na budżet, profesjonalizm i rozpoznawalność.',
             bullets: [
-                'Łączenie darta z pracą daje £2 000 miesięcznie, ale obniża efektywną energię i profesjonalizm o 20. Skupienie się na darcie kosztuje £2 000 miesięcznie bez tych kar.',
+            'Łączenie darta z pracą daje £2 000 miesięcznie, ale obniża efektywną energię i profesjonalizm o 20. Skupienie się na darcie kosztuje £0 miesięcznie poniżej 24 lat i £2 000 miesięcznie od ukończenia 24 lat, bez tych kar.',
                 'Sposób utrzymania możesz zmienić w sekcji Więcej. Kara za pracę obowiązuje tylko tak długo, jak wybierasz pracę.',
                 'Przed pierwszym meczem majoru odbywa się konferencja przedturniejowa. Po twoich zwycięstwach w majorach i European Tour pojawiają się konferencje pomeczowe.',
                 'Dziennikarze pytają o formę, mecz, rywala i znany bilans H2H. Masz cztery odpowiedzi, których wpływ na profesjonalizm i medialność może się różnić.',
@@ -343,7 +343,7 @@ const TUTORIAL_NEW_CHAPTERS = {
             bullets: [
                 'Choose a nickname when creating your player and change it later in More. It appears on walk-ons and player profiles.',
                 'The Player Editor can change other players’ nicknames, details and photos. Walk-on music can be added or changed separately.',
-                'Build darts in the shop with grip by barrel section, a 35–55 mm barrel and a weight of 12–40 g.',
+                'Build darts in the shop with grip by barrel section, a 35–60 mm barrel and a weight of 12–40 g.',
                 'Choose flights and integrated systems or upload your own flight artwork. Appearance, barrel length and weight do not change accuracy.',
                 'Shirts, homes, trophy displays and entrance effects are cosmetic and do not raise skill.'
             ],
@@ -353,7 +353,7 @@ const TUTORIAL_NEW_CHAPTERS = {
             id: 'careerChoices', icon: '🎙️', title: 'Work, media and press conferences',
             summary: 'Choices away from the board affect your budget, professionalism and public profile.',
             bullets: [
-                'Combining darts with a job brings in £2,000 monthly but reduces effective energy and professionalism by 20. Focusing on darts costs £2,000 monthly without those penalties.',
+            'Combining darts with a job brings in £2,000 monthly but reduces effective energy and professionalism by 20. Focusing on darts costs £0 per month under 24 and £2,000 per month from age 24, without those penalties.',
                 'Change your career focus in More. The job penalty lasts only while you keep that choice.',
                 'There is a press conference before your first match at a major, and another after your wins at majors and European Tour events.',
                 'Journalists ask about form, the match, opponents and known head-to-head records. Four replies can affect professionalism and media presence in different ways.',
@@ -417,7 +417,7 @@ const TUTORIAL_NEW_CHAPTERS = {
             bullets: [
                 'Wähle beim Erstellen einen Spitznamen und ändere ihn später unter Mehr. Er erscheint beim Walk-on und im Spielerprofil.',
                 'Im Spielereditor kannst du Spitznamen, Daten und Fotos anderer Spieler ändern. Walk-on-Musik lässt sich separat hinzufügen oder wechseln.',
-                'Im Shop wählst du Griffzonen am Barrel, 35–55 mm Länge und ein Gewicht von 12–40 g.',
+                'Im Shop wählst du Griffzonen am Barrel, 35–60 mm Länge und ein Gewicht von 12–40 g.',
                 'Wähle Flights und integrierte Systeme oder lade ein eigenes Flight-Motiv hoch. Aussehen, Länge und Gewicht ändern die Zielgenauigkeit nicht.',
                 'Shirts, Wohnungen, Vitrinen und Einlaufeffekte sind kosmetisch und erhöhen keine Fähigkeiten.'
             ],
@@ -427,7 +427,7 @@ const TUTORIAL_NEW_CHAPTERS = {
             id: 'careerChoices', icon: '🎙️', title: 'Arbeit, Medien und Pressekonferenzen',
             summary: 'Entscheidungen neben dem Board beeinflussen Budget, Professionalität und Bekanntheit.',
             bullets: [
-                'Darts mit einem Beruf zu verbinden bringt monatlich £2.000, senkt aber effektive Energie und Professionalität um 20. Vollzeit-Darts kosten £2.000 monatlich ohne diese Abzüge.',
+            'Darts mit einem Beruf zu verbinden bringt monatlich £2.000, senkt aber effektive Energie und Professionalität um 20. Vollzeit-Darts kosten unter 24 Jahren £0 im Monat und ab 24 Jahren £2.000 im Monat, ohne diese Abzüge.',
                 'Den Karriereschwerpunkt änderst du unter Mehr. Der Abzug gilt nur, solange du dich für Arbeit entscheidest.',
                 'Vor dem ersten Match eines Majors gibt es eine Pressekonferenz; nach deinen Siegen bei Majors und European-Tour-Turnieren ebenfalls.',
                 'Journalisten fragen nach Form, Match, Gegner und bekannten Direktduellen. Vier Antworten können Professionalität und Medienpräsenz unterschiedlich verändern.',
@@ -491,7 +491,7 @@ const TUTORIAL_NEW_CHAPTERS = {
             bullets: [
                 'Kies bij het maken van je speler een bijnaam en wijzig die later onder Meer. Hij verschijnt bij walk-ons en in profielen.',
                 'In de Spelereditor kun je bijnamen, gegevens en foto’s van andere spelers wijzigen. Walk-onmuziek kun je apart toevoegen of vervangen.',
-                'In de winkel kies je grip per barrelzone, een lengte van 35–55 mm en een gewicht van 12–40 g.',
+                'In de winkel kies je grip per barrelzone, een lengte van 35–60 mm en een gewicht van 12–40 g.',
                 'Kies flights en geïntegreerde systemen of upload eigen flightafbeeldingen. Uiterlijk, lengte en gewicht veranderen de nauwkeurigheid niet.',
                 'Shirts, huizen, vitrines en opkomsteffecten zijn cosmetisch en verhogen vaardigheden niet.'
             ],
@@ -501,7 +501,7 @@ const TUTORIAL_NEW_CHAPTERS = {
             id: 'careerChoices', icon: '🎙️', title: 'Werk, media en persconferenties',
             summary: 'Keuzes buiten het bord beïnvloeden budget, professionaliteit en bekendheid.',
             bullets: [
-                'Darts combineren met werk levert maandelijks £2.000 op, maar verlaagt effectieve energie en professionaliteit met 20. Volledig op darts focussen kost £2.000 per maand zonder die straf.',
+            'Darts combineren met werk levert maandelijks £2.000 op, maar verlaagt effectieve energie en professionaliteit met 20. Volledig op darts focussen kost £0 per maand onder de 24 jaar en £2.000 per maand vanaf 24 jaar, zonder die straf.',
                 'Wijzig je carrièrekeuze onder Meer. De werkstraf geldt alleen zolang je voor werk kiest.',
                 'Voor je eerste wedstrijd op een major is er een persconferentie; na jouw overwinningen op majors en European Tour eveneens.',
                 'Journalisten vragen naar vorm, wedstrijd, tegenstander en bekende onderlinge resultaten. Vier antwoorden kunnen professionaliteit en mediabereik verschillend beïnvloeden.',

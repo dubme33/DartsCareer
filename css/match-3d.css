@@ -410,6 +410,7 @@
     font-weight: bold;
 }
 .broadcast-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.broadcast-seed { flex: 0 0 auto; font-size: .78em; font-weight: 500; }
 .broadcast-leg-starter {
     width: 8px;
     height: 8px;

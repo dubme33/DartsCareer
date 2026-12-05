@@ -269,6 +269,9 @@ const translations = {
         "t-terrible": "Okropnie",
         "t-pdc-header": "Oficjalne Rankingi",
         "btn-rank-main": "Główny Ranking",
+        "btn-rank-ytd": "Ranking od początku roku",
+        "t-pdc-ytd-info": "Nagrody zaliczone do głównego OOM od 1 stycznia {year}.",
+        "t-pdc-ytd-empty": "W tym roku nie przyznano jeszcze nagród do głównego OOM.",
         "btn-rank-pt": "Ranking Pro Series",
         "btn-rank-pc": "Ranking Players Cup",
         "btn-rank-et": "European Tour OOM",
@@ -752,6 +755,9 @@ const translations = {
         "t-terrible": "Terrible",
         "t-pdc-header": "Official Rankings",
         "btn-rank-main": "Main Ranking",
+        "btn-rank-ytd": "Year-to-date ranking",
+        "t-pdc-ytd-info": "Prize money credited to the main OOM since 1 January {year}.",
+        "t-pdc-ytd-empty": "No main OOM prize money has been awarded this year yet.",
         "btn-rank-pt": "Pro Series Ranking",
         "btn-rank-pc": "Players Cup Ranking",
         "btn-rank-et": "European Tour OOM",
@@ -809,6 +815,7 @@ const translations = {
         "Algieria": "Algeria", "Angola": "Angola", "Benin": "Benin", "Botswana": "Botswana", "Burkina Faso": "Burkina Faso", "Burundi": "Burundi", "Czad": "Chad", "Demokratyczna Republika Konga": "Democratic Republic of the Congo", "Dżibuti": "Djibouti", "Egipt": "Egypt", "Erytrea": "Eritrea", "Eswatini": "Eswatini", "Etiopia": "Ethiopia", "Gabon": "Gabon", "Gambia": "Gambia", "Ghana": "Ghana", "Gwinea": "Guinea", "Gwinea Bissau": "Guinea-Bissau", "Gwinea Równikowa": "Equatorial Guinea", "Kamerun": "Cameroon", "Kenia": "Kenya", "Komory": "Comoros", "Kongo": "Congo", "Lesotho": "Lesotho", "Liberia": "Liberia", "Libia": "Libya", "Madagaskar": "Madagascar", "Malawi": "Malawi", "Mali": "Mali", "Maroko": "Morocco", "Mauretania": "Mauritania", "Mauritius": "Mauritius", "Mozambik": "Mozambique", "Namibia": "Namibia", "Niger": "Niger", "Nigeria": "Nigeria", "Republika Środkowoafrykańska": "Central African Republic", "Republika Zielonego Przylądka": "Cape Verde", "RPA": "South Africa", "Rwanda": "Rwanda", "Senegal": "Senegal", "Seszele": "Seychelles", "Sierra Leone": "Sierra Leone", "Somalia": "Somalia", "Sudan": "Sudan", "Sudan Południowy": "South Sudan", "Tanzania": "Tanzania", "Togo": "Togo", "Tunezja": "Tunisia", "Uganda": "Uganda", "Wybrzeże Kości Słoniowej": "Ivory Coast", "Wyspy Świętego Tomasza i Książęca": "Sao Tome and Principe", "Zambia": "Zambia", "Zimbabwe": "Zimbabwe", 
         "Australia": "Australia", "Fidżi": "Fiji", "Kiribati": "Kiribati", "Mikronezja": "Micronesia", "Nauru": "Nauru", "Nowa Zelandia": "New Zealand", "Palau": "Palau", "Papua-Nowa Gwinea": "Papua New Guinea", "Samoa": "Samoa", "Tonga": "Tonga", "Tuvalu": "Tuvalu", "Vanuatu": "Vanuatu", "Wyspy Marshalla": "Marshall Islands", "Wyspy Salomona": "Solomon Islands", 
         "Anglia": "England", "Wielka Brytania": "United Kingdom", "Szkocja": "Scotland", "Walia": "Wales", "Irlandia Północna": "Northern Ireland",
+        "Makau": "Macau", "Wyspy Owcze": "Faroe Islands",
         "Kraków": "Krakow", "Monachium": "Munich", "Bratysława": "Bratislava", "Antwerpia": "Antwerp", "Budapeszt": "Budapest", "Praga": "Prague", "Bazylea": "Basel", "Londyn": "London",
         "t-btn-skip-walkon": "⏩ Skip Walk-ons",
         "t-aim-sector": "Target sector",
@@ -1278,6 +1285,7 @@ const translations = {
         "Algieria": "Algerien", "Angola": "Angola", "Benin": "Benin", "Botswana": "Botswana", "Burkina Faso": "Burkina Faso", "Burundi": "Burundi", "Czad": "Tschad", "Demokratyczna Republika Konga": "Demokratische Republik Kongo", "Dżibuti": "Dschibuti", "Egipt": "Ägypten", "Erytrea": "Eritrea", "Eswatini": "Eswatini", "Etiopia": "Äthiopien", "Gabon": "Gabun", "Gambia": "Gambia", "Ghana": "Ghana", "Gwinea": "Guinea", "Gwinea Bissau": "Guinea-Bissau", "Gwinea Równikowa": "Äquatorialguinea", "Kamerun": "Kamerun", "Kenia": "Kenia", "Komory": "Komoren", "Kongo": "Kongo", "Lesotho": "Lesotho", "Liberia": "Liberia", "Libia": "Libyen", "Madagaskar": "Madagaskar", "Malawi": "Malawi", "Mali": "Mali", "Maroko": "Marokko", "Mauretania": "Mauretanien", "Mauritius": "Mauritius", "Mozambik": "Mosambik", "Namibia": "Namibia", "Niger": "Niger", "Nigeria": "Nigeria", "Republika Środkowoafrykańska": "Zentralafrikanische Republik", "Republika Zielonego Przylądka": "Kap Verde", "RPA": "Südafrika", "Rwanda": "Ruanda", "Senegal": "Senegal", "Seszele": "Seychellen", "Sierra Leone": "Sierra Leone", "Somalia": "Somalia", "Sudan": "Sudan", "Sudan Południowy": "Südsudan", "Tanzania": "Tansania", "Togo": "Togo", "Tunezja": "Tunesien", "Uganda": "Uganda", "Wybrzeże Kości Słoniowej": "Elfenbeinküste", "Wyspy Świętego Tomasza i Książęca": "São Tomé und Príncipe", "Zambia": "Sambia", "Zimbabwe": "Simbabwe", 
         "Australia": "Australien", "Fidżi": "Fidschi", "Kiribati": "Kiribati", "Mikronezja": "Mikronesien", "Nauru": "Nauru", "Nowa Zelandia": "Neuseeland", "Palau": "Palau", "Papua-Nowa Gwinea": "Papua-Neuguinea", "Samoa": "Samoa", "Tonga": "Tonga", "Tuvalu": "Tuvalu", "Vanuatu": "Vanuatu", "Wyspy Marshalla": "Marshallinseln", "Wyspy Salomona": "Salomonen", 
         "Anglia": "England", "Wielka Brytania": "Vereinigtes Königreich", "Szkocja": "Schottland", "Walia": "Wales", "Irlandia Północna": "Nordirland",
+        "Makau": "Macau", "Wyspy Owcze": "Färöer",
         "Kraków": "Krakau", "Monachium": "München", "Bratysława": "Bratislava", "Antwerpia": "Antwerpen", "Budapeszt": "Budapest", "Praga": "Prag", "Bazylea": "Basel", "Londyn": "London",
         "t-btn-skip-walkon": "⏩ Walk-ons Überspringen",
         "t-aim-sector": "Zielfeld",
@@ -1589,6 +1597,9 @@ const translations = {
         "t-from": "Van",
         "t-pdc-header": "Offizielle Ranglisten",
         "btn-rank-main": "Haupt-Rangliste",
+        "btn-rank-ytd": "Rangliste seit Jahresbeginn",
+        "t-pdc-ytd-info": "Preisgeld für die Haupt-OOM seit dem 1. Januar {year}.",
+        "t-pdc-ytd-empty": "Dieses Jahr wurde noch kein Preisgeld für die Haupt-OOM vergeben.",
         "btn-rank-pt": "Pro Series Rangliste",
         "btn-rank-pc": "Players Cup Rangliste",
         "btn-rank-et": "European Tour OOM",
@@ -1736,6 +1747,9 @@ const translations = {
         "t-terrible": "Verschrikkelijk",
         "t-pdc-header": "Officiële Ranglijsten",
         "btn-rank-main": "Hoofdranglijst",
+        "btn-rank-ytd": "Ranglijst sinds jaarbegin",
+        "t-pdc-ytd-info": "Prijzengeld voor de hoofd-OOM sinds 1 januari {year}.",
+        "t-pdc-ytd-empty": "Dit jaar is er nog geen prijzengeld voor de hoofd-OOM toegekend.",
         "btn-rank-pt": "Pro Series Ranglijst",
         "btn-rank-pc": "Players Cup Ranglijst",
         "btn-rank-et": "European Tour OOM",
@@ -1793,6 +1807,7 @@ const translations = {
         "Algieria": "Algerije", "Angola": "Angola", "Benin": "Benin", "Botswana": "Botswana", "Burkina Faso": "Burkina Faso", "Burundi": "Burundi", "Czad": "Tsjaad", "Demokratyczna Republika Konga": "Democratische Republiek Congo", "Dżibuti": "Djibouti", "Egipt": "Egypte", "Erytrea": "Eritrea", "Eswatini": "Eswatini", "Etiopia": "Ethiopië", "Gabon": "Gabon", "Gambia": "Gambia", "Ghana": "Ghana", "Gwinea": "Guinee", "Gwinea Bissau": "Guinee-Bissau", "Gwinea Równikowa": "Equatoriaal-Guinea", "Kamerun": "Kameroen", "Kenia": "Kenia", "Komory": "Comoren", "Kongo": "Congo", "Lesotho": "Lesotho", "Liberia": "Liberia", "Libia": "Libië", "Madagaskar": "Madagaskar", "Malawi": "Malawi", "Mali": "Mali", "Maroko": "Marokko", "Mauretania": "Mauritanië", "Mauritius": "Mauritius", "Mozambik": "Mozambique", "Namibia": "Namibië", "Niger": "Niger", "Nigeria": "Nigeria", "Republika Środkowoafrykańska": "Centraal-Afrikaanse Republiek", "Republika Zielonego Przylądka": "Kaapverdië", "RPA": "Zuid-Afrika", "Rwanda": "Rwanda", "Senegal": "Senegal", "Seszele": "Seychellen", "Sierra Leone": "Sierra Leone", "Somalia": "Somalië", "Sudan": "Soedan", "Sudan Południowy": "Zuid-Soedan", "Tanzania": "Tanzania", "Togo": "Togo", "Tunezja": "Tunesië", "Uganda": "Oeganda", "Wybrzeże Kości Słoniowej": "Ivoorkust", "Wyspy Świętego Tomasza i Książęca": "Sao Tomé en Principe", "Zambia": "Zambia", "Zimbabwe": "Zimbabwe", 
         "Australia": "Australië", "Fidżi": "Fiji", "Kiribati": "Kiribati", "Mikronezja": "Micronesië", "Nauru": "Nauru", "Nowa Zelandia": "Nieuw-Zeeland", "Palau": "Palau", "Papua-Nowa Gwinea": "Papoea-Nieuw-Guinea", "Samoa": "Samoa", "Tonga": "Tonga", "Tuvalu": "Tuvalu", "Vanuatu": "Vanuatu", "Wyspy Marshalla": "Marshalleilanden", "Wyspy Salomona": "Salomonseilanden", 
         "Anglia": "Engeland", "Wielka Brytania": "Verenigd Koninkrijk", "Szkocja": "Schotland", "Walia": "Wales", "Irlandia Północna": "Noord-Ierland",
+        "Makau": "Macau", "Wyspy Owcze": "Faeröer",
         "Kraków": "Krakau", "Monachium": "München", "Bratysława": "Bratislava", "Antwerpia": "Antwerpen", "Budapeszt": "Boedapest", "Praga": "Praag", "Bazylea": "Bazel", "Londyn": "Londen",
         "t-btn-skip-walkon": "⏩ Walk-ons overslaan",
         "t-aim-sector": "Vak",
@@ -2223,6 +2238,7 @@ const translations = {
             if(typeof refreshCareerCardTranslations === 'function') refreshCareerCardTranslations();
             if(typeof refreshCareerTravelTranslations === 'function') refreshCareerTravelTranslations();
             if(typeof refreshLocalDartsTranslations === 'function') refreshLocalDartsTranslations();
+            if(typeof refreshSpectatorExhibitionTranslations === 'function') refreshSpectatorExhibitionTranslations();
             if(typeof refreshPracticeTranslations === 'function') refreshPracticeTranslations();
             if(typeof refreshCareerSlotsTranslations === 'function') refreshCareerSlotsTranslations();
             if(typeof refreshWorldNewsTranslations === 'function') refreshWorldNewsTranslations();
@@ -2242,9 +2258,13 @@ const translations = {
             if(typeof refreshTournamentEditorTranslations === 'function') refreshTournamentEditorTranslations();
             if(typeof refreshPdcQSchoolTranslations === 'function') refreshPdcQSchoolTranslations();
             if(typeof refreshAverageRecordsTranslations === 'function') refreshAverageRecordsTranslations();
+            if(typeof refreshOomProjectionTranslations === 'function') refreshOomProjectionTranslations();
+            if(typeof currentPdcRankingType !== 'undefined' && ['ytd', 'gdl', 'provisional'].includes(currentPdcRankingType)
+                && document.getElementById('screen-pdc')?.classList.contains('active')) showPdcRankings(currentPdcRankingType);
             if(typeof refreshPdcRankingFilters === 'function') refreshPdcRankingFilters();
             if(typeof applyPdcRankingSearch === 'function') applyPdcRankingSearch();
-            if(typeof activeTournament !== 'undefined' && activeTournament?.format === 'masterOut') {
+            if(typeof activeTournament !== 'undefined' && activeTournament?.format === 'masterOut'
+                && (typeof currentMatch === 'undefined' || !currentMatch?.isSpectatorExhibition)) {
                 const label = document.getElementById('t-stat-dbl-lbl');
                 if(label) label.textContent = t('t-stat-master-out-lbl');
             }

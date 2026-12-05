@@ -28,9 +28,14 @@ function canWinMatchWithNextLeg(match, isP1) {
         && (suddenDeath || !format.winByTwo || ownLegs + 1 - otherLegs >= 2);
 }
 
+function getPressureTournament(match) {
+    if (match.isSpectatorExhibition) return null;
+    return match.tournament || (typeof activeTournament !== 'undefined' ? activeTournament : null);
+}
+
 function getMatchPressureLevel(match, isP1, aim = null, score = null, quick = false) {
     if (!match || (match.vsAI === false && !match.isTournament && !match.isSpectator && !match.isDoubles)) return 0;
-    const tournament = match.tournament || (typeof activeTournament !== 'undefined' ? activeTournament : null);
+    const tournament = getPressureTournament(match);
     let pressure = match.isTournament && match.worldCupStage !== 'qualifier' && isMentalMajorTournament(tournament) ? 0.3 : 0;
     const format = match.matchFormat || {};
     const p1Legs = Number(match.p1Legs) || 0, p2Legs = Number(match.p2Legs) || 0;
@@ -82,7 +87,7 @@ function recordMentalThrowOutcome(isP1, score, aim, result, match = currentMatch
     const side = isP1 ? 'p1' : 'p2';
     match.mentalMistakes[side] = Math.max(0, match.mentalMistakes[side] - 1);
     const remaining = score - result.sector * result.mult;
-    const masterOut = (match.tournament || (typeof activeTournament !== 'undefined' ? activeTournament : null))?.format === 'masterOut';
+    const masterOut = getPressureTournament(match)?.format === 'masterOut';
     const finishingHit = result.mult === 2 || (masterOut && result.mult === 3 && result.sector >= 1 && result.sector <= 20);
     const bust = remaining < 0 || remaining === 1 || (remaining === 0 && !finishingHit);
     const missedCheckout = (aim.mult === 2 || (masterOut && aim.mult === 3))

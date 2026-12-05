@@ -59,8 +59,11 @@ async function openCareerCard(){
  const valid=()=>careerCardActive===active&&careerCardGeneration===token&&player===owner&&dialog.open;
  try{
   const data=careerCardSnapshot();if(!data)throw new Error('No snapshot');active.data=data;
-  const [photo,art]=await Promise.all([careerCardLoadImage(getPlayerProfilePhoto(owner)),data.loadout.flightArtwork?careerCardLoadImage(data.loadout.flightArtwork):null]);if(!valid())return false;
-  if(art)dartModel.registerFlightArtwork(data.loadout.flightArtwork,art);
+  const face=dartModel.getFlightArtworkPreviewPair(data.loadout)*2;
+  const artwork=[...new Set([dartModel.getFlightArtworkFace(data.loadout,face),
+   dartModel.getFlightArtworkFace(data.loadout,face+1)].filter(Boolean))];
+  const [photo,...images]=await Promise.all([careerCardLoadImage(getPlayerProfilePhoto(owner)),...artwork.map(source=>careerCardLoadImage(source))]);if(!valid())return false;
+  images.forEach((image,index)=>{if(image)dartModel.registerFlightArtwork(artwork[index],image);});
   const svg=document.createElement('div');svg.innerHTML=dartCustomizationPreviewMarkup(data.loadout,'career-share-card');const element=svg.querySelector('svg');element.setAttribute('xmlns','http://www.w3.org/2000/svg');element.setAttribute('width','1000');element.setAttribute('height','185');
   const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(element)],{type:'image/svg+xml;charset=utf-8'}));let dart;try{dart=await careerCardLoadImage(url);}finally{URL.revokeObjectURL(url);}if(!valid())return false;
   if(!dart)throw new Error('Dart image unavailable');const canvas=dialog.querySelector('canvas');drawCareerCard(canvas,data,{photo,dart,language});

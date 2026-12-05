@@ -44,6 +44,8 @@
             moment: 'MOMENT MECZU', legWon: 'KONIEC LEGA', maximum: 'Maksimum 180', bigVisit: 'Wysoka kolejka',
             bullFinish: 'Bull na zakończenie', highCheckout: 'Wysoki checkout', bounceOut: 'Bounce-out', robinHood: 'Robin Hood',
             hundred: '100+', oneForty: '140+', averages: 'ŚREDNIE', matchAverage: 'ŚREDNIA MECZOWA', setAverage: 'ŚREDNIA SETA', firstNineAverage: 'ŚREDNIA 9 LOTEK',
+            finishes: 'CHECKOUTY', highestOut: 'Najwyższy checkout', tonCheckouts: 'Checkouty 100+', trebleless: 'Bez potrójnej',
+            treblelessHint: 'Kolejki bez potrójnej do pierwszego ustawienia checkoutu w legu, włącznie z kolejką ustawiającą.',
             percentage: 'SKUTECZNOŚĆ', madeAttempts: 'TRAFIONE / PRÓBY', leg: 'LEG', darts: 'lotek'
         },
         en: {
@@ -53,6 +55,8 @@
             moment: 'MATCH MOMENT', legWon: 'LEG COMPLETE', maximum: 'Maximum 180', bigVisit: 'Big visit',
             bullFinish: 'Bull finish', highCheckout: 'High checkout', bounceOut: 'Bounce-out', robinHood: 'Robin Hood',
             hundred: '100+', oneForty: '140+', averages: 'AVERAGES', matchAverage: 'MATCH AVERAGE', setAverage: 'SET AVERAGE', firstNineAverage: 'FIRST 9 AVERAGE',
+            finishes: 'CHECKOUTS', highestOut: 'Highest out', tonCheckouts: 'Ton+ checkouts', trebleless: 'Trebleless visits',
+            treblelessHint: 'Visits without a treble up to and including the visit that first leaves a finish in the leg.',
             percentage: 'PERCENTAGE', madeAttempts: 'MADE / ATTEMPTS', leg: 'LEG', darts: 'darts'
         },
         de: {
@@ -62,6 +66,8 @@
             moment: 'MATCHMOMENT', legWon: 'LEG BEENDET', maximum: 'Maximum 180', bigVisit: 'Hohe Aufnahme',
             bullFinish: 'Bull-Finish', highCheckout: 'Hohes Checkout', bounceOut: 'Bounce-out', robinHood: 'Robin Hood',
             hundred: '100+', oneForty: '140+', averages: 'DURCHSCHNITTE', matchAverage: 'MATCH-AVERAGE', setAverage: 'SET-AVERAGE', firstNineAverage: 'ERSTE 9 DARTS',
+            finishes: 'CHECKOUTS', highestOut: 'Höchstes Finish', tonCheckouts: 'Checkouts ab 100', trebleless: 'Ohne Triple',
+            treblelessHint: 'Aufnahmen ohne Triple bis zur ersten Aufnahme, nach der ein Finish möglich ist.',
             percentage: 'QUOTE', madeAttempts: 'TREFFER / VERSUCHE', leg: 'LEG', darts: 'Darts'
         },
         nl: {
@@ -71,6 +77,8 @@
             moment: 'WEDSTRIJDMOMENT', legWon: 'LEG AFGELOPEN', maximum: 'Maximum 180', bigVisit: 'Hoge beurt',
             bullFinish: 'Bull-finish', highCheckout: 'Hoge checkout', bounceOut: 'Bounce-out', robinHood: 'Robin Hood',
             hundred: '100+', oneForty: '140+', averages: 'GEMIDDELDEN', matchAverage: 'WEDSTRIJDGEMIDDELDE', setAverage: 'SETGEMIDDELDE', firstNineAverage: 'EERSTE 9 PIJLEN',
+            finishes: 'CHECKOUTS', highestOut: 'Hoogste finish', tonCheckouts: 'Checkouts vanaf 100', trebleless: 'Zonder triple',
+            treblelessHint: 'Beurten zonder triple tot en met de beurt die een finish overlaat.',
             percentage: 'PERCENTAGE', madeAttempts: 'RAAK / POGINGEN', leg: 'LEG', darts: 'darts'
         }
     };
@@ -98,7 +106,7 @@
             presentationPending: false, pendingReplayKind: null, deferredActions: [],
             queuedBounceReplay: { p1: null, p2: null }, awaitingCallerReplay: null, waitingForCaller: false,
             replayPhase: 'idle', replayShot: null, focused: null, lastCard: null,
-            replayCandidates: 0, statisticsCandidates: 0, statisticsAccepted: 0
+            replayCandidates: 0, statisticsCandidates: 0, statisticsAccepted: 0, visitCardsShown: 0
         };
     }
     function ensureSession() {
@@ -110,7 +118,8 @@
         return session;
     }
     function sideName(side) {
-        const fromScoreboard = document.getElementById(`broadcast-name-${side}`)?.textContent?.trim();
+        const name = document.getElementById(`broadcast-name-${side}`);
+        const fromScoreboard = name?.title?.trim() || name?.textContent?.trim();
         if (fromScoreboard && fromScoreboard !== '—') return fromScoreboard;
         const match = typeof currentMatch !== 'undefined' ? currentMatch : null;
         if (!match) return side.toUpperCase();
@@ -260,10 +269,11 @@
 
     function renderRows(rows) {
         statBody.replaceChildren();
-        rows.forEach(({ label, p1, p2, accentP1, accentP2 }) => {
+        rows.forEach(({ label, p1, p2, accentP1, accentP2, hint }) => {
             const row = document.createElement('div'); row.className = 'tv-stat-row';
             const left = document.createElement('strong'); left.className = 'tv-stat-value'; left.textContent = p1;
             const name = document.createElement('span'); name.className = 'tv-stat-label'; name.textContent = label;
+            if (hint) name.title = hint;
             const right = document.createElement('strong'); right.className = 'tv-stat-value'; right.textContent = p2;
             if (accentP1) left.classList.add('is-accent');
             if (accentP2) right.classList.add('is-accent');
@@ -286,7 +296,8 @@
         if (!tvActive() || directorSettings().statistics === 'off' || !session || session.presentationPending || session.replayRunning || cardTimer || !cardQueue.length) return;
         const queued = cardQueue.shift();
         // A replay or another card may have delayed this until a new set.
-        const card = queued.kind === 'averages' ? overviewCard('averages') : queued;
+        const card = queued.kind === 'visits' ? overviewCard('visits', session.visitCardsShown++ % 2 === 1)
+            : queued.kind === 'averages' || queued.kind === 'finishes' ? overviewCard(queued.kind) : queued;
         statCard.dataset.statKind = card.kind;
         statKicker.textContent = card.kicker;
         statTitle.textContent = card.title;
@@ -301,7 +312,12 @@
             cardHideTimer = setTimeout(() => { statCard.hidden = true; cardHideTimer = null; pumpCards(); }, 380);
         }, Math.max(minimum, (card.duration || 5600) / speed()));
     }
-    function overviewCard(kind = '180') {
+    function countRow(label, field, fallback = '0', hint = '') {
+        const data = stats();
+        return { label, hint, p1: String(Number(data[`p1${field}`]) || fallback), p2: String(Number(data[`p2${field}`]) || fallback) };
+    }
+
+    function overviewCard(kind = '180', alternateVisits = false) {
         const copy = text();
         if (kind === 'checkout') {
             const p1 = checkoutStats('p1'), p2 = checkoutStats('p2');
@@ -316,11 +332,16 @@
                 rows: [...openingRows, { label: copy.percentage, p1: p1.rate, p2: p2.rate },
                     { label: copy.madeAttempts, p1: p1.hits, p2: p2.hits }] };
         }
+        if (kind === 'finishes') {
+            return { kind, kicker: copy.matchStats, title: copy.finishes,
+                rows: [countRow(copy.highestOut, 'HighCheckout', '–'), countRow(copy.tonCheckouts, 'TonPlusCheckouts')] };
+        }
         if (kind === 'visits') {
-            const visits = visitCounts();
+            const bands = alternateVisits ? [countRow('91+', 'NinetyOnePlus', '0', '91–130'),
+                countRow('131+', 'OneThirtyOnePlus', '0', '131–169'), countRow('170+', 'OneSeventyPlus', '0', '170–179')]
+                : [countRow(copy.hundred, 'HundredPlus'), countRow(copy.oneForty, 'OneFortyPlus')];
             return { kind, kicker: copy.matchStats, title: copy.visits,
-                rows: [{ label: copy.hundred, p1: String(visits.p1.hundred), p2: String(visits.p2.hundred) },
-                    { label: copy.oneForty, p1: String(visits.p1.oneForty), p2: String(visits.p2.oneForty) }] };
+                rows: [...bands, countRow(copy.trebleless, 'TreblelessVisits', '0', copy.treblelessHint)] };
         }
         if (kind === 'averages') {
             const p1 = averageStats('p1'), p2 = averageStats('p2');
@@ -672,14 +693,7 @@
         if (!event.bounced && !event.bust && event.hit?.sector) state.visitHits[side].push({ sector: Number(event.hit.sector),
             mult: Number(event.hit.mult), visitDartIndex: event.dartNumber - 1 });
 
-        if (event.visitComplete) {
-            const total = Number(event.visitScore) || 0;
-            const data = stats();
-            const field = !event.bust && total >= 100 && total < 140 ? `${side}HundredPlus`
-                : !event.bust && total >= 140 && total < 180 ? `${side}OneFortyPlus` : null;
-            if (field) data[field] = (Number(data[field]) || 0) + 1;
-            state.completedVisits++;
-        }
+        if (event.visitComplete) state.completedVisits++;
 
         if (event.skippedPresentation) {
             if (event.visitComplete) state.visitHits[side] = [];
@@ -714,7 +728,7 @@
             state.visitHits[side] = [];
             if (tvActive()) {
                 if (state.legs.length % 2 === 0) queueCard(legCard());
-                else queueCard(overviewCard('checkout'));
+                else queueCard(overviewCard(state.legs.length % 4 === 1 ? 'finishes' : 'checkout'));
                 // A replay clears the close-up when it ends. Without one, the
                 // winning dart is the last chance to restore the wide camera.
                 if (!highlight) afterDartImpact(state, clearFocus);
@@ -723,7 +737,7 @@
         }
 
         if (tvActive() && event.visitComplete) {
-            if (state.completedVisits % 8 === 0) queueCard(overviewCard('checkout'));
+            if (state.completedVisits % 8 === 0) queueCard(overviewCard(state.completedVisits % 16 === 0 ? 'finishes' : 'checkout'));
             else if (state.completedVisits % 4 === 0) queueCard(overviewCard('visits'));
             else if (state.completedVisits % 2 === 0) queueCard(overviewCard('averages'));
             else if (directorSettings().statistics === 'often') queueCard(overviewCard('averages'));

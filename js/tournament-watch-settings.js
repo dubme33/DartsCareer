@@ -7,6 +7,54 @@ const TOURNAMENT_WATCH_TEXT = {
     nl: { title: '👀 Gevolgde toernooien', intro: 'Kies toernooien die je zonder eigen deelname ronde voor ronde wilt volgen. Andere evenementen worden automatisch op hun startdatum gesimuleerd.', hint: 'Je eigen toernooien vereisen altijd spelen of “Overslaan”. De keuze wordt met je carrière opgeslagen en geldt ook in volgende seizoenen.', all: 'Alles volgen', none: 'Alles op achtergrond', select: 'Serie selecteren', clear: 'Serie deselecteren', count: 'Geselecteerd: {selected} / {total}', empty: 'Geen toernooien in de kalender.', groups: ['Hoofdtoernooien', 'Players Championship', 'European Tour', 'Challenge Tour', 'Development Tour', 'Competitie', 'World Series', 'Kwalificaties', 'Pro Tour', 'Overige / eigen tours'], watchTitle: 'Volg het toernooi van vandaag', watchDesc: 'Dit evenement is geselecteerd om te volgen. Simuleer opeenvolgende rondes of sla het hele evenement over.', groupRound: 'Volgende groepsronde simuleren' }
 };
 
+const AI_SIMULATION_SPREAD = Object.freeze({ predictable: 0.6, balanced: 1, unpredictable: 1.5 });
+const AI_SIMULATION_TEXT = {
+    pl: { title: 'Wyniki symulacji AI', label: 'Przewidywalność', predictable: 'Bardziej przewidywalne',
+        balanced: 'Zrównoważone (domyślne)', unpredictable: 'Więcej niespodzianek',
+        hint: 'W szybkiej symulacji AI–AI możesz wzmocnić przewagę faworytów albo zwiększyć wpływ formy i losowości.' },
+    en: { title: 'AI simulation results', label: 'Predictability', predictable: 'More predictable',
+        balanced: 'Balanced (default)', unpredictable: 'More upsets',
+        hint: 'In quick AI vs AI simulations, give favourites a stronger edge or let form and chance play a bigger role.' },
+    de: { title: 'Ergebnisse der KI-Simulation', label: 'Vorhersehbarkeit', predictable: 'Vorhersehbarer',
+        balanced: 'Ausgewogen (Standard)', unpredictable: 'Mehr Überraschungen',
+        hint: 'In der Schnellsimulation KI gegen KI kannst du den Vorteil der Favoriten oder den Einfluss von Form und Zufall erhöhen.' },
+    nl: { title: 'Resultaten van AI-simulaties', label: 'Voorspelbaarheid', predictable: 'Voorspelbaarder',
+        balanced: 'Gebalanceerd (standaard)', unpredictable: 'Meer verrassingen',
+        hint: 'In snelle AI-tegen-AI-simulaties kun je favorieten meer voordeel geven of vorm en toeval zwaarder laten wegen.' }
+};
+
+function getAiSimulationMode() {
+    const mode = typeof player === 'undefined' ? null : player?.aiSimulationMode;
+    return typeof mode === 'string' && Object.hasOwn(AI_SIMULATION_SPREAD, mode) ? mode : 'balanced';
+}
+
+function getAiSimulationSpread() {
+    return AI_SIMULATION_SPREAD[getAiSimulationMode()];
+}
+
+function refreshAiSimulationSettingsUI() {
+    if (typeof document === 'undefined') return;
+    const select = document.getElementById('hub-ai-simulation-mode');
+    if (!select) return;
+    const text = AI_SIMULATION_TEXT[typeof currentLang === 'string' ? currentLang : 'en'] || AI_SIMULATION_TEXT.en;
+    for (const key of ['title', 'label', 'hint', ...Object.keys(AI_SIMULATION_SPREAD)]) {
+        const element = document.getElementById(`ai-simulation-${key}`);
+        if (element && element.textContent !== text[key]) element.textContent = text[key];
+    }
+    const mode = getAiSimulationMode();
+    if (select.value !== mode) select.value = mode;
+}
+
+function changeAiSimulationMode(mode) {
+    const accepted = canChangeTournamentWatchSettings() && typeof mode === 'string' && Object.hasOwn(AI_SIMULATION_SPREAD, mode);
+    if (accepted && getAiSimulationMode() !== mode) {
+        player.aiSimulationMode = mode;
+        if (typeof saveGame === 'function') saveGame(true);
+    }
+    refreshAiSimulationSettingsUI();
+    return accepted;
+}
+
 function getTournamentWatchText() {
     return TOURNAMENT_WATCH_TEXT[typeof currentLang === 'string' ? currentLang : 'en'] || TOURNAMENT_WATCH_TEXT.en;
 }
@@ -122,6 +170,7 @@ const tournamentWatchListRenderCache = new WeakMap();
 
 function refreshTournamentWatchSettingsUI() {
     if (typeof document === 'undefined') return;
+    refreshAiSimulationSettingsUI();
     const text = getTournamentWatchText();
     ['title', 'intro', 'hint', 'all', 'none'].forEach(key => {
         const element = document.getElementById(`tournament-watch-${key}`);

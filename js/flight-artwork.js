@@ -39,19 +39,40 @@
             templateNote:'Het vierkante bestand wordt op het flightmodel geplaatst; het voorbeeld toont de verhoudingen. Het bijschrift buiten de omtrek wordt bij het importeren weggesneden.',
             templateLabels:['FLIGHT-SJABLOON', '1 vleugel · 512 × 512 px', 'Ontwerp in het witte vlak', 'Verwijder de groene lijn'] }
     };
-    const text = () => copy[typeof currentLang === 'string' ? currentLang : 'en'] || copy.en;
+    const placementCopy = {
+        pl: { placement: 'Nałóż grafikę na', all: 'Wszystkie 8 powierzchni', span: 'Dwa skrzydełka przez środek',
+            single: 'Jedną powierzchnię', pair: 'Para skrzydełek', face: 'Powierzchnia', left: 'Lewa', right: 'Prawa',
+            repeat: 'Powtórz wzór na wszystkich czterech parach',
+            hint: 'Każdą powierzchnię możesz ustawić osobno. Tryb przez środek rozkłada jeden obraz na dwóch skrzydełkach.' },
+        en: { placement: 'Apply artwork to', all: 'All 8 surfaces', span: 'Two wings across the fold',
+            single: 'One surface', pair: 'Wing pair', face: 'Surface', left: 'Left', right: 'Right',
+            repeat: 'Repeat on all four pairs',
+            hint: 'Set each surface individually or span one image across the fold.' },
+        de: { placement: 'Motiv auftragen auf', all: 'Alle 8 Flächen', span: 'Zwei Flügel über die Falz',
+            single: 'Eine Fläche', pair: 'Flügelpaar', face: 'Fläche', left: 'Links', right: 'Rechts',
+            repeat: 'Motiv auf allen vier Paaren wiederholen',
+            hint: 'Gestalte jede Fläche einzeln oder verteile ein Motiv über die Falz.' },
+        nl: { placement: 'Afbeelding toepassen op', all: 'Alle 8 vlakken', span: 'Twee vleugels over de vouw',
+            single: 'Eén vlak', pair: 'Vleugelpaar', face: 'Vlak', left: 'Links', right: 'Rechts',
+            repeat: 'Herhaal de afbeelding op alle vier paren',
+            hint: 'Stel elk vlak afzonderlijk in of verdeel één afbeelding over de vouw.' }
+    };
+    const language = () => typeof currentLang === 'string' ? currentLang : 'en';
+    const text = () => copy[language()] || copy.en;
     let active = null;
+    let flightArtworkImportId = 0;
     const points = shape => root.dartModel.outlines[shape] || root.dartModel.outlines.standard;
+    const wingWidth = shape => Math.min(17.5, Math.max(...points(shape).map(point => point[0])));
     function trace(ctx, shape, size) {
         ctx.beginPath();
         points(shape).forEach(([x,y], i) => ctx[i ? 'lineTo' : 'moveTo'](x / 17.5 * size, (1-y/42)*size));
         ctx.closePath();
     }
-    function layout(width, height, shape, options = {}) {
+    function layout(width, height, shape, options = {}, wingCount = 1) {
         const rotation = ((Number(options.rotation) || 0) % 360 + 360) % 360;
         const turned = rotation % 180 !== 0;
         const w = Math.max(1, turned ? height : width), h = Math.max(1, turned ? width : height);
-        const maxX = Math.min(17.5, Math.max(...points(shape).map(p=>p[0])));
+        const maxX = wingWidth(shape) * wingCount;
         const maxY = Math.max(...points(shape).map(p=>p[1]));
         const factor = (options.fit === 'cover' ? Math.max(maxX / w, maxY / h) : Math.min(maxX / w, maxY / h))
             * Math.max(.25, Math.min(3, (Number(options.zoom) || 100) / 100));
@@ -59,17 +80,21 @@
             x:maxX/2 + Math.max(-100,Math.min(100,Number(options.x)||0))*maxX/100,
             y:42-maxY/2 + Math.max(-100,Math.min(100,Number(options.y)||0))*maxY/100 };
     }
-    function render(image, shape, options = {}, size = 256) {
+    function render(image, shape, options = {}, size = 256, wingSide = 'right') {
         const canvas = document.createElement('canvas');canvas.width=canvas.height=size;
         const ctx=canvas.getContext('2d');
         ctx.save();trace(ctx,shape,size);ctx.clip();
         if(options.fit==='template') {
             ctx.drawImage(image,0,0,size,size);
         } else {
-            const box=layout(image.naturalWidth||image.width,image.naturalHeight||image.height,shape,options);
+            const spanning = options.placement === 'span';
+            const left = wingSide === 'left' && options.placement !== 'all';
+            const box=layout(image.naturalWidth||image.width,image.naturalHeight||image.height,shape,options,spanning ? 2 : 1);
             // Work in physical flight dimensions so photos keep their proportions
             // after the model maps this square texture onto a folded wing.
-            ctx.scale(size/17.5,size/42);ctx.translate(box.x,box.y);ctx.rotate(box.rotation*Math.PI/180);
+            ctx.scale((left ? -1 : 1)*size/17.5,size/42);
+            ctx.translate(box.x - (spanning || left ? wingWidth(shape) : 0),box.y);
+            ctx.rotate(box.rotation*Math.PI/180);
             ctx.drawImage(image,-box.width/2,-box.height/2,box.width,box.height);
         }
         ctx.restore();return canvas;
@@ -105,45 +130,143 @@
         const t=text(),safe=Object.hasOwn(root.dartModel.outlines,shape)?shape:'standard';
         return `<div class="flight-template-tools"><strong class="flight-template-title">${t.templateTitle}</strong><small>${t.templateHint}</small><button type="button" onclick="flightArtworkEditor.downloadTemplate('${safe}','png')">${t.png}</button><button type="button" onclick="flightArtworkEditor.downloadTemplate('${safe}','svg')">${t.svg}</button><details class="flight-template-help"><summary>${t.templateHelp}</summary><ol>${t.templateSteps.map(step=>`<li>${step}</li>`).join('')}</ol><p>${t.templateNote}</p></details></div>`;
     }
-    function open(image,{shape='standard',filename=''}={}) {
+    function encodeArtwork(canvas) {
+        const artwork = canvas.toDataURL('image/png');
+        if (!root.dartModel.validFlightArtwork(artwork)) throw new Error('Artwork exceeds save limit');
+        root.dartModel.registerFlightArtwork(artwork, canvas);
+        return artwork;
+    }
+
+    async function importFile(file, appearance, isCurrent = () => true) {
+        if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+            throw new Error('Invalid artwork file');
+        }
+        const importId = ++flightArtworkImportId;
+        const url = URL.createObjectURL(file);
+        try {
+            const image = await new Promise((resolve, reject) => {
+                const loaded = new Image();
+                loaded.onload = () => resolve(loaded);
+                loaded.onerror = reject;
+                loaded.src = url;
+            });
+            if (importId !== flightArtworkImportId || !isCurrent()) return null;
+            if (!image.naturalWidth || !image.naturalHeight || image.naturalWidth > 8192 || image.naturalHeight > 8192) {
+                throw new Error('Invalid artwork dimensions');
+            }
+            return await open(image, { shape: appearance.flightShape, filename: file.name, appearance });
+        } finally {
+            URL.revokeObjectURL(url);
+        }
+    }
+
+    function open(image,{shape='standard',filename='',appearance={}}={}) {
         active?.finish(null);
         const t=text(),dialog=document.createElement('dialog');dialog.className='flight-artwork-dialog';
+        const p = placementCopy[language()] || placementCopy.en;
         dialog.setAttribute('aria-labelledby','flight-artwork-title');
-        dialog.innerHTML=`<h3 id="flight-artwork-title">${t.title}</h3><p>${t.hint}</p><div class="flight-artwork-layout"><canvas width="360" height="360" aria-label="${t.title}"></canvas><div class="flight-artwork-controls"><label>${t.fit}<select data-art-option="fit"><option value="contain">${t.contain}</option><option value="cover">${t.cover}</option><option value="template">${t.template}</option></select></label>${[['zoom',25,300,100,t.zoom],['x',-100,100,0,t.horizontal],['y',-100,100,0,t.vertical]].map(([key,min,max,value,label])=>`<label>${label} <output data-art-output="${key}">${value}</output><input type="range" data-art-option="${key}" min="${min}" max="${max}" value="${value}"></label>`).join('')}<button type="button" data-art-rotate>${t.rotate}</button><label class="flight-artwork-guide"><input type="checkbox" data-art-guides checked>${t.guides}</label></div></div>${controlsMarkup(shape)}<div class="flight-artwork-footer"><button type="button" data-art-cancel>${t.cancel}</button><button type="button" data-art-apply>${t.apply}</button></div>`;
+        dialog.innerHTML=`<h3 id="flight-artwork-title">${t.title}</h3><p>${p.hint}</p>
+            <div class="flight-artwork-layout">
+                <canvas width="360" height="360" aria-label="${t.title}"></canvas>
+                <div class="flight-artwork-controls">
+                    <label>${p.placement}<select data-art-option="placement">
+                        <option value="all">${p.all}</option><option value="span">${p.span}</option><option value="single">${p.single}</option>
+                    </select></label>
+                    <div class="flight-artwork-pair-controls" data-art-pair-controls hidden>
+                        <label>${p.pair}<select data-art-option="pair">${[0,1,2,3].map(index => `<option value="${index}">${index+1}</option>`).join('')}</select></label>
+                        <label data-art-face-control hidden>${p.face}<select data-art-option="side">
+                            <option value="left">${p.left}</option><option value="right">${p.right}</option>
+                        </select></label>
+                    </div>
+                    <label class="flight-artwork-guide" data-art-repeat-control hidden><input type="checkbox" data-art-repeat>${p.repeat}</label>
+                    <label>${t.fit}<select data-art-option="fit">
+                        <option value="contain">${t.contain}</option><option value="cover">${t.cover}</option>
+                        <option value="template">${t.template}</option>
+                    </select></label>
+                    ${[['zoom',25,300,100,t.zoom],['x',-100,100,0,t.horizontal],['y',-100,100,0,t.vertical]].map(([key,min,max,value,label])=>`<label>${label} <output data-art-output="${key}">${value}</output><input type="range" data-art-option="${key}" min="${min}" max="${max}" value="${value}"></label>`).join('')}
+                    <button type="button" data-art-rotate>${t.rotate}</button>
+                    <label class="flight-artwork-guide"><input type="checkbox" data-art-guides checked>${t.guides}</label>
+                </div>
+            </div>${controlsMarkup(shape)}
+            <div class="flight-artwork-footer"><button type="button" data-art-cancel>${t.cancel}</button><button type="button" data-art-apply>${t.apply}</button></div>`;
         document.body.appendChild(dialog);
-        const options={fit:/flight-template/i.test(filename)?'template':'contain',zoom:100,x:0,y:0,rotation:0};
-        dialog.querySelector('[data-art-option="fit"]').value=options.fit;
-        for(const range of dialog.querySelectorAll('input[data-art-option]'))range.disabled=options.fit==='template';
+        const base=root.dartModel.normalize(appearance);
+        const sources=Array.from({ length:root.dartModel.flightArtworkFaceCount }, (_,index) => root.dartModel.getFlightArtworkFace(base,index));
+        const options={placement:'all', pair:0, side:'left', fit:/flight-template/i.test(filename)?'template':'contain',
+            zoom:100,x:0,y:0,rotation:0};
+        const fit=dialog.querySelector('[data-art-option="fit"]');
+        const repeat=dialog.querySelector('[data-art-repeat]');
+        const guides=dialog.querySelector('[data-art-guides]');
         const preview=dialog.querySelector('canvas'),ctx=preview.getContext('2d');
+        const texture=document.createElement('canvas');texture.width=texture.height=256;
+        const textureContext=texture.getContext('2d');
+        const sides=['left','right'];
         const redraw=()=>{
-            const imageCanvas=render(image,shape,options,256);
             ctx.clearRect(0,0,360,360);ctx.fillStyle='#132a45';ctx.fillRect(0,0,360,360);
-            // Show the same texture mirrored about the central fold.
-            for(const side of [-1,1]){
-                ctx.save();ctx.translate(180,22);ctx.scale(side,1);
-                ctx.drawImage(imageCanvas,0,0,132,316);
-                if(dialog.querySelector('[data-art-guides]').checked){ctx.scale(132/256,316/256);trace(ctx,shape,256);ctx.strokeStyle='#7ce6cb';ctx.lineWidth=2;ctx.stroke();}
+            for(const [index,side] of sides.entries()){
+                const applies=options.placement!=='single'||side===options.side;
+                const source=sources[2*options.pair+index];
+                ctx.save();ctx.translate(180,22);ctx.scale(index ? 1 : -1,1);
+                ctx.scale(132/256,316/256);
+                trace(ctx,shape,256);ctx.clip();
+                if(applies){
+                    ctx.fillStyle=base.flightColor;ctx.fillRect(0,0,256,256);
+                    ctx.drawImage(render(image,shape,options,256,side),0,0);
+                }else{
+                    root.dartModel.drawFlight(textureContext,base,256,source);
+                    ctx.drawImage(texture,0,0);
+                }
                 ctx.restore();
+                if(guides.checked){
+                    ctx.save();ctx.translate(180,22);ctx.scale((index ? 1 : -1)*132/256,316/256);
+                    trace(ctx,shape,256);ctx.strokeStyle='#7ce6cb';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+                }
             }
         };
-        dialog.querySelectorAll('[data-art-option]').forEach(control=>control.addEventListener('input',()=>{
-            const key=control.dataset.artOption;options[key]=key==='fit'?control.value:Number(control.value);
-            const output=dialog.querySelector(`[data-art-output="${key}"]`);if(output)output.textContent=control.value;
+        const updateControls=()=>{
+            dialog.querySelector('[data-art-pair-controls]').hidden=options.placement==='all';
+            dialog.querySelector('[data-art-face-control]').hidden=options.placement!=='single';
+            dialog.querySelector('[data-art-repeat-control]').hidden=options.placement!=='span';
+            fit.querySelector('[value="template"]').disabled=options.placement==='span';
+            if(options.placement==='span'&&options.fit==='template')options.fit='contain';
+            fit.value=options.fit;
             for(const range of dialog.querySelectorAll('input[data-art-option]'))range.disabled=options.fit==='template';
-            redraw();
+        };
+        function artworkPatch() {
+            if (options.placement === 'all') return { flightArtwork: encodeArtwork(render(image,shape,options)), flightArtworkFaces: null };
+            const next = [...sources];
+            const applyFace = side => {
+                const artwork = encodeArtwork(render(image,shape,options,256,side));
+                const offset = sides.indexOf(side);
+                if (options.placement === 'span' && repeat.checked) {
+                    for (let pair = 0; pair < 4; pair++) next[pair*2+offset] = artwork;
+                } else next[options.pair*2+offset] = artwork;
+            };
+            if(options.placement==='span')sides.forEach(applyFace);
+            else applyFace(options.side);
+            return { flightArtwork:null, flightArtworkFaces:root.dartModel.packFlightArtworkFaces(next) };
+        }
+        dialog.querySelectorAll('[data-art-option]').forEach(control=>control.addEventListener('input',()=>{
+            const key=control.dataset.artOption;options[key]=control.type==='range'||key==='pair'?Number(control.value):control.value;
+            const output=dialog.querySelector(`[data-art-output="${key}"]`);if(output)output.textContent=control.value;
+            updateControls();redraw();
         }));
         dialog.querySelector('[data-art-rotate]').addEventListener('click',()=>{if(options.fit!=='template'){options.rotation=(options.rotation+90)%360;redraw();}});
-        dialog.querySelector('[data-art-guides]').addEventListener('change',redraw);
-        return new Promise(resolve=>{
+        guides.addEventListener('change',redraw);
+        return new Promise((resolve,reject)=>{
             let settled=false;
-            const finish=value=>{if(settled)return;settled=true;if(active?.dialog===dialog)active=null;dialog.close?.();dialog.remove();resolve(value);};
+            const finish=(value,error)=>{if(settled)return;settled=true;if(active?.dialog===dialog)active=null;dialog.close?.();dialog.remove();if(error)reject(error);else resolve(value);};
             active={dialog,finish};
             dialog.querySelector('[data-art-cancel]').addEventListener('click',()=>finish(null));
             dialog.addEventListener('cancel',event=>{event.preventDefault();finish(null);});
-            dialog.querySelector('[data-art-apply]').addEventListener('click',()=>finish(render(image,shape,options)));
-            redraw();if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
+            dialog.querySelector('[data-art-apply]').addEventListener('click',()=>{
+                try { finish(artworkPatch()); } catch(error) { finish(null,error); }
+            });
+            updateControls();redraw();if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
+            Promise.all([...new Set(sources.filter(Boolean))].map(root.dartModel.loadFlightArtwork))
+                .then(()=>{if(!settled)redraw();});
         });
     }
-    root.flightArtworkEditor=Object.freeze({open,render,layout,templateSvg,downloadTemplate,controlsMarkup,
+    root.flightArtworkEditor=Object.freeze({open,importFile,render,layout,templateSvg,downloadTemplate,controlsMarkup,
         cancel:()=>active?.finish(null)});
 })(typeof window!=='undefined'?window:globalThis);

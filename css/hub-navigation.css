@@ -207,6 +207,16 @@
     display: none !important;
 }
 
+#screen-hub .hub-more-heading {
+    grid-column: 1 / -1;
+    margin: 8px 0 0;
+    padding: 10px 0 0;
+    border-top: 1px solid rgba(130, 185, 223, .35);
+    color: #dcebf4;
+    font-size: 15px;
+    text-align: left;
+}
+
 #screen-hub .hub-community-divider {
     grid-column: 1 / -1;
     display: flex;

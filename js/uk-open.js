@@ -1,5 +1,5 @@
 const UK_OPEN_TYPE = 'ukOpen';
-const UK_OPEN_QUALIFICATION_VERSION = 2;
+const UK_OPEN_QUALIFICATION_VERSION = 3;
 const UK_OPEN_FIELD_SIZE = 160;
 const UK_OPEN_CARD_HOLDER_PLACES = 128;
 const UK_OPEN_SIDE_TOUR_PLACES = 16;
@@ -75,14 +75,14 @@ function compareUKOpenOom(first, second) {
         || String(first?.name || '').localeCompare(String(second?.name || ''), 'pl');
 }
 
-function getUKOpenSideTourLeaders(ranked, usedKeys) {
+function getUKOpenSideTourLeaders(ranked, usedKeys, places = UK_OPEN_SIDE_TOUR_PLACES) {
     const selected = [];
     for (const candidate of ranked) {
+        if (selected.length >= places) break;
         const key = getUKOpenPlayerKey(candidate);
         if (!key || candidate.hasTourCard === true || usedKeys.has(key)) continue;
         usedKeys.add(key);
         selected.push(candidate);
-        if (selected.length >= UK_OPEN_SIDE_TOUR_PLACES) break;
     }
     return selected;
 }
@@ -95,21 +95,33 @@ function buildUKOpenQualificationState(candidates, referenceDate = (typeof curre
     const cardHolders = all.filter(candidate => candidate.hasTourCard === true)
         .sort(compareUKOpenOom).slice(0, UK_OPEN_CARD_HOLDER_PLACES);
     const nonCardKeys = new Set(cardHolders.map(getUKOpenPlayerKey));
-    const challengeRanking = typeof getChallengeTourOrderOfMerit === 'function'
+    const year = safeDate.getFullYear();
+    const usePreviousSeason = year >= 2027;
+    const nonCardByOom = all.filter(candidate => candidate.hasTourCard !== true).sort(compareUKOpenOom);
+    const challengeRanking = usePreviousSeason
+        ? getPdcPreviousSecondaryTourRanking(all, 'challengeTour', year - 1)
+        : typeof getChallengeTourOrderOfMerit === 'function'
         ? getChallengeTourOrderOfMerit(all, { includeZero: true })
-        : all.filter(candidate => candidate.hasTourCard !== true).sort(compareUKOpenOom);
+        : nonCardByOom;
     const challengePlayers = getUKOpenSideTourLeaders(challengeRanking, nonCardKeys);
-    const developmentRanking = typeof getDevelopmentTourEligiblePlayers === 'function'
+    const developmentRanking = usePreviousSeason
+        ? getPdcPreviousSecondaryTourRanking(all, 'developmentTour', year - 1)
+        : typeof getDevelopmentTourEligiblePlayers === 'function'
         ? getDevelopmentTourEligiblePlayers(all, safeDate)
         : (typeof getDevelopmentTourOrderOfMerit === 'function'
             ? getDevelopmentTourOrderOfMerit(all, { includeZero: true })
-            : all.filter(candidate => candidate.hasTourCard !== true).sort(compareUKOpenOom));
+            : nonCardByOom);
     const developmentPlayers = getUKOpenSideTourLeaders(developmentRanking, nonCardKeys);
+    if (usePreviousSeason) {
+        for (const entrants of [challengePlayers, developmentPlayers]) {
+            entrants.push(...getUKOpenSideTourLeaders(nonCardByOom, nonCardKeys, UK_OPEN_SIDE_TOUR_PLACES - entrants.length));
+        }
+    }
 
     // Kontuzje kartowiczów nie mogą tworzyć pustych miejsc w Last 160.
     // Najpierw zachowujemy 32 miejsca obu cykli, potem dobieramy ich kolejnych
     // zdrowych zawodników na zwolnione miejsca z końca stawki kartowiczów.
-    for (const candidate of [...challengeRanking, ...developmentRanking, ...all.filter(p => p.hasTourCard !== true).sort(compareUKOpenOom)]) {
+    for (const candidate of [...challengeRanking, ...developmentRanking, ...nonCardByOom]) {
         if (cardHolders.length >= UK_OPEN_CARD_HOLDER_PLACES) break;
         const key = getUKOpenPlayerKey(candidate);
         if (!key || candidate.hasTourCard === true || nonCardKeys.has(key)) continue;
@@ -119,7 +131,7 @@ function buildUKOpenQualificationState(candidates, referenceDate = (typeof curre
 
     return {
         version: UK_OPEN_QUALIFICATION_VERSION,
-        year: safeDate.getFullYear(),
+        year,
         oom1To32PlayerIds: cardHolders.slice(0, 32).map(getUKOpenPlayerKey),
         oom33To64PlayerIds: cardHolders.slice(32, 64).map(getUKOpenPlayerKey),
         oom65To96PlayerIds: cardHolders.slice(64, 96).map(getUKOpenPlayerKey),
@@ -129,20 +141,29 @@ function buildUKOpenQualificationState(candidates, referenceDate = (typeof curre
     };
 }
 
-function isValidUKOpenQualificationState(state, referenceDate = (typeof currentDate !== 'undefined' ? currentDate : null)) {
+function isValidUKOpenQualificationState(state, referenceDate = (typeof currentDate !== 'undefined' ? currentDate : null), keepLegacy = false) {
     const date = referenceDate instanceof Date ? referenceDate : new Date(referenceDate || Date.now());
     const year = Number.isNaN(date.getTime()) ? 2026 : date.getFullYear();
-    if (!state || state.version !== UK_OPEN_QUALIFICATION_VERSION || state.year !== year
+    const versionMatches = state?.version === UK_OPEN_QUALIFICATION_VERSION || state?.version === 2 && (year === 2026 || keepLegacy);
+    if (!versionMatches || state.year !== year
         || !UK_OPEN_GROUPS.every(group => Array.isArray(state[group.stateKey])
             && state[group.stateKey].length === group.places)) return false;
     const playerIds = UK_OPEN_GROUPS.flatMap(group => state[group.stateKey]);
     return playerIds.length === UK_OPEN_FIELD_SIZE && new Set(playerIds).size === UK_OPEN_FIELD_SIZE;
 }
 
+function hasUKOpenQualificationStarted(tournament) {
+    return Boolean(tournament?.completed || tournament?.matchHistory?.blocks?.some(block => block?.matches?.length)
+        || String(tournament?.historyLogs || '').trim()
+        || (typeof activeTournament !== 'undefined' && activeTournament === tournament
+            && typeof tournamentBracket !== 'undefined' && tournamentBracket?.length > 1));
+}
+
 function ensureUKOpenQualificationState(tournament, candidates, referenceDate = (typeof currentDate !== 'undefined' ? currentDate : null)) {
     if (!tournament) return buildUKOpenQualificationState(candidates, referenceDate);
     const state = tournament.ukOpenQualification;
-    const valid = isValidUKOpenQualificationState(state, referenceDate);
+    const started = hasUKOpenQualificationStarted(tournament);
+    const valid = isValidUKOpenQualificationState(state, referenceDate, started);
     const year = (referenceDate instanceof Date ? referenceDate : new Date(referenceDate || Date.now())).getFullYear();
     const withdrawnKeys = new Set(state?.year === year && Array.isArray(state.withdrawnPlayerIds)
         ? state.withdrawnPlayerIds : []);
@@ -173,7 +194,7 @@ function previewUKOpenQualificationState(tournament, candidates, referenceDate =
     const year = (referenceDate instanceof Date ? referenceDate : new Date(referenceDate || Date.now())).getFullYear();
     const withdrawnKeys = tournament?.ukOpenQualification?.year === year
         ? tournament.ukOpenQualification.withdrawnPlayerIds || [] : [];
-    return isValidUKOpenQualificationState(tournament?.ukOpenQualification, referenceDate)
+    return isValidUKOpenQualificationState(tournament?.ukOpenQualification, referenceDate, hasUKOpenQualificationStarted(tournament))
         ? tournament.ukOpenQualification
         : buildUKOpenQualificationState(getUKOpenCandidates(candidates)
             .filter(candidate => !withdrawnKeys.includes(getUKOpenPlayerKey(candidate))), referenceDate);
@@ -245,7 +266,7 @@ function getUKOpenNextStage(tournament, winners, completedRound, candidates, ran
         nextPlayers = [...nextPlayers, ...(group?.players || [])];
         return { round: nextRound, bracket: buildUKOpenStageDraw(nextPlayers, UK_OPEN_STAGE_DRAW_SIZE, random) };
     }
-    return { round: nextRound, bracket: shuffleUKOpenPlayers(nextPlayers, random) };
+    return { round: nextRound, bracket: nextRound > 2 ? shuffleUKOpenPlayers(nextPlayers, random) : nextPlayers };
 }
 
 function removeUKOpenParticipant(tournament, candidate, candidates) {

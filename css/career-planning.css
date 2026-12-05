@@ -5,7 +5,9 @@
 .planning-shortcut { margin: 0 0 15px; background: #34495e; padding: 12px; }
 .planning-event-link { display: block; margin-top: 6px; background: #34495e; min-height: 44px; white-space: normal; }
 .planning-label { display: block; margin: 15px 0 8px; color: #ecf0f1; font-weight: bold; }
-#planning-tournament { width: 100%; max-width: 100%; min-height: 44px; padding: 12px; border: 1px solid #536b87; border-radius: 6px; color: #fff; background: #0f1c35; font: inherit; }
+#planning-tournament, #planning-defence-year { width: 100%; max-width: 100%; min-height: 44px; padding: 12px; border: 1px solid #536b87; border-radius: 6px; color: #fff; background: #0f1c35; font: inherit; }
+#planning-defence-year { width: 9rem; }
+#planning-defence-year-content { margin-bottom: 16px; }
 .planning-note { color: #bdc3c7; font-size: 13px; line-height: 1.6; margin: 12px 0; }
 .planning-rule { color: #d6e4f0; padding: 14px; border-left: 3px solid #5b9ed6; background: #14213a; font-size: 14px; line-height: 1.6; }
 .planning-status { padding: 18px; background: #0f213c; border: 1px solid #567698; border-radius: 8px; margin: 16px 0; overflow-wrap: anywhere; }
@@ -41,6 +43,17 @@
 .planning-table th, .planning-table td { padding: 12px 8px; text-align: left; border-bottom: 1px solid #30465f; }
 .planning-table th { color: #f1c40f; }
 .planning-table th:last-child, .planning-table td:last-child { text-align: right; white-space: nowrap; }
+#btn-rank-provisional { flex: 1; min-width: 150px; margin-top: 0; padding: 10px; background: #34495e; font-size: 12px; }
+#btn-rank-provisional[aria-pressed="true"] { background: var(--accent-green); }
+.oom-projection-table small { display: block; color: #b9c8d5; }
+.oom-projection-table td:first-child { white-space: nowrap; }
+.oom-projection-table td:nth-child(3) { white-space: nowrap; }
+.oom-projection-me { background: rgba(39, 174, 96, 0.2); }
+.oom-projection-up { color: #82e1ab; }
+.oom-projection-down { color: #ffaaa0; }
+.oom-projection-player { padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.oom-projection-player:hover { text-decoration: underline; }
+.oom-projection-player:focus-visible { outline: 2px solid #f1c40f; outline-offset: 3px; }
 #screen-planning button:focus-visible, #screen-planning summary:focus-visible, #screen-planning select:focus-visible, .planning-menu-tile:focus-visible { outline: 3px solid #f1c40f; outline-offset: 3px; }
 @media (max-width: 600px) {
     .planning-grid { grid-template-columns: 1fr; }

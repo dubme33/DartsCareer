@@ -2,7 +2,7 @@
 .season-archive-tile h3 { margin-bottom: 10px; }
 #screen-season-archive { text-align: left; }
 #season-archive-intro, .archive-note { color: #bdc3d4; font-size: 13px; line-height: 1.7; }
-.archive-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+.archive-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 14px; margin: 22px 0; }
 .archive-controls label { display: block; margin-bottom: 7px; font-size: 13px; color: #d7dfed; }
 .archive-controls select { width: 100%; min-height: 44px; box-sizing: border-box; font: inherit; font-size: 14px; color: #ecf0f7; background: #17233d; border: 1px solid #586886; border-radius: 6px; padding: 9px; }
 #screen-season-archive h3 { text-align: left; color: #e5ebf5; font-size: 18px; margin: 25px 0 13px; }

@@ -695,6 +695,20 @@ function skipActiveTournament() {
                 showScreen('screen-match'); return;
             }
             if (typeof isWorldYouthTournament === 'function' && isWorldYouthTournament(activeTournament)) return startWorldYouthTournament();
+            if (typeof getCrownMastersGroupStage === 'function' && isCrownMastersQualifierTournament(activeTournament)) {
+                const stage = getCrownMastersGroupStage(activeTournament);
+                if (stage) {
+                    if (isSkippingTournament) {
+                        isSkippingTournament = false;
+                        function* finishWithdrawnCrownMastersGroups() {
+                            stage.withdrawnCareer = true;
+                            return yield* prepareCrownMastersKnockout(true);
+                        }
+                        return simulateHeadlessTournament(finishWithdrawnCrownMastersGroups(), true);
+                    }
+                    return showCrownMastersGroups();
+                }
+            }
             if (!nativeWomensSeries && typeof isEditorSeasonLeague === 'function' && isEditorSeasonLeague(activeTournament)) return startEditorSeasonLeague();
             if (!nativeWomensSeries && typeof isEditorTeamTournament === 'function' && (isEditorTeamTournament(activeTournament)
                 || typeof isEditorGroupTournament === 'function' && isEditorGroupTournament(activeTournament))) {
@@ -996,9 +1010,7 @@ function skipActiveTournament() {
                 participants = typeof getCrownMastersQualifierParticipants === 'function'
                     ? getCrownMastersQualifierParticipants(activeTournament, availablePlayers)
                     : [];
-                tournamentRound = typeof getCrownMastersQualifierOpeningRound === 'function'
-                    ? getCrownMastersQualifierOpeningRound(participants.length)
-                    : 128;
+                tournamentRound = 64;
 
             } else if (isCrownMastersEvent) {
                 participants = typeof getCrownMastersMainParticipants === 'function'
@@ -1306,10 +1318,12 @@ function skipActiveTournament() {
                         : shuffle(participants);
                     tournamentRound = 160;
                 } else if (isCrownMastersQualifier) {
-                    participants = typeof buildCrownMastersQualifierDraw === 'function'
-                        ? buildCrownMastersQualifierDraw(participants)
-                        : shuffle(participants);
-                    tournamentRound = participants.length;
+                    activeTournament.crownMastersGroupStage = createCrownMastersGroups(participants, currentDate.getFullYear());
+                    if (isHeadlessSim) return yield* prepareCrownMastersKnockout(true);
+                    tournamentBracket = [];
+                    if (typeof saveGame === 'function') saveGame(true);
+                    showCrownMastersGroups();
+                    return;
                 } else if (isCrownMastersEvent) {
                     participants = typeof buildCrownMastersDraw === 'function'
                         ? buildCrownMastersDraw(participants, activeTournament)
@@ -1465,7 +1479,7 @@ function skipActiveTournament() {
             }
 
             const openingDraw = prepareOpeningDraw();
-            if (isHeadlessSim) return simulateHeadlessTournament(openingDraw, isGrandSlamEvent);
+            if (isHeadlessSim) return simulateHeadlessTournament(openingDraw, isGrandSlamEvent || isCrownMastersQualifier);
             let step = openingDraw.next();
             while (!step.done) step = openingDraw.next();
             if (step.value) showBracket();
@@ -1774,6 +1788,8 @@ function skipActiveTournament() {
         : null;
     const profile = typeof getTournamentSimulationProfile === 'function'
         ? getTournamentSimulationProfile(activeTournament) : { ratingScale: 36, matchNoise: 3 };
+    const spread = typeof getAiSimulationSpread === 'function' && !isCurrentPlayer(p1) && !isCurrentPlayer(p2)
+        ? getAiSimulationSpread() : 1;
     const candidates = [p1, p2];
     const ratings = [p1Ratings, p2Ratings];
     const peaks = [p1PeakPerformance, p2PeakPerformance];
@@ -1789,9 +1805,9 @@ function skipActiveTournament() {
         const overall = Number(isCurrentPlayer(candidate)
             ? ratings[side].overall ?? ratings[side].ovr
             : ratings[side].ovr ?? ratings[side].overall) || 60;
-        const form = getTournamentSimulationForm(candidate);
+        const form = getTournamentSimulationForm(candidate) * spread;
         const dayForm = (Math.random() + Math.random() - 1)
-            * (6 + profile.matchNoise * 2) * consistency[side];
+            * (6 + profile.matchNoise * 2) * consistency[side] * spread;
         const average = (typeof getOverallMatchAverage === 'function' ? getOverallMatchAverage(overall) : 60.5 + overall * 0.42) + form * 0.4 + dayForm;
         const pace = typeof getAiQuickMatchPace === 'function'
             ? getAiQuickMatchPace(average, peaks[side]) : Math.max(average, peaks[side]?.averageFloor || 0);
@@ -1821,7 +1837,7 @@ function skipActiveTournament() {
         // Różnice tempa poszczególnych legów obejmują pudła na podwójnych.
         // Wspólna zmienność nie faworyzuje żadnej strony.
         const commonPace = (Math.random() + Math.random() - 1) * 1.4;
-        const legForm = (Math.random() + Math.random() - 1) * Math.max(2, profile.ratingScale / 12);
+        const legForm = (Math.random() + Math.random() - 1) * Math.max(2, profile.ratingScale / 12) * spread;
         const finishDarts = candidates.map((candidate, side) => {
             const fatigue = typeof getEnduranceMatchPenalty === 'function'
                 ? getEnduranceMatchPenalty(candidate, completedLegs) : 0;

@@ -68,7 +68,7 @@ async function careerSlotTransaction(mode, work, includeLegacyMedia = false) {
         transaction.onerror = () => reject(failure || transaction.error || careerSlotError('CAREER_SLOT_WRITE_FAILED'));
         transaction.onabort = () => reject(failure || transaction.error || careerSlotError('CAREER_SLOT_WRITE_FAILED'));
         safe(() => work(api));
-    }), 'accessing career slots', () => { try { transaction?.abort(); } finally { disableUnresponsiveCareerIndexedDb(database); } });
+    }), 'accessing career slots', () => { try { transaction?.abort(); } finally { releaseUnresponsiveCareerIndexedDb(database); } });
 }
 function normalizeCareerSlotPayload(state, id, media = {}) {
     const stored = { ...state, careerSlotId: id, player: { ...state.player } };
@@ -169,13 +169,14 @@ async function ensureCareerSlotMigration() {
     })().catch(error => { careerSlotMigrationPromise = null; throw error; });
     return careerSlotMigrationPromise;
 }
-async function readCareerSlotRecord(id, backupId = null) {
+async function readCareerSlotRecord(id, backupId = null, includeMedia = true) {
     await ensureCareerSlotMigration();
     const key = backupId || id;
     return careerSlotTransaction('readonly', api => api.get(CAREER_INDEXED_DB_SLOT_META_STORE, key, meta => {
         if (!meta || (backupId ? meta.kind !== 'backup' || meta.slotId !== id : meta.kind !== 'slot')) { api.done(null); return; }
         api.get(CAREER_INDEXED_DB_SLOT_STORE, key, payload => {
             if (!payload) { api.done(null); return; }
+            if (!includeMedia) { api.done({ state: payload.state, meta }); return; }
             const entries = Object.entries(payload.mediaRefs || {}), media = { ...(payload.media || {}) };
             let pending = entries.length;
             if (!pending) { api.done({ ...payload, media, meta }); return; }
@@ -189,11 +190,27 @@ async function readCareerSlotRecord(id, backupId = null) {
     }));
 }
 async function readManagedCareerState(id) {
-    const record = await readCareerSlotRecord(id);
+    const record = await readCareerSlotRecord(id, null, false);
     if (!record) return null;
     return { ...record.state, careerSlotId: id, careerSlotRevision: record.meta.revision };
 }
-async function readManagedCareerMedia(id) { return (await readCareerSlotRecord(id))?.media || {}; }
+async function readManagedCareerMedia(id) {
+    const media = await careerSlotTransaction('readonly', api => api.get(CAREER_INDEXED_DB_SLOT_META_STORE, id, meta => {
+        const keys = meta?.kind === 'slot' ? meta.mediaKeys : null;
+        if (!keys?.length) { api.done(null); return; }
+        const blobs = {};
+        let pending = keys.length;
+        keys.forEach(key => api.get(CAREER_INDEXED_DB_SLOT_STORE, key, record => {
+            const kind = key.split(':')[1];
+            if (isCareerProfileMediaBlob(record?.blob)) {
+                blobs[kind] = record.blob;
+                if (record.revision) careerProfileMediaRevisions.set(record.blob, record.revision);
+            }
+            if (--pending === 0) api.done(blobs);
+        }));
+    }));
+    return media ?? (await readCareerSlotRecord(id))?.media ?? {};
+}
 async function listCareerSlots() {
     await ensureCareerSlotMigration();
     return careerSlotTransaction('readonly', api => api.all(CAREER_INDEXED_DB_SLOT_META_STORE, records => {
@@ -207,7 +224,8 @@ async function writeManagedCareerState(state, media, options = {}) {
     await ensureCareerSlotMigration();
     const id = state.careerSlotId || getCareerSlotIdForSave(), progress = careerSlotProgress(state);
     const savedAt = nextCareerStorageTimestamp();
-    const committed = await careerSlotTransaction('readwrite', api => api.all(CAREER_INDEXED_DB_SLOT_META_STORE, records => {
+    let madeAutomaticBackup = false;
+    const write = skipAutomaticBackup => careerSlotTransaction('readwrite', api => api.all(CAREER_INDEXED_DB_SLOT_META_STORE, records => {
         const previous = records.find(meta => meta.id === id), expected = careerSlotKnownRevisions.get(id);
         if (previous?.kind === 'deleted' || previous && expected !== undefined && previous.revision !== expected
             || !previous && expected !== undefined) throw careerSlotError('CAREER_SLOT_CONFLICT');
@@ -219,7 +237,7 @@ async function writeManagedCareerState(state, media, options = {}) {
         }));
         const mediaChanged = media !== undefined && !options.slotOmitMediaFallback && previous
             && JSON.stringify([...(previous.mediaKeys || [])].sort()) !== JSON.stringify(Object.values(incomingMedia).sort());
-        const backupDue = Boolean(reason || previous && (mediaChanged || previous.gameDate !== progress.gameDate
+        const backupDue = Boolean(reason || !skipAutomaticBackup && previous && (mediaChanged || previous.gameDate !== progress.gameDate
             || savedAt - (previous.lastBackupAt || previous.savedAt) >= CAREER_SLOT_BACKUP_INTERVAL));
         const revision = (previous?.revision || 0) + 1;
         const finish = oldPayload => {
@@ -227,6 +245,7 @@ async function writeManagedCareerState(state, media, options = {}) {
             const payload = storeCareerSlotPayload(api, normalizeCareerSlotPayload(state, id, preserve ? oldPayload?.media || {} : media), records, preserve ? oldPayload?.mediaRefs : null);
             let remainingRecords = records.filter(meta => meta.id !== id);
             if (backupDue && (options.slotBackupIncoming || oldPayload)) {
+                madeAutomaticBackup = !reason;
                 const source = options.slotBackupIncoming ? payload : oldPayload;
                 const backupId = createCareerSlotId('backup');
                 const backups = records.filter(meta => meta.kind === 'backup' && meta.slotId === id).sort((a, b) => b.savedAt - a.savedAt);
@@ -249,6 +268,15 @@ async function writeManagedCareerState(state, media, options = {}) {
         if (previous && (backupDue && !options.slotBackupIncoming || media === undefined || options.slotOmitMediaFallback)) api.get(CAREER_INDEXED_DB_SLOT_STORE, id, finish);
         else finish(null);
     }));
+    let committed;
+    try {
+        committed = await write(false);
+    } catch (error) {
+        // The aborted transaction preserved the previous head and backups.
+        // If only the extra copy exceeded quota, still try to save new progress.
+        if (error.name !== 'QuotaExceededError' || !madeAutomaticBackup) throw error;
+        committed = await write(true);
+    }
     careerSlotKnownRevisions.set(id, committed.revision);
     careerSlotLastSave = { id, success: true, savedAt, backend: 'indexeddb' };
     return savedAt;
@@ -302,9 +330,10 @@ function clearFailedCareerSlotFallback(id) {
 async function loadCareerSlot(id, backupId = null) {
     return withCareerSlotAction(async () => {
         if (typeof waitForPersistedModRestore === 'function') await waitForPersistedModRestore();
-        const target = await readCareerSlotRecord(id, backupId);
-        if (!target) throw careerSlotError('CAREER_SLOT_MISSING');
-        validateGameState(target.state);
+        const reloadSnapshot = backupId || id === getActiveCareerSlotId();
+        const target = reloadSnapshot ? await readCareerSlotRecord(id, backupId) : null;
+        if (reloadSnapshot && !target) throw careerSlotError('CAREER_SLOT_MISSING');
+        if (target) validateGameState(target.state);
         let reloadAfterConflict = false;
         try { await saveCurrentCareerForSlotAction(); }
         catch (error) {
@@ -314,17 +343,28 @@ async function loadCareerSlot(id, backupId = null) {
         const oldId = getActiveCareerSlotId();
         const oldRecord = oldId ? await readCareerSlotRecord(oldId) : null;
         if (!reloadAfterConflict && oldRecord && oldRecord.meta.revision !== careerSlotKnownRevisions.get(oldId)) throw careerSlotError('CAREER_SLOT_CONFLICT');
-        const currentTarget = await readCareerSlotRecord(id);
-        if (!currentTarget) throw careerSlotError('CAREER_SLOT_MISSING');
+        const useSnapshot = reloadSnapshot && !reloadAfterConflict;
+        const head = oldId === id ? oldRecord : null;
+        const chosen = useSnapshot ? target : head || await readCareerSlotRecord(id);
+        if (!chosen) throw careerSlotError('CAREER_SLOT_MISSING');
+        let meta = chosen.meta;
+        if (useSnapshot) {
+            meta = head?.meta || await careerSlotTransaction('readonly', api =>
+                api.get(CAREER_INDEXED_DB_SLOT_META_STORE, id, result => api.done(result)));
+        }
+        if (meta?.kind !== 'slot') throw careerSlotError('CAREER_SLOT_MISSING');
         try {
-            const chosen = !reloadAfterConflict && (backupId || oldId === id) ? target : currentTarget;
             validateGameState(chosen.state);
-            applyCareerSlotRecord({ ...chosen, meta: currentTarget.meta }, id);
-            if (!reloadAfterConflict && (backupId || oldId === id)) await saveCurrentCareerForSlotAction({ slotBackupReason: backupId ? 'before-restore' : 'before-reload' });
-            else await selectCareerSlotPointer(id, currentTarget.meta.revision);
+            applyCareerSlotRecord({ ...chosen, meta }, id);
+            if (useSnapshot) {
+                await saveCurrentCareerForSlotAction({
+                    slotBackupReason: backupId ? 'before-restore' : 'before-reload',
+                    slotRequireFullSave: true
+                });
+            }
+            else await selectCareerSlotPointer(id, meta.revision);
             return true;
         } catch (error) {
-            clearFailedCareerSlotFallback(id);
             if (oldRecord) { applyCareerSlotRecord(oldRecord, oldId); await selectCareerSlotPointer(oldId, oldRecord.meta.revision).catch(() => {}); }
             else { careerSlotRuntimeId = null; careerSlotRuntimeOwner = null; }
             throw error;
@@ -413,6 +453,7 @@ async function importStateAsCareerSlot(state) {
     try { validateGameState(state); } catch (_) { throw careerSlotError('CAREER_SLOT_INVALID'); }
     return withCareerSlotAction(async () => {
         if (typeof waitForPersistedModRestore === 'function') await waitForPersistedModRestore();
+        retryCareerIndexedDbStorage();
         await ensureCareerSlotMigration();
         if ((await listCareerSlots()).slots.length >= CAREER_SLOT_LIMIT) throw careerSlotError('CAREER_SLOT_LIMIT');
         await saveCurrentCareerForSlotAction({ slotBackupReason: 'before-import', slotBackupIncoming: true });
@@ -421,9 +462,9 @@ async function importStateAsCareerSlot(state) {
         try {
             if (!restoreGameState(state, false)) throw careerSlotError('CAREER_SLOT_INVALID');
             adoptCareerSlotState({ careerSlotId: id });
-            await saveCurrentCareerForSlotAction(); return id;
+            await saveCurrentCareerForSlotAction({ slotRequireFullSave: true });
+            return id;
         } catch (error) {
-            clearFailedCareerSlotFallback(id);
             if (oldRecord) applyCareerSlotRecord(oldRecord, oldId);
             else { careerSlotRuntimeId = null; careerSlotRuntimeOwner = null; }
             throw error;
@@ -441,9 +482,11 @@ async function importCareerSlotFile(event) {
 }
 async function exportCareerSlot(id, backupId = null) {
     const record = await readCareerSlotRecord(id, backupId); if (!record) throw careerSlotError('CAREER_SLOT_MISSING');
-    const portable = { ...record.state, player: { ...record.state.player } }; delete portable.profileMediaRefs;
-    for (const [kind, blob] of Object.entries(record.media || {})) portable.player[kind] = await blobToCareerDataUrl(blob);
-    const url = URL.createObjectURL(new Blob([JSON.stringify(portable)], { type: 'application/json' })), link = document.createElement('a');
-    link.href = url; link.download = `darts-career-${backupId ? 'backup' : 'slot'}.json`; document.body.appendChild(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 3000); return true;
+    try {
+        await downloadCareerSaveState(record.state, `darts-career-${backupId ? 'backup' : 'slot'}.json`, record.media);
+        return true;
+    } catch (error) {
+        console.error('Career slot JSON export failed.', error);
+        throw careerSlotError('CAREER_SLOT_EXPORT_FAILED');
+    }
 }

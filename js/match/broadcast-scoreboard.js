@@ -21,6 +21,21 @@
         pl: '<path fill="#fff" d="M0 0h30v10H0z"/><path fill="#dc143c" d="M0 10h30v10H0z"/>',
         nl: '<path fill="#ae1c28" d="M0 0h30v7H0z"/><path fill="#fff" d="M0 7h30v6H0z"/><path fill="#21468b" d="M0 13h30v7H0z"/>'
     };
+    const surnameParticles = new Set([
+        'da', 'das', 'de', 'del', 'della', 'den', 'der', 'des', 'di', 'do', 'dos', 'du',
+        'het', 'in', 'la', 'le', 'op', 'st', 'st.', 'ten', 'ter', 'van', 'von', 'zu', 'zum', 'zur'
+    ]);
+    function surname(candidate, name) {
+        const explicit = [candidate?.surname, candidate?.lastName].find(value => typeof value === 'string' && value.trim());
+        if (explicit) return explicit.trim();
+        const words = name.split(/\s+/);
+        const hasSuffix = words.length > 2 && /^(?:jr|sr|ii|iii|iv)\.?$/i.test(words.at(-1));
+        const end = hasSuffix ? words.length - 1 : words.length;
+        let start = end - 1;
+        while (start > 1 && surnameParticles.has(words[start - 1].toLowerCase())) start--;
+        return words.slice(start, end).join(' ');
+    }
+
     function refresh() {
         const match = typeof currentMatch !== 'undefined' ? currentMatch : null;
         const tournament = match?.isTournament && typeof activeTournament !== 'undefined' ? activeTournament : null;
@@ -53,16 +68,28 @@
         panel.classList.toggle('has-checkout', longestRoute > 0);
         panel.style.setProperty('--checkout-count', String(longestRoute));
         const legStarter = match.isTournament ? window.matchBroadcastTheme?.legStarter(match) : null;
+        const showFullNames = typeof getTVDirectorSettings === 'function' && getTVDirectorSettings().scoreboardNames === 'full';
         let anyNine = false;
         for (const side of ['p1', 'p2']) {
             const isP1 = side === 'p1';
             const candidate = match.isDoubles
                 ? (isP1 ? match.worldCupTeamP1 : match.worldCupTeamP2)
                 : (isP1 ? (match.isSpectator ? match.spectatorP1 : (typeof player !== 'undefined' ? player : null)) : match.opponent);
-            const name = match.isDoubles && candidate?.country && typeof getWorldCupCountryName === 'function'
+            const fullName = match.isDoubles && candidate?.country && typeof getWorldCupCountryName === 'function'
                 ? getWorldCupCountryName(candidate.country)
                 : (match.isDoubles ? candidate?.country : candidate?.name);
-            put(`broadcast-name-${side}`, name || '—');
+            const name = String(fullName ?? '').trim();
+            const nameLabel = match.isDoubles || showFullNames ? name : surname(candidate, name);
+            const nameId = `broadcast-name-${side}`;
+            const nameElement = document.getElementById(nameId);
+            if (nameElement.title !== name) nameElement.title = name;
+            put(nameId, nameLabel || '—');
+            const seed = tournament && !match.isDoubles && typeof getTournamentSeedNumber === 'function'
+                ? getTournamentSeedNumber(candidate, tournament) : null;
+            const seedLabel = seed ? `(${seed})` : '';
+            const seedId = `broadcast-seed-${side}`;
+            put(seedId, seedLabel);
+            document.getElementById(seedId).hidden = !seedLabel;
             put(`broadcast-score-${side}`, match[`${side}Score`]);
             put(`broadcast-legs-${side}`, match[`${side}Legs`] || 0);
             put(`broadcast-sets-${side}`, match[`${side}Sets`] || 0);
@@ -112,7 +139,7 @@
             nineBadge.setAttribute('aria-hidden', String(!nine));
             nineBadge.setAttribute('aria-label', labels.nine);
             anyNine ||= nine;
-            row.setAttribute('aria-label', `${name || '—'}: ${match[`${side}Score`]}${startsLeg ? ` · ${labels.starter}` : ''}${throwing ? ` · ${labels.turn}` : ''}${nine ? ` · ${labels.nine}` : ''}`);
+            row.setAttribute('aria-label', `${name || '—'}${seedLabel ? ` ${seedLabel}` : ''}: ${match[`${side}Score`]}${startsLeg ? ` · ${labels.starter}` : ''}${throwing ? ` · ${labels.turn}` : ''}${nine ? ` · ${labels.nine}` : ''}`);
         }
         panel.classList.toggle('has-nine', anyNine);
         window.matchVenue?.scoreChanged?.();

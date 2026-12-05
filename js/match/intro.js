@@ -108,7 +108,7 @@ function cancelMatchIntro() {
 }
 
 function startCrowd() {
-            if (window.matchCrowd) window.matchCrowd.start(currentMatch, activeTournament);
+            if (window.matchCrowd) window.matchCrowd.start(currentMatch, currentMatch?.isSpectatorExhibition ? null : activeTournament);
         }
 
         function getMatchIntroPlayer(isP1, fallbackName) {
@@ -346,7 +346,7 @@ function startCrowd() {
                 const playbackFailed = error => {
                     if (!isEntranceActive()) return;
                     playAttemptPending = false;
-                    if (error?.name === 'NotAllowedError' && !currentMatch?.careerAutoplay) {
+                    if (error?.name === 'NotAllowedError' && !currentMatch?.careerAutoplay && !currentMatch?.isSpectatorExhibition) {
                         // The file is ready, but Safari requires a fresh tap.
                         // Keep this entrance on screen; skipping still works.
                         waitingForGesture = true;
@@ -400,7 +400,7 @@ function startCrowd() {
                     }
                     return true;
                 };
-                if (currentMatch?.careerAutoplay) entrance.ensureAutoplay();
+                if (currentMatch?.careerAutoplay || currentMatch?.isSpectatorExhibition) entrance.ensureAutoplay();
                 if (hasSpeechSynthesis) {
                     try { window.speechSynthesis.speak(utterance); }
                     catch (_error) { utterance.onend(); }

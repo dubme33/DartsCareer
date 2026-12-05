@@ -44,14 +44,18 @@ function getOpenPremierLeagueInvitation() {
 }
 
 function declinePremierLeagueInvitation(year) {
+    if ((typeof isTournamentSimulationBusy === 'function' && isTournamentSimulationBusy())
+        || (typeof isCareerSlotOperationBusy === 'function' && isCareerSlotOperationBusy())) return null;
     const invitation = getOpenPremierLeagueInvitation();
     if (!invitation || invitation.year !== year) return null;
 
     const invited = new Set(gdlTable.map(row => getPremierLeaguePlayerKey(row.player)));
+    const openingDate = new Date(year, invitation.openingNight.month, invitation.openingNight.day);
+    const entryDate = openingDate > currentDate ? openingDate : currentDate;
     const replacement = getPdcTourCardPlayers(false)
         .filter(candidate => !isCurrentPlayer(candidate) && !invited.has(getPremierLeaguePlayerKey(candidate))
-            && isPlayerAvailableForPlay(candidate)
-            && isCareerEditorAccessEligible(invitation.openingNight, candidate, currentDate))
+            && isPlayerAvailableForPlay(candidate, entryDate)
+            && isCareerEditorAccessEligible(invitation.openingNight, candidate, entryDate))
         .sort((a, b) => (Number(b.prizeMoney) || 0) - (Number(a.prizeMoney) || 0))[0];
 
     player.premierLeagueDeclinedYear = year;
@@ -63,9 +67,15 @@ function declinePremierLeagueInvitation(year) {
     return { replacement };
 }
 
-function premierLeagueInvitationText(key, name = '') {
+function premierLeagueInvitationText(key, values = {}) {
     const copy = {
         decline: ['Odrzuć zaproszenie do ligi', 'Decline league invitation', 'Liga-Einladung ablehnen', 'Competitie-uitnodiging weigeren'],
+        open: ['Masz zaproszenie na sezon {year}. Decyzję możesz podjąć przed losowaniem pierwszej kolejki.',
+            'You are invited for the {year} season. You can decide before the opening night is drawn.',
+            'Du bist für die Saison {year} eingeladen. Du kannst bis zur Auslosung des ersten Spieltags entscheiden.',
+            'Je bent uitgenodigd voor het seizoen {year}. Je kunt beslissen vóór de loting van de eerste speelavond.'],
+        declined: ['Zaproszenie na sezon {year} zostało odrzucone.', 'You declined the invitation for the {year} season.',
+            'Du hast die Einladung für die Saison {year} abgelehnt.', 'Je hebt de uitnodiging voor het seizoen {year} geweigerd.'],
         confirm: ['Odrzucić zaproszenie na cały sezon, łącznie z play-offami? Miejsce otrzyma kolejny uprawniony zawodnik z rankingu. Tej decyzji nie można cofnąć.',
             'Decline the invitation for the entire season, including the play-offs? The next eligible player in the rankings will be offered your place. This decision is final.',
             'Die Einladung für die gesamte Saison einschließlich der Play-offs ablehnen? Der nächste berechtigte Spieler in der Rangliste erhält den Platz. Die Entscheidung ist endgültig.',
@@ -78,11 +88,19 @@ function premierLeagueInvitationText(key, name = '') {
             'Die Karriere konnte nicht gespeichert werden. Speichere sie vor dem Verlassen manuell.', 'De carrière kon niet worden opgeslagen. Sla handmatig op voordat je het spel afsluit.']
     };
     const lang = typeof currentLang === 'string' ? ['pl', 'en', 'de', 'nl'].indexOf(currentLang) : 0;
-    return copy[key][Math.max(0, lang)].replace('{name}', () => name);
+    return copy[key][Math.max(0, lang)].replace(/\{(\w+)\}/g, (_, field) => values[field] ?? '');
 }
 
 function getPremierLeagueInvitationButtonHtml(year) {
-    return `<button type="button" class="btn-sign" onclick="confirmPremierLeagueInvitationDecline(${year})">${escapeHtml(premierLeagueInvitationText('decline'))}</button>`;
+    return `<button type="button" class="btn-sign" data-premier-league-decline onclick="confirmPremierLeagueInvitationDecline(${year})">${escapeHtml(premierLeagueInvitationText('decline'))}</button>`;
+}
+
+function getPremierLeagueInvitationNoticeHtml() {
+    const declined = hasDeclinedPremierLeagueInvitation(player, currentDate);
+    const invitation = declined ? null : getOpenPremierLeagueInvitation();
+    if (!declined && !invitation) return '';
+    const message = premierLeagueInvitationText(declined ? 'declined' : 'open', { year: currentDate.getFullYear() });
+    return `<div class="ranking-points-guide" role="note">${escapeHtml(message)} ${invitation ? getPremierLeagueInvitationButtonHtml(invitation.year) : ''}</div>`;
 }
 
 async function confirmPremierLeagueInvitationDecline(year) {
@@ -91,7 +109,7 @@ async function confirmPremierLeagueInvitationDecline(year) {
     if (!decision) return false;
 
     let message = decision.replacement
-        ? premierLeagueInvitationText('replaced', decision.replacement.name) : premierLeagueInvitationText('vacant');
+        ? premierLeagueInvitationText('replaced', { name: decision.replacement.name }) : premierLeagueInvitationText('vacant');
     try {
         if (await saveGame(true, { immediate: true }) === false) message += `\n${premierLeagueInvitationText('saveError')}`;
     } catch (_error) {
@@ -99,6 +117,7 @@ async function confirmPremierLeagueInvitationDecline(year) {
     }
     if (document.getElementById('screen-mailbox')?.classList.contains('active')) showMailbox();
     if (document.getElementById('screen-calendar')?.classList.contains('active')) showCalendar();
+    if (document.getElementById('screen-pdc')?.classList.contains('active') && currentPdcRankingType === 'gdl') showPdcRankings('gdl');
     updateTournamentEntrySimulationButton('t-btn-sim-to-match-hub');
     window.alert(message);
     return true;

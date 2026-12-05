@@ -11,7 +11,7 @@ const UK_OPEN_DRAW_TEXT={
 let ukOpenDrawSession=null,ukOpenDrawDeferred=null;
 function trUKOpenDraw(key){return(UK_OPEN_DRAW_TEXT[key]||[key])[Math.max(0,['pl','en','de','nl'].indexOf(currentLang))]||key;}
 function ukOpenDrawContext(){
- if(!activeTournament||!isUKOpenTournament(activeTournament)||activeTournament.completed||typeof isTournamentSimulationBusy==='function'&&isTournamentSimulationBusy())return null;
+ if(!activeTournament||!isUKOpenTournament(activeTournament)||activeTournament.completed)return null;
  const year=currentDate.getFullYear(),drawKey=ukOpenDraw.signature(activeTournament,tournamentBracket,tournamentRound,year);return drawKey?{event:activeTournament,owner:player,bracket:tournamentBracket,round:tournamentRound,year,drawKey}:null;
 }
 function ukOpenDrawHasResults(context){
@@ -19,7 +19,7 @@ function ukOpenDrawHasResults(context){
  for(let i=0;i<context.bracket.length;i+=2)if(typeof getSpectatedTournamentMatchResult==='function'&&getSpectatedTournamentMatchResult(context.bracket[i],context.bracket[i+1],context.round,false))return true;
  return false;
 }
-function ukOpenDrawSessionValid(session){const context=ukOpenDrawContext();return!!session&&ukOpenDrawSession===session&&context?.event===session.event&&context.owner===session.owner&&context.drawKey===session.drawKey;}
+function ukOpenDrawSessionValid(session){const context=ukOpenDrawContext();return!!session&&ukOpenDrawSession===session&&context?.event===session.event&&context.owner===session.owner&&context.drawKey===session.drawKey&&!(typeof isTournamentSimulationBusy==='function'&&isTournamentSimulationBusy());}
 function persistUKOpenDraw(session,immediate=false){
  if(!ukOpenDrawSessionValid(session)||typeof saveGame!=='function')return;
  const revision=++session.writeRevision;try{Promise.resolve(saveGame(true,immediate?{immediate:true}:{})).then(ok=>{if(ukOpenDrawSessionValid(session)&&session.writeRevision===revision){session.saveFailed=ok===false;const status=session.dialog.querySelector('[data-uk-draw-save]');if(status)status.textContent=session.saveFailed?trUKOpenDraw('saveFailed'):'';}},()=>{if(ukOpenDrawSessionValid(session)){session.saveFailed=true;renderUKOpenDraw();}});}catch(_){session.saveFailed=true;renderUKOpenDraw();}
@@ -28,15 +28,16 @@ function closeUKOpenDraw(goToHub=true){
  const session=ukOpenDrawSession;if(!session)return false;persistUKOpenDraw(session,true);ukOpenDrawSession=null;if(session.dialog.open)session.dialog.close();session.dialog.remove();if(goToHub)showScreen('screen-hub');return true;
 }
 function maybeShowUKOpenDrawCeremony(force=false){
- // Fast-forward requests its final bracket before releasing the simulation lock.
- // Wait for that lock instead of exposing the complete draw underneath the ceremony.
- if(activeTournament&&isUKOpenTournament(activeTournament)&&typeof isTournamentSimulationBusy==='function'&&isTournamentSimulationBusy()&&typeof waitForTournamentSimulation==='function'){
-  const pending={event:activeTournament,owner:player,drawKey:ukOpenDraw.signature(activeTournament,tournamentBracket,tournamentRound,currentDate.getFullYear())};
-  if(!ukOpenDrawDeferred||ukOpenDrawDeferred.drawKey!==pending.drawKey||ukOpenDrawDeferred.event!==pending.event){ukOpenDrawDeferred=pending;Promise.resolve(waitForTournamentSimulation()).then(()=>{if(ukOpenDrawDeferred!==pending)return;ukOpenDrawDeferred=null;const current=ukOpenDrawContext();if(current?.event===pending.event&&current.owner===pending.owner&&current.drawKey===pending.drawKey)showBracket();},()=>{if(ukOpenDrawDeferred===pending)ukOpenDrawDeferred=null;});}
-  document.getElementById('bracket-modal').style.display='none';return true;
- }
  const context=ukOpenDrawContext(),button=document.getElementById('uk-open-draw-open');if(button){button.hidden=!context;button.textContent=trUKOpenDraw('open');}
  if(!context){if(ukOpenDrawSession)closeUKOpenDraw(false);return false;}
+ // Fast-forward requests its final bracket before releasing the simulation lock.
+ // Wait for that lock instead of exposing the complete draw underneath the ceremony.
+ if(typeof isTournamentSimulationBusy==='function'&&isTournamentSimulationBusy()){
+  if(typeof waitForTournamentSimulation!=='function')return false;
+  const pending=context;
+  if(!ukOpenDrawDeferred||ukOpenDrawDeferred.drawKey!==pending.drawKey||ukOpenDrawDeferred.event!==pending.event||ukOpenDrawDeferred.owner!==pending.owner){ukOpenDrawDeferred=pending;Promise.resolve(waitForTournamentSimulation()).then(()=>{if(ukOpenDrawDeferred!==pending)return;ukOpenDrawDeferred=null;const current=ukOpenDrawContext();if(current?.event===pending.event&&current.owner===pending.owner&&current.drawKey===pending.drawKey)showBracket();},()=>{if(ukOpenDrawDeferred===pending)ukOpenDrawDeferred=null;});}
+  document.getElementById('bracket-modal').style.display='none';return true;
+ }
  const state=ukOpenDraw.restore(context.event.ukOpenDrawCeremony,context.event,context.bracket,context.round,context.year,ukOpenDrawHasResults(context));
  if(!state)return false;
  const changed=JSON.stringify(context.event.ukOpenDrawCeremony)!==JSON.stringify(state);

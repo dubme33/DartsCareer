@@ -8,7 +8,7 @@ const WORLD_CHAMPIONSHIP_SEED_ORDER = Object.freeze([
 ]);
 
 const WORLD_CHAMPIONSHIP_COUNTRY_GROUPS = Object.freeze({
-    asia: ['Bahrajn', 'Chiny', 'Filipiny', 'Hongkong', 'Indie', 'Japonia', 'Malezja', 'Mongolia', 'Singapur', 'Tajlandia', 'Tajwan'],
+    asia: ['Bahrajn', 'Chiny', 'Filipiny', 'Hongkong', 'Indie', 'Japonia', 'Makau', 'Malezja', 'Mongolia', 'Singapur', 'Tajlandia', 'Tajwan'],
     belgiumNetherlands: ['Belgia', 'Holandia'],
     mediterranean: ['Chorwacja', 'Cypr', 'Francja', 'Gibraltar', 'Grecja', 'Hiszpania', 'Izrael', 'Malta', 'Portugalia', 'Słowenia', 'Turcja', 'Włochy'],
     southEastEurope: ['Albania', 'Bośnia i Hercegowina', 'Bułgaria', 'Chorwacja', 'Czarnogóra', 'Grecja', 'Kosowo', 'Macedonia Północna', 'Rumunia', 'Serbia', 'Słowenia'],
@@ -16,7 +16,7 @@ const WORLD_CHAMPIONSHIP_COUNTRY_GROUPS = Object.freeze({
     ukIreland: ['Anglia', 'Irlandia', 'Irlandia Północna', 'Szkocja', 'Walia'],
     northAmerica: ['Kanada', 'Meksyk', 'USA'],
     caribbeanSouthAmerica: ['Argentyna', 'Bahamy', 'Barbados', 'Brazylia', 'Gujana', 'Jamajka', 'Kolumbia', 'Trynidad i Tobago', 'Wenezuela'],
-    scandinaviaBaltic: ['Dania', 'Estonia', 'Finlandia', 'Islandia', 'Litwa', 'Norwegia', 'Szwecja', 'Łotwa'],
+    scandinaviaBaltic: ['Dania', 'Estonia', 'Finlandia', 'Islandia', 'Litwa', 'Norwegia', 'Szwecja', 'Wyspy Owcze', 'Łotwa'],
     oceania: ['Australia', 'Fidżi', 'Nowa Zelandia', 'Papua-Nowa Gwinea', 'Samoa'],
     africa: ['Algieria', 'Botswana', 'Egipt', 'Ghana', 'Kenia', 'Malawi', 'Maroko', 'Nigeria', 'RPA', 'Tunezja', 'Uganda', 'Zimbabwe']
 });

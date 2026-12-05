@@ -129,6 +129,10 @@ function showOpponentSelection() { showScreen('screen-select-opponent'); }
             return (Array.isArray(tournamentDatabase) ? tournamentDatabase : []).map(tournament => {
                 if (!isPlainObject(tournament)) return tournament;
                 const savedTournament = { ...tournament };
+                if (Array.isArray(tournament.bracketSeedPlayerKeys)) {
+                    if (tournament.completed) delete savedTournament.bracketSeedPlayerKeys;
+                    else savedTournament.bracketSeedPlayerKeys = [...tournament.bracketSeedPlayerKeys];
+                }
                 if (savedTournament.editorLeagueState?.teams) {
                     savedTournament.editorLeagueState = { ...savedTournament.editorLeagueState,
                         teams: savedTournament.editorLeagueState.teams.map(team => ({ ...team,
@@ -686,26 +690,34 @@ function showOpponentSelection() { showScreen('screen-select-opponent'); }
                         : { state: gameState, media: undefined, mediaByKind: {} };
                     await writeCareerStateToIndexedDb(indexedDbPayload.state, indexedDbPayload.media, options);
                     if (typeof applyCareerProfileMediaToPlayer === 'function') {
-                        applyCareerProfileMediaToPlayer(indexedDbPayload.mediaByKind);
+                        try {
+                            applyCareerProfileMediaToPlayer(indexedDbPayload.mediaByKind);
+                        } catch (mediaError) {
+                            console.warn('Career saved. Could not refresh the profile media preview.', mediaError);
+                        }
                     }
                     return { success: true, backend: 'indexeddb', omittedMedia: false };
                 } catch (indexedDbError) {
                     if (['CAREER_SLOT_CONFLICT', 'CAREER_SLOT_LIMIT'].includes(indexedDbError.code)) return { success: false, backend: null, errorCode: indexedDbError.code };
-                    console.warn('Pełny zapis IndexedDB nie powiódł się. Próba bez multimediów.', indexedDbError);
-                    try {
-                        const compactIndexedDbState = getSaveStateWithoutProfileMedia(gameState);
-                        delete compactIndexedDbState.profileMediaRefs;
-                        const clearedMedia = typeof CAREER_PROFILE_MEDIA_KEYS !== 'undefined'
-                            ? Object.fromEntries(Object.values(CAREER_PROFILE_MEDIA_KEYS).map(key => [key, null]))
-                            : undefined;
-                        await writeCareerStateToIndexedDb(compactIndexedDbState, clearedMedia, { ...options, slotOmitMediaFallback: true });
-                        return { success: true, backend: 'indexeddb', omittedMedia: true };
-                    } catch (compactIndexedDbError) {
-                        if (['CAREER_SLOT_CONFLICT', 'CAREER_SLOT_LIMIT'].includes(compactIndexedDbError.code)) return { success: false, backend: null, errorCode: compactIndexedDbError.code };
-                        console.warn('Odchudzony zapis IndexedDB nie powiódł się. Używam awaryjnego localStorage.', compactIndexedDbError);
+                    console.warn('Pełny zapis IndexedDB nie powiódł się.', indexedDbError);
+                    if (options.slotRequireFullSave) return { success: false, backend: null, errorCode: indexedDbError.code };
+                    if (canUseIndexedDbCareerStorage()) {
+                        try {
+                            const compactIndexedDbState = getSaveStateWithoutProfileMedia(gameState);
+                            delete compactIndexedDbState.profileMediaRefs;
+                            const clearedMedia = typeof CAREER_PROFILE_MEDIA_KEYS !== 'undefined'
+                                ? Object.fromEntries(Object.values(CAREER_PROFILE_MEDIA_KEYS).map(key => [key, null]))
+                                : undefined;
+                            await writeCareerStateToIndexedDb(compactIndexedDbState, clearedMedia, { ...options, slotOmitMediaFallback: true });
+                            return { success: true, backend: 'indexeddb', omittedMedia: true };
+                        } catch (compactIndexedDbError) {
+                            if (['CAREER_SLOT_CONFLICT', 'CAREER_SLOT_LIMIT'].includes(compactIndexedDbError.code)) return { success: false, backend: null, errorCode: compactIndexedDbError.code };
+                            console.warn('Odchudzony zapis IndexedDB nie powiódł się. Używam awaryjnego localStorage.', compactIndexedDbError);
+                        }
                     }
                 }
             }
+            if (options.slotRequireFullSave) return { success: false, backend: null };
 
             let portableGameState = null;
             try {
@@ -1034,6 +1046,9 @@ function showOpponentSelection() { showScreen('screen-select-opponent'); }
                 if (typeof repairWorldChampionshipBracketSlots === 'function') {
                     tournamentBracket = repairWorldChampionshipBracketSlots();
                 }
+                if (!options?.tournamentRollback && typeof repairWorldMastersEventOpeningDraw === 'function') {
+                    repairWorldMastersEventOpeningDraw();
+                }
                 // Restore saved globals first: recovering a parked session earlier
                 // would overwrite its finalists with the empty between-session save.
                 if (!activeTournament && (!Array.isArray(gameState.tournamentBracket) || gameState.tournamentBracket.length === 0)
@@ -1182,25 +1197,37 @@ function showOpponentSelection() { showScreen('screen-select-opponent'); }
         }
 
         // --- ZAPIS I ODCZYT Z FIZYCZNEGO PLIKU (.JSON) ---
-        async function exportSaveToFile() {
-            if (typeof isTournamentSimulationBusy === 'function' && isTournamentSimulationBusy()) return false;
+        async function downloadCareerSaveState(state, filename, media) {
+            let file, omittedMedia = false;
             try {
-                const liveState = buildGameState();
-                const portableGameState = typeof createPortableCareerGameState === 'function'
-                    ? await createPortableCareerGameState(liveState)
-                    : liveState;
-                const file = new Blob([JSON.stringify(portableGameState)], { type: 'application/json' });
-                const fileUrl = URL.createObjectURL(file);
-                const dlAnchorNode = document.createElement('a');
-                dlAnchorNode.href = fileUrl;
-                dlAnchorNode.download = `darts_career_save_${Date.now()}.json`;
-                document.body.appendChild(dlAnchorNode);
-                dlAnchorNode.click();
-                dlAnchorNode.remove();
-                URL.revokeObjectURL(fileUrl);
+                file = createCareerJsonBlob(await createPortableCareerGameState(state, media));
+            } catch (error) {
+                console.warn('Preparing the full JSON export failed. Retrying without profile media.', error);
+                const compact = getSaveStateWithoutProfileMedia(state);
+                delete compact.profileMediaRefs;
+                file = createCareerJsonBlob(compact);
+                omittedMedia = true;
+            }
+            downloadCareerJsonBlob(file, filename);
+            if (omittedMedia && typeof trCareerSlots === 'function') alert(trCareerSlots('exportWithoutMedia'));
+        }
+
+        let careerSaveExporting = false;
+
+        async function exportSaveToFile() {
+            if (careerSaveExporting) return false;
+            if (typeof isTournamentSimulationBusy === 'function' && isTournamentSimulationBusy()) return false;
+            careerSaveExporting = true;
+            try {
+                await downloadCareerSaveState(buildGameState(), `darts_career_save_${Date.now()}.json`);
+                return true;
             } catch (error) {
                 console.error('Nie udało się wyeksportować zapisu.', error);
-                alert('Nie udało się przygotować pliku zapisu. Spróbuj ponownie po ponownym wczytaniu gry.');
+                alert(typeof trCareerSlots === 'function' ? trCareerSlots('CAREER_SLOT_EXPORT_FAILED')
+                    : 'Nie udało się pobrać pliku zapisu. Zostaw grę otwartą i spróbuj ponownie.');
+                return false;
+            } finally {
+                careerSaveExporting = false;
             }
         }
 
@@ -2039,7 +2066,8 @@ async function updateProfileWalkon(event) {
                 ? createAiScoringVisit() : null;
             resetMatchThrowGrouping(currentMatch);
             const groupingVisit = createThrowGroupingVisit();
-            groupingVisit.side = isP1 ? 'p1' : 'p2';
+            const side = isP1 ? 'p1' : 'p2';
+            groupingVisit.side = side;
             const scoringDarts = { startScore, darts: [] };
 
             for (let i = 0; i < 3; i++) {
@@ -2123,13 +2151,9 @@ async function updateProfileWalkon(event) {
                         st[`${isP1 ? 'p1' : 'p2'}OneEighties`]++;
                         if (isCareerThrower) { initCareerStats(); player.careerStats.total180s++; }
                     }
-                    if (turnScore >= 100 && turnScore < 140) {
-                        const field = isP1 ? 'p1HundredPlus' : 'p2HundredPlus';
-                        st[field] = (Number(st[field]) || 0) + 1;
-                    } else if (turnScore >= 140 && turnScore < 180) {
-                        const field = isP1 ? 'p1OneFortyPlus' : 'p2OneFortyPlus';
-                        st[field] = (Number(st[field]) || 0) + 1;
-                    }
+                    if (typeof recordMatchVisitStats === 'function') recordMatchVisitStats(currentMatch, side, {
+                        startScore, endScore: 0, scored: turnScore, darts: scoringDarts.darts, finished: true, masterOut
+                    });
                     if (isP1) {
                         st.p1HighCheckout = Math.max(st.p1HighCheckout || 0, turnScore);
                         if (isCareerThrower) {
@@ -2147,10 +2171,9 @@ async function updateProfileWalkon(event) {
                 }
             }
 
-            if (!bust && turnScore >= 100 && turnScore < 180) {
-                const field = `${isP1 ? 'p1' : 'p2'}${turnScore < 140 ? 'HundredPlus' : 'OneFortyPlus'}`;
-                st[field] = (Number(st[field]) || 0) + 1;
-            }
+            if (typeof recordMatchVisitStats === 'function') recordMatchVisitStats(currentMatch, side, {
+                startScore, endScore: bust ? startScore : currentScore, scored: turnScore, darts: scoringDarts.darts, bust, masterOut
+            });
             // Sprawdzanie 180
             if (dartsThrown === 3 && turnScore === 180) {
                 if (isP1) {

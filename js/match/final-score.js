@@ -54,7 +54,8 @@
     }
 
     function nameFor(side, match) {
-        const fromBroadcast = document.getElementById(`broadcast-name-${side}`)?.textContent?.trim();
+        const name = document.getElementById(`broadcast-name-${side}`);
+        const fromBroadcast = name?.title?.trim() || name?.textContent?.trim();
         if (fromBroadcast && fromBroadcast !== '—') return fromBroadcast;
         if (match?.isDoubles) {
             return (side === 'p1' ? match.worldCupTeamP1 : match.worldCupTeamP2)?.country || side.toUpperCase();

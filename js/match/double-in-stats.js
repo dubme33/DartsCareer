@@ -9,7 +9,7 @@ function getMatchDoubleInStatsCopy() {
     return MATCH_DOUBLE_IN_COPY[typeof currentLang === 'string' ? currentLang : 'en'] || MATCH_DOUBLE_IN_COPY.en;
 }
 function isMatchDoubleIn(match, tournament = typeof activeTournament === 'undefined' ? null : activeTournament) {
-    return Boolean(match && (match.doubleInStats?.format === 'DIDO' || tournament?.format === 'DIDO'));
+    return Boolean(match && !match.isSpectatorExhibition && (match.doubleInStats?.format === 'DIDO' || tournament?.format === 'DIDO'));
 }
 function ensureMatchDoubleInStats(match) {
     if (!match?.stats || !isMatchDoubleIn(match)) return null;

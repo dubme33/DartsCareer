@@ -9,6 +9,8 @@ const WORLD_MASTERS_LOCAL_RATING_CAP = 85;
 const WORLD_MASTERS_FINALS_QUALIFIER_VERSION = 2;
 const WORLD_MASTERS_FINALS_QUALIFIER_PLACES = 4;
 const WORLD_MASTERS_FINALS_DRAW_VERSION = 2;
+const WORLD_MASTERS_EVENT_DRAW_VERSION = 1;
+const WORLD_MASTERS_SEED_ORDER = Object.freeze([1, 8, 4, 5, 2, 7, 3, 6]);
 const WORLD_MASTERS_LEGACY_EVENT_NAMES = {
     atlantic: ['US Masters']
 };
@@ -450,13 +452,49 @@ function getWorldMastersEventSeedPlayers(tournament = activeTournament) {
     const field = event ? worldMastersState?.events?.[event.id] : null;
     if (!Array.isArray(field?.invitedKeys)) return [];
 
-    // Rozstawienie World Series jest numerowane wyłącznie w obrębie ośmiu
-    // zaproszonych gwiazd. Ich pozycja w głównym OOM ustala kolejność, ale nie
-    // jest kopiowana jako numer rozstawienia (np. #7 OOM może być rozstawiony #3).
-    return resolveWorldMastersPlayers(field.invitedKeys)
-        .sort((first, second) => (Number(second.prizeMoney) || 0) - (Number(first.prizeMoney) || 0)
+    const invited = resolveWorldMastersPlayers(field.invitedKeys);
+    const seriesRanks = new Map(getWorldMastersRankingRows(worldMastersState, invited)
+        .filter(row => row.player && row.points > 0)
+        .map((row, index) => [row.key, index]));
+    const rank = candidate => seriesRanks.get(getWorldMastersPlayerKey(candidate)) ?? invited.length;
+    // The series table orders the invited players. The main OOM orders
+    // those without series points, including everyone at the season opener.
+    return invited.sort((first, second) => rank(first) - rank(second)
+            || (Number(second.prizeMoney) || 0) - (Number(first.prizeMoney) || 0)
             || (Number(second.ovr) || 0) - (Number(first.ovr) || 0))
         .slice(0, 8);
+}
+
+function repairWorldMastersEventOpeningDraw() {
+    const tournament = activeTournament;
+    if (!isWorldMastersTournament(tournament) || tournament.completed || currentMatch
+        || tournament.worldMastersEventDrawVersion === WORLD_MASTERS_EVENT_DRAW_VERSION
+        || tournamentRound !== 16 || tournamentBracket.length !== 16) return false;
+    const field = worldMastersState?.events?.[getWorldMastersEvent(tournament)?.id];
+    const histories = [tournamentMatchHistory, tournament.matchHistory];
+    // The round display HTML can still contain the previous event's last round.
+    if (field?.matchKeys?.length || Object.keys(tournament.spectatedMatchResults || {}).length
+        || histories.some(history => Array.isArray(history) ? history.length : history?.blocks?.length)
+        || [lastTournamentResults, tournament.historyLogs].some(html => String(html || '').trim())) return false;
+
+    const seeds = getWorldMastersEventSeedPlayers(tournament);
+    const rankByPlayer = new Map(seeds.map((candidate, index) => [getWorldMastersPlayerKey(candidate), index + 1]));
+    const playerKeys = tournamentBracket.map(getWorldMastersPlayerKey);
+    if (rankByPlayer.size !== 8 || tournamentBracket.some(candidate => !candidate || candidate.isBye)
+        || new Set(playerKeys).size !== 16) return false;
+
+    // Move whole opening matches, retaining each player and their opponent.
+    const matchesBySeed = new Map();
+    for (let index = 0; index < playerKeys.length; index += 2) {
+        const first = rankByPlayer.get(playerKeys[index]);
+        const second = rankByPlayer.get(playerKeys[index + 1]);
+        if (Boolean(first) === Boolean(second)) return false;
+        matchesBySeed.set(first || second, tournamentBracket.slice(index, index + 2));
+    }
+    tournamentBracket.splice(0, 16, ...WORLD_MASTERS_SEED_ORDER.flatMap(seed => matchesBySeed.get(seed)));
+    setTournamentSeedPlayerKeys(tournament, seeds.map(getTournamentSeedPlayerKey));
+    tournament.worldMastersEventDrawVersion = WORLD_MASTERS_EVENT_DRAW_VERSION;
+    return true;
 }
 
 function getWorldMastersTournamentRound(tournament = activeTournament) {
@@ -469,9 +507,13 @@ function getWorldMastersTournamentRound(tournament = activeTournament) {
 function buildWorldMastersTournamentDraw(tournament, participants = getWorldMastersTournamentParticipants(tournament), random = Math.random) {
     if (isWorldMastersTournament(tournament)) {
         const field = ensureWorldMastersEventField(tournament);
-        const invited = resolveWorldMastersPlayers(field?.invitedKeys);
+        const invited = getWorldMastersEventSeedPlayers(tournament);
         const locals = shuffleWorldMasters(resolveWorldMastersPlayers(field?.localKeys), random);
-        return invited.flatMap((star, index) => [star, locals[index]]).filter(Boolean);
+        if (invited.length !== 8 || locals.length !== 8) {
+            return invited.flatMap((star, index) => [star, locals[index]]).filter(Boolean);
+        }
+        tournament.worldMastersEventDrawVersion = WORLD_MASTERS_EVENT_DRAW_VERSION;
+        return WORLD_MASTERS_SEED_ORDER.flatMap((seed, index) => [invited[seed - 1], locals[index]]);
     }
     if (isWorldMastersFinalsTournament(tournament)) {
         const finals = getWorldMastersFinalsField();
@@ -488,12 +530,11 @@ function buildWorldMastersTournamentDraw(tournament, participants = getWorldMast
         // zawiera mecz rozstawionego oraz drugi mecz dwóch nierozstawionych,
         // dzięki czemu wszystkie 32 osoby rzeczywiście grają w Last 32.
         if (participants.length === 32 && seeds.length === 8 && nonSeeds.length === 24) {
-            const seedOrder = [0, 7, 3, 4, 1, 6, 2, 5];
             const draw = [];
             let nonSeedIndex = 0;
-            seedOrder.forEach(seedIndex => {
+            WORLD_MASTERS_SEED_ORDER.forEach(seed => {
                 draw.push(
-                    seeds[seedIndex],
+                    seeds[seed - 1],
                     nonSeeds[nonSeedIndex++],
                     nonSeeds[nonSeedIndex++],
                     nonSeeds[nonSeedIndex++]

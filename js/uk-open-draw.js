@@ -3,7 +3,7 @@
  'use strict';
  const key=(p,index)=>!p||p.isBye?'bye:'+index:String(p.id||[p.sourceName||p.name||'',p.country||''].join('|'));
  function signature(event,bracket,round,year){
-  if(!event||!Array.isArray(bracket)||bracket.length<2||bracket.length>256||bracket.length%2||!Number.isInteger(round)||round<2||!Number.isInteger(year))return null;
+  if(!event||!Array.isArray(bracket)||bracket.length<2||bracket.length>256||bracket.length%2||!Number.isInteger(round)||round<=2||!Number.isInteger(year))return null;
   return JSON.stringify([year,String(event.sourceName||event.name||''),round,Array.from(bracket,key)]);
  }
  function restore(raw,event,bracket,round,year,alreadyPlayed=false){

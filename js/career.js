@@ -773,9 +773,10 @@ const PANEL_TOP_BACK_EXCLUDED_SCREENS = new Set([
                 && typeof settleAiSeasonDevelopment === 'function') {
                 settleAiSeasonDevelopment(currentDate.getFullYear());
             }
-            if (currentDate.getMonth() === 11 && currentDate.getDate() === 31
-                && typeof finalizeSeasonArchive === 'function') {
-                finalizeSeasonArchive(currentDate.getFullYear());
+            if (currentDate.getMonth() === 11 && currentDate.getDate() === 31) {
+                if (typeof finalizeSeasonArchive === 'function') finalizeSeasonArchive(currentDate.getFullYear());
+            } else if (typeof finalizeSeasonArchivePeriod === 'function') {
+                finalizeSeasonArchivePeriod();
             }
             if (currentDate.getMonth() === 11 && currentDate.getDate() === 31
                 && typeof settleSponsorGoals === 'function') {
@@ -1335,6 +1336,8 @@ const PANEL_TOP_BACK_EXCLUDED_SCREENS = new Set([
                     
                 const planningButton = !tour.completed && typeof getPlanningTournamentKind === 'function' && getPlanningTournamentKind(tour)
                     ? `<button type="button" class="btn-sign planning-event-link" onclick="showCareerPlanning('qualification', ${idx})">${escapeHtml(trPlanning('qualification'))}</button>` : '';
+                const projectionButton = typeof renderOomProjectionCalendarButton === 'function'
+                    ? renderOomProjectionCalendarButton(tour, idx) : '';
                 const reserveButton = typeof renderContinentalReserveCalendarButton === 'function' ? renderContinentalReserveCalendarButton(tour, idx) : '';
                 const championsButton = typeof isCareerChampionship === 'function' && isCareerChampionship(tour, careerRecordLookup)
                     ? `<button type="button" class="btn-sign records-event-link" onclick="showTournamentChampions(${idx})">${escapeHtml(trCareerRecords('champions'))}</button>` : '';
@@ -1359,7 +1362,7 @@ const PANEL_TOP_BACK_EXCLUDED_SCREENS = new Set([
                             📍 ${escapeHtml(t(tour.city))}, ${getFlagImg(tour.country)} ${escapeHtml(t(tour.country))}
                         </small>
                     </div>
-                    <div${reserveButton || championsButton || financeButton || absenceButton || leagueInvitationButton ? ' class="calendar-event-actions"' : ''}>${statusBadge}${planningButton}${reserveButton}${championsButton}${financeButton}${absenceButton}${leagueInvitationButton}</div>
+                    <div${projectionButton || reserveButton || championsButton || financeButton || absenceButton || leagueInvitationButton ? ' class="calendar-event-actions"' : ''}>${statusBadge}${planningButton}${projectionButton}${reserveButton}${championsButton}${financeButton}${absenceButton}${leagueInvitationButton}</div>
                 </div>`;
             });
             list.innerHTML = calendarHtml || (scheduledEntries.length > 0 && typeof trCalendarFilter === 'function'
@@ -1744,6 +1747,9 @@ const PANEL_TOP_BACK_EXCLUDED_SCREENS = new Set([
             if (managedRankingTour) type = `tour:${managedRankingTour.id}`;
             currentPdcRankingType = type;
             document.getElementById('btn-rank-main').style.background = type === 'main' ? 'var(--accent-green)' : '#34495e';
+            const btnYearToDate = document.getElementById('btn-rank-ytd');
+            if (btnYearToDate) btnYearToDate.style.background = type === 'ytd' ? 'var(--accent-green)' : '#34495e';
+            if (typeof updateOomProjectionNavigation === 'function') updateOomProjectionNavigation(type === 'provisional');
             document.getElementById('btn-rank-pt').style.background = type === 'protour' ? 'var(--accent-green)' : '#34495e';
             document.getElementById('btn-rank-pc').style.background = type === 'pc' ? 'var(--accent-green)' : '#34495e';
             const btnEuropeanTour = document.getElementById('btn-rank-et');
@@ -1780,6 +1786,11 @@ const PANEL_TOP_BACK_EXCLUDED_SCREENS = new Set([
             }
 
             let rankingHtml = '';
+            if (type === 'provisional' && typeof renderOomProjectionRanking === 'function') {
+                renderOomProjectionRanking(list);
+                showScreen('screen-pdc');
+                return;
+            }
             if (type.startsWith('tour:') && typeof renderCareerTourRanking === 'function') {
                 renderCareerTourRanking(type.slice(5), list);
                 refreshPdcRankingFilters();
@@ -1823,8 +1834,9 @@ const PANEL_TOP_BACK_EXCLUDED_SCREENS = new Set([
             // --- Wyświetlanie tabeli Ligi ---
             if (type === 'gdl') {
                 const pointsGuide = `<div class="ranking-points-guide" role="note">ℹ️ ${escapeHtml(t('t-gdl-points-guide'))}</div>`;
+                const invitation = typeof getPremierLeagueInvitationNoticeHtml === 'function' ? getPremierLeagueInvitationNoticeHtml() : '';
                 if (typeof gdlTable === 'undefined' || gdlTable.length === 0) {
-                    list.innerHTML = `${pointsGuide}<div style="text-align:center; margin-top:40px; color:#bdc3c7;">Sezon ${leagueName} jeszcze się nie rozpoczął (start 1 lutego).</div>`;
+                    list.innerHTML = `${invitation}${pointsGuide}<div style="text-align:center; margin-top:40px; color:#bdc3c7;">Sezon ${leagueName} jeszcze się nie rozpoczął (start 1 lutego).</div>`;
                     refreshPdcRankingFilters();
                     applyPdcRankingSearch(false);
                     showScreen('screen-pdc');
@@ -1840,7 +1852,7 @@ const PANEL_TOP_BACK_EXCLUDED_SCREENS = new Set([
                     return b.legsWon - a.legsWon;
                 });
                 
-                rankingHtml += `${pointsGuide}<div style="border-bottom: 2px solid var(--accent-green); padding: 5px 10px; display: flex; font-size: 12px; color: #bdc3c7; font-weight: bold; background: #0f3460;">
+                rankingHtml += `${invitation}${pointsGuide}<div style="border-bottom: 2px solid var(--accent-green); padding: 5px 10px; display: flex; font-size: 12px; color: #bdc3c7; font-weight: bold; background: #0f3460;">
                     <div style="flex: 3;">${t('t-gdl-player')}</div>
                     <div style="flex: 1; text-align: center;">${t('t-gdl-pts')}</div>
                     <div style="flex: 1; text-align: center;">${t('t-gdl-nights')}</div>
@@ -1878,10 +1890,13 @@ const PANEL_TOP_BACK_EXCLUDED_SCREENS = new Set([
                 return;
             }
 
-            // --- STANDARDOWE RANKINGI OOM / PT / PC ---
-            const sortedPlayers = getCachedRankedPlayers(type);
+            const yearToDate = type === 'ytd' ? getMainOomYearToDateRanking(getCareerProfilePlayers(), currentDate) : null;
+            const sortedPlayers = yearToDate ? yearToDate.map(row => row.candidate) : getCachedRankedPlayers(type);
 
-            if (type === 'europeanTour') {
+            if (yearToDate) {
+                rankingHtml = `<div class="ranking-points-guide" role="note">${escapeHtml(t('t-pdc-ytd-info').replace('{year}', currentDate.getFullYear()))}</div>`;
+                if (!yearToDate.length) rankingHtml += `<p class="ranking-search-empty">${escapeHtml(t('t-pdc-ytd-empty'))}</p>`;
+            } else if (type === 'europeanTour') {
                 rankingHtml = '<div style="border-bottom: 2px solid var(--accent-green); padding: 8px 10px; color: #bdc3c7; font-size: 12px; background: #0f3460;">European Tour Order of Merit · Top 32 kwalifikuje się do European Championship</div>';
             }
             
@@ -1890,7 +1905,8 @@ const PANEL_TOP_BACK_EXCLUDED_SCREENS = new Set([
                 let bgStyle = isMe ? 'background: rgba(39, 174, 96, 0.2);' : '';
                 
                 let displayMoney = 0;
-                if (type === 'protour') displayMoney = p.proTourPrizeMoney;
+                if (yearToDate) displayMoney = yearToDate[index].earnings;
+                else if (type === 'protour') displayMoney = p.proTourPrizeMoney;
                 else if (type === 'pc') displayMoney = p.pcPrizeMoney;
                 else if (type === 'europeanTour') displayMoney = typeof getEuropeanTourPrizeMoney === 'function'
                     ? getEuropeanTourPrizeMoney(p)

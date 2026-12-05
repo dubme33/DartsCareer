@@ -371,24 +371,47 @@ function finishPdcQSchoolEdition(edition, candidates = getPdcTourCardPlayers()) 
     return edition;
 }
 
-function getPdcQSchoolCalendarStart(calendar, year) {
-    let start = year === 2026 ? new Date(year,0,5) : new Date(year,0,4);
-    if (year !== 2026) while (start.getDay() !== 1) start.setDate(start.getDate()+1);
-    // A World Championship crossing into January must finish before card trials.
+function getPdcQSchoolCalendarStart(calendar, year, earliestDay = 4) {
+    const lastStartDay = 25;
+    if (earliestDay > lastStartDay) return null;
+
+    const occupied = new Set();
+    let firstDay = earliestDay;
     for (const event of calendar) {
-        if (!/world darts championship|global darts championship/i.test(`${event.name} ${event.sourceName || ''}`)) continue;
-        if (event.month === 11 && event.endMonth === 0) {
-            const after = new Date(year,0,(Number(event.endDay)||3)+2);
-            if (after > start) start = after;
+        if (event.specialType === 'pdcQSchool' || (event.month !== 0 && event.endMonth !== 0)) continue;
+        const startsInJanuary = event.month === 0;
+        const endDay = Number(event.endDay) || (startsInJanuary ? Number(event.day) : 1);
+        const januaryEnd = startsInJanuary && Number.isInteger(event.endMonth) && event.endMonth !== 0 ? 31 : endDay;
+        for (let day = startsInJanuary ? Number(event.day) : 1; day <= januaryEnd && day <= 31; day++) {
+            occupied.add(day);
+        }
+        if (!startsInJanuary && /world darts championship|global darts championship/i.test(`${event.name} ${event.sourceName || ''}`)) {
+            firstDay = Math.max(firstDay, Math.min(endDay + 2, lastStartDay));
         }
     }
-    const overlaps = date => calendar.some(event => event.specialType !== 'pdcQSchool' && event.month === date.getMonth()
-        && event.day <= date.getDate() && (Number(event.endDay)||event.day) >= date.getDate());
-    for (let attempt=0; attempt<365; attempt++) {
-        if (!Array.from({length:7},(_,i) => new Date(start.getFullYear(),start.getMonth(),start.getDate()+i)).some(overlaps)) return start;
-        start.setDate(start.getDate()+1);
+
+    const firstMonday = 4 + (8 - new Date(year, 0, 4).getDay()) % 7;
+    const preferredDay = Math.max(firstDay, year === 2026 ? 5 : firstMonday);
+    const starts = [
+        preferredDay,
+        ...Array.from({ length: preferredDay - firstDay }, (_, offset) => preferredDay - offset - 1),
+        ...Array.from({ length: lastStartDay - preferredDay }, (_, offset) => preferredDay + offset + 1)
+    ];
+    let bestDay = preferredDay;
+    let fewestOverlaps = 8;
+    // Keep the seven-day edition in January even if a custom calendar has no wholly free week.
+    for (const start of starts) {
+        let overlaps = 0;
+        for (let day = start; day < start + 7; day++) {
+            if (occupied.has(day)) overlaps++;
+        }
+        if (overlaps === 0) return new Date(year, 0, start);
+        if (overlaps < fewestOverlaps) {
+            bestDay = start;
+            fewestOverlaps = overlaps;
+        }
     }
-    throw new Error('No available week for annual Q-School');
+    return new Date(year, 0, bestDay);
 }
 
 function ensurePdcQSchoolCalendar(calendar = tournamentDatabase, referenceDate = currentDate, options = {}) {
@@ -406,7 +429,18 @@ function ensurePdcQSchoolCalendar(calendar = tournamentDatabase, referenceDate =
         return calendar;
     }
     if (saved?.legacy && root.qSchoolYear === year) return calendar;
-    const start = getPdcQSchoolCalendarStart(calendar,year);
+    const currentEdition = root.qSchoolYear === year && Boolean(root.qSchoolStage);
+    const reference = new Date(referenceDate);
+    const scheduledStart = new Date(year, root.month, root.day);
+    const januaryStartPassed = root.month === 0 && root.day <= 25 && scheduledStart < reference;
+    const keepStart = currentEdition && (januaryStartPassed || saved?.completed || saved?.UK?.attendance?.length || saved?.EU?.attendance?.length
+        || (options.activeTournament?.qSchoolYear === year && options.activeTournament?.specialType === 'pdcQSchool')
+        || calendar.some(event => event.specialType === 'pdcQSchool' && event.qSchoolYear === year && event.completed));
+    const earliestDay = currentEdition && reference.getFullYear() === year
+        ? (reference.getMonth() === 0 ? Math.max(4, reference.getDate()) : 32)
+        : 4;
+    const start = keepStart ? scheduledStart : getPdcQSchoolCalendarStart(calendar, year, earliestDay);
+    if (!start) return calendar;
     for (const zone of ['UK','EU']) for (let i=0;i<7;i++) {
         const stage = i<3 ? 'first' : 'final', day = i<3 ? i+1 : i-2;
         let event = zone === 'UK' && i===0 ? root : calendar.find(candidate => candidate.qSchoolZone===zone && candidate.qSchoolStage===stage && candidate.qSchoolDay===day);

@@ -42,41 +42,95 @@ function localDartsSetKit(side,key){
  else{const kit=localDartsCareerKits().find(k=>k.key===key);if(!kit)return false;draft.appearance={...normalizeAiDartAppearance(getDartConfigurationLoadout(kit.configuration)),dartEntryAngle:kit.angle};}
  draft.kit=key;renderLocalDarts();return true;
 }
-function localDartsEdit(side,field,value){
+function localDartsEdit(side,field,value,redraw=true){
  const draft=localDartsDrafts?.[side];if(!draft||localDartsView!=='setup')return false;const a=draft.appearance;
  if(field==='dartEntryAngle'){a.dartEntryAngle=Math.max(-10,Math.min(45,Number(value)||0));}
  else if(/^grip[0-8]$/.test(field)){
   if(!dartCustomizationCatalogue.barrelPattern.some(p=>p.id===value))return false;a.gripRegions=null;a.gripSections[Number(field.slice(4))]=value;
  }else{
   if(!Object.hasOwn(a,field))return false;
-  if(field==='barrelLength')a.gripRegions=dartModel.rescaleGripRegions(a.gripRegions,a.barrelLength,Number(value));
+  if(field==='barrelPaint'&&!dartModel.validBarrelPaint(value))return false;
+  if(field==='barrelRecesses'&&!dartModel.validBarrelRecesses(value,a.barrelLength))return false;
+  if(field==='rearGripPattern'&&dartModel.normalizeRearGripPattern(value)!==value)return false;
+  if(field==='shaftInscription'&&typeof value!=='string')return false;
+  if(field==='tipLength'&&dartModel.normalizeTipLength(value)===null)return false;
+  if(field==='tipGripFull'&&typeof value!=='boolean')return false;
+  if(field==='tipFinish'&&!dartModel.tipFinishes.includes(value))return false;
+  if(field==='tipJoint'&&!dartModel.tipJoints.includes(value))return false;
+  if(field==='barrelNose'&&!dartModel.barrelNoses.includes(value))return false;
+  if (field === 'barrelLength') {
+      const length = dartModel.normalizeBarrelLength(value);
+      if (length === null) return false;
+      a.gripRegions = dartModel.rescaleGripRegions(a.gripRegions, a.barrelLength, length);
+      a.barrelRecesses = dartModel.rescaleBarrelRecesses(a.barrelRecesses, a.barrelLength, length);
+  }
   if(field==='barrelPattern'){a.gripRegions=null;a.gripSections=Array(9).fill(value);a.gripZones={front:value,middle:value,rear:value};}
-  a[field]=value;const angle=a.dartEntryAngle;draft.appearance={...normalizeAiDartAppearance(a),dartEntryAngle:angle};
+  a[field]=value;
+  if(field==='flightArtwork'&&!value)a.flightArtworkFaces=null;
+  const angle=a.dartEntryAngle;draft.appearance={...normalizeAiDartAppearance(a),dartEntryAngle:angle};
  }
- draft.kit='custom';renderLocalDarts();return true;
+ draft.kit='custom';
+ if (!redraw || field === 'shaftInscription') {
+    const panel = document.querySelector(`[data-local-player="${side}"]`);
+    const preview = panel?.querySelector('.local-dart-preview');
+    if (preview) preview.innerHTML = dartCustomizationPreviewMarkup(draft.appearance, 'local-p' + (side + 1));
+    const kits = panel?.querySelector('[data-local-kit]');
+    if (kits) {
+        if (!kits.querySelector('option[value="custom"]')) kits.add(new Option(trLocal('customize'), 'custom'));
+        kits.value = 'custom';
+    }
+ } else renderLocalDarts();
+ return true;
 }
 async function localDartsArtwork(side,file){
  const draft=localDartsDrafts?.[side];if(!draft||localDartsView!=='setup'||!file)return false;
- if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>5*1024*1024){alert(trAiDartEditor('artworkError'));return false;}
- let url;localDartsPendingArt++;renderLocalDarts();
- try{url=URL.createObjectURL(file);const image=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=url;});
-  if(!image.naturalWidth||!image.naturalHeight||image.naturalWidth>8192||image.naturalHeight>8192)throw new Error('Image size');
-  if(localDartsDrafts[side]!==draft||localDartsView!=='setup')return false;
-  const canvas=await flightArtworkEditor.open(image,{shape:draft.appearance.flightShape,filename:file.name});if(!canvas||localDartsDrafts[side]!==draft||localDartsView!=='setup')return false;
-  const artwork=canvas.toDataURL('image/png');if(!dartModel.validFlightArtwork(artwork))throw new Error('Invalid artwork');dartModel.registerFlightArtwork(artwork,canvas);draft.appearance.flightArtwork=artwork;draft.kit='custom';return true;
- }catch(_){alert(trAiDartEditor('artworkError'));return false;}finally{if(url)URL.revokeObjectURL(url);localDartsPendingArt--;renderLocalDarts();}
+ localDartsPendingArt++;renderLocalDarts();
+ try{
+  const isCurrent=()=>localDartsDrafts[side]===draft&&localDartsView==='setup';
+  const artwork=await flightArtworkEditor.importFile(file,draft.appearance,isCurrent);
+  if(!artwork||!isCurrent())return false;
+  Object.assign(draft.appearance,artwork);draft.kit='custom';return true;
+ }catch(_){alert(trAiDartEditor('artworkError'));return false;}finally{localDartsPendingArt--;renderLocalDarts();}
 }
 function localDartsEditor(side){
  const a=localDartsDrafts[side].appearance,esc=escapeHtml,index=Math.max(0,['pl','en','de','nl'].indexOf(currentLang));
  const control=field=>{
+  if (field === 'tipFinish') return dartTipFinishControlMarkup(a.tipFinish,
+      `data-local-side="${side}" data-local-field="tipFinish"`);
+  if (field === 'tipJoint') return dartTipJointControlMarkup(a.tipJoint,
+      `data-local-side="${side}" data-local-field="tipJoint"`);
+  if (field === 'barrelNose') return dartBarrelNoseControlMarkup(a.barrelNose,
+      `data-local-side="${side}" data-local-field="barrelNose"`);
+  if (field === 'rearGripPattern') return dartRearGripControlMarkup(a.rearGripPattern,
+      `data-local-side="${side}" data-local-field="rearGripPattern"`);
+  if (field === 'shaftInscription') return dartShaftInscriptionInputMarkup(a.shaftInscription,
+      `data-local-side="${side}" data-local-field="shaftInscription"`);
+  if (field === 'tipGripFull') return dartModel.tipStylesWithFullGrip.includes(a.tipStyle)
+      ? dartTipGripControlMarkup(a.tipGripFull, `data-local-side="${side}" data-local-field="tipGripFull"`) : '';
   const grip=/^grip[0-8]$/.test(field),value=grip?a.gripSections[Number(field.slice(4))]:a[field],label=grip?'Grip '+(Number(field.slice(4))+1):trAiDartEditor(field),attr=`data-local-side="${side}" data-local-field="${field}"`;
+  if (field === 'tipLength') return `<label class="dart-point-length">${esc(label)}
+      ${dartTipLengthInputMarkup(value, `id="local-tip-length-${side}" ${attr}`)}</label>`;
   let input;
-  if(/Color$/.test(field))input=`<input type="color" ${attr} value="${esc(value)}">`;
-  else if(['barrelLength','barrelDiameter','weightGrams','dartEntryAngle'].includes(field)){const bounds={barrelLength:[35,55,1],barrelDiameter:[5,9,.1],weightGrams:[12,40,1],dartEntryAngle:[-10,45,1]}[field];input=`<input type="number" ${attr} min="${bounds[0]}" max="${bounds[1]}" step="${bounds[2]}" value="${value??(field==='barrelDiameter'?dartModel.dimensions(a).barrelRadius*2:20)}">`;}
+  if(/Color$/.test(field))input=`<input type="color" ${attr} value="${esc(dartModel.flightSystemPartColor(a,field))}">`;
+  else if (['barrelLength', 'barrelDiameter', 'weightGrams', 'dartEntryAngle'].includes(field)) {
+      const { min, max, step } = {
+          barrelLength: dartModel.barrelLengthRange, barrelDiameter: dartModel.barrelDiameterRange,
+          weightGrams: { min: 12, max: 40, step: 1 }, dartEntryAngle: { min: -10, max: 45, step: 1 }
+      }[field];
+      input = `<input type="number" ${attr} min="${min}" max="${max}" step="${step}"
+          value="${value ?? (field === 'barrelDiameter' ? dartModel.dimensions(a).barrelRadius * 2 : 20)}">`;
+  }
   else{const items=grip?dartCustomizationCatalogue.barrelPattern:dartCustomizationCatalogue[field];input=`<select ${attr}>${items.filter(p=>field!=='shaftLength'||dartModel.shaftLengths(a.flightSystem).includes(Number(p.id))).map(p=>`<option value="${esc(p.id)}" ${String(value)===p.id?'selected':''}>${esc(p.names[index])}</option>`).join('')}</select>`;}
   return`<label>${esc(label)}${input}</label>`;
  };
- return`<details class="local-kit-editor" data-local-editor="${side}"><summary>${esc(trLocal('customize'))}</summary>${AI_DART_EDITOR_GROUPS.map(g=>`<fieldset><legend>${esc(trAiDartEditor(g.title))}</legend><div class="lw-fields">${g.fields.map(control).join('')}</div>${g.title==='barrel'?dartGripEditor.markup('local-p'+(side+1),a):''}</fieldset>`).join('')}<div class="lw-fields">${control('dartEntryAngle')}<label>${esc(trAiDartEditor('artwork'))}<input type="file" data-local-art="${side}" accept="image/png,image/jpeg,image/webp" ${localDartsPendingArt?'disabled':''}></label></div><button type="button" data-local-remove-art="${side}" ${a.flightArtwork?'':'disabled'}>${esc(trAiDartEditor('removeArtwork'))}</button>${flightArtworkEditor.controlsMarkup(a.flightShape)}</details>`;
+ const scope = 'local-p' + (side + 1);
+ const groups = AI_DART_EDITOR_GROUPS.map(group => `<fieldset><legend>${esc(trAiDartEditor(group.title))}</legend>
+    <div class="lw-fields">${group.fields.filter(field => isDartSystemFieldVisible(field, a.flightSystem)
+        && (field !== 'barrelAccentStyle' || !a.barrelPaint)).map(control).join('')}</div>
+    ${group.title === 'barrel' ? dartPaintEditor.markup(scope, a.barrelPaint, `value => localDartsEdit(${side}, 'barrelPaint', value)`)
+        + dartRecessEditor.markup(scope, a, `(value, redraw) => localDartsEdit(${side}, 'barrelRecesses', value, redraw)`)
+        + dartGripEditor.markup(scope, a) : ''}</fieldset>`).join('');
+ return`<details class="local-kit-editor" data-local-editor="${side}"><summary>${esc(trLocal('customize'))}</summary>${groups}<div class="lw-fields">${control('dartEntryAngle')}<label>${esc(trAiDartEditor('artwork'))}<input type="file" data-local-art="${side}" accept="image/png,image/jpeg,image/webp" ${localDartsPendingArt?'disabled':''}></label></div><button type="button" data-local-remove-art="${side}" ${a.flightArtwork||a.flightArtworkFaces?'':'disabled'}>${esc(trAiDartEditor('removeArtwork'))}</button>${flightArtworkEditor.controlsMarkup(a.flightShape)}</details>`;
 }
 function startLocalDartsMatch(){
  if(localDartsView!=='setup'||localDartsBlocked()||localDartsPendingArt||!localDartsDrafts)return false;
@@ -106,7 +160,20 @@ function renderLocalDarts(){
  html+=button('local-back','back');screen.innerHTML=html;
  screen.querySelectorAll('[data-local-editor]').forEach(d=>d.open=open.includes(d.dataset.localEditor));
  screen.querySelectorAll('[data-local-roster]').forEach(n=>n.onchange=()=>selectLocalDartsPlayer(Number(n.dataset.localRoster),n.value));screen.querySelectorAll('[data-local-name]').forEach(n=>n.oninput=()=>{localDartsDrafts[Number(n.dataset.localName)].name=n.value;const starter=screen.querySelector('[data-local-option="starter"]');if(starter)starter.options[Number(n.dataset.localName)].textContent=n.value;document.getElementById('local-start').disabled=!!localDartsPendingArt||localDartsDrafts.some(d=>!d.name.trim());});
- screen.querySelectorAll('[data-local-kit]').forEach(n=>n.onchange=()=>localDartsSetKit(Number(n.dataset.localKit),n.value));screen.querySelectorAll('[data-local-option]').forEach(n=>n.onchange=()=>{localDartsSetup[n.dataset.localOption]=Number(n.value);});screen.querySelectorAll('[data-local-field]').forEach(n=>n.onchange=()=>{if(!n.checkValidity()||n.value.trim()===''){renderLocalDarts();return;}localDartsEdit(Number(n.dataset.localSide),n.dataset.localField,n.type==='number'?Number(n.value):n.value);});screen.querySelectorAll('[data-local-art]').forEach(n=>n.onchange=()=>localDartsArtwork(Number(n.dataset.localArt),n.files[0]));screen.querySelectorAll('[data-local-remove-art]').forEach(n=>n.onclick=()=>localDartsEdit(Number(n.dataset.localRemoveArt),'flightArtwork',null));
+ screen.querySelectorAll('[data-local-kit]').forEach(n=>n.onchange=()=>localDartsSetKit(Number(n.dataset.localKit),n.value));screen.querySelectorAll('[data-local-option]').forEach(n=>n.onchange=()=>{localDartsSetup[n.dataset.localOption]=Number(n.value);});
+ screen.querySelectorAll('[data-local-field]').forEach(control => {
+    control.onchange = () => {
+        const { localField, localSide } = control.dataset;
+        if (!control.checkValidity() || (localField !== 'shaftInscription' && control.value.trim() === '')) { renderLocalDarts(); return; }
+        const value = control.type === 'checkbox' ? control.checked
+            : control.type === 'number' || control.type === 'range' ? control.valueAsNumber : control.value;
+        const refocus = localField === 'tipLength' && document.activeElement === control;
+        localDartsEdit(Number(localSide), localField, value, !['rearGripPattern', 'tipFinish', 'barrelNose'].includes(localField));
+        if (localField === 'shaftInscription') control.value = dartModel.normalizeShaftInscription(control.value);
+        if (refocus) document.getElementById(control.id)?.focus({ preventScroll: true });
+    };
+ });
+ screen.querySelectorAll('[data-local-art]').forEach(n=>n.onchange=()=>localDartsArtwork(Number(n.dataset.localArt),n.files[0]));screen.querySelectorAll('[data-local-remove-art]').forEach(n=>n.onclick=()=>localDartsEdit(Number(n.dataset.localRemoveArt),'flightArtwork',null));
  document.getElementById('local-start')?.addEventListener('click',startLocalDartsMatch);document.getElementById('local-new')?.addEventListener('click',newLocalDartsMatch);document.getElementById('local-throw')?.addEventListener('click',throwLocalDart);document.getElementById('local-next')?.addEventListener('click',()=>{if(localDarts.next(localDartsMatch)){localDartsAim=null;localDartsThrowUntil=0;renderLocalDarts();}});document.getElementById('local-back').onclick=()=>showScreen(player?.name?localDartsReturn:'screen-create-player');
  const setAim=()=>{const sector=Number(document.getElementById('local-aim-sector').value),mult=Number(document.getElementById('local-aim-mult').value);localDartsAim={sector:sector===50?25:sector,mult:sector===50?2:sector===25?1:mult};renderLocalDarts();};document.getElementById('local-aim-sector')?.addEventListener('change',setAim);document.getElementById('local-aim-mult')?.addEventListener('change',setAim);
  if(localDartsView==='match')renderDartboard2D(document.getElementById('local-dartboard'),localDarts.visitFor(localDartsMatch).physicsDarts);

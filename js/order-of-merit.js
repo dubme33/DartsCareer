@@ -167,7 +167,13 @@ function isMainOrderOfMeritRankingTournament(tournamentOrName) {
 
 function getMainOomCutoffTime(referenceTime) {
     const cutoff = new Date(referenceTime);
+    const month = cutoff.getMonth();
     cutoff.setFullYear(cutoff.getFullYear() - 2);
+    // On 29 February, a prize from 1 March two years ago is still active.
+    if (cutoff.getMonth() !== month) {
+        cutoff.setDate(0);
+        cutoff.setHours(23, 59, 59, 999);
+    }
     return cutoff.getTime();
 }
 
@@ -175,18 +181,23 @@ function getMainOomPlayerEditorAdjustment(candidate, referenceTime) {
     const adjustment = candidate?.playerEditorRankingAdjustments?.main;
     const amount = Number(adjustment?.amount);
     const appliedAt = Number(adjustment?.appliedAt);
-    if (!Number.isFinite(amount) || !Number.isFinite(appliedAt)) return 0;
+    if (!Number.isFinite(amount) || !Number.isFinite(appliedAt)
+        || appliedAt < (Number(candidate?.pdcOomResetAt) || 0)) return 0;
     const cutoff = getMainOomCutoffTime(referenceTime);
     return appliedAt > cutoff && appliedAt <= referenceTime ? amount : 0;
 }
 
-// Prognoza odczytuje historię kopii zawodnika. Nigdy nie przesuwa rankingu
-// ani nie usuwa nagród z prawdziwego zapisu przy oglądaniu przyszłych dat.
+function getMainOomHistoryForPreview(candidate, referenceTime) {
+    const cutoff = getMainOomCutoffTime(referenceTime);
+    const resetAt = Number(candidate?.pdcOomResetAt) || 0;
+    const history = getActiveMainOomHistory(normaliseMainOrderOfMeritHistory({ ...candidate }, referenceTime), cutoff, referenceTime);
+    return resetAt ? history.filter(entry => entry.earnedAt >= resetAt) : history;
+}
+
+// Odczyt prognozy pozostawia historię nagród w zapisie bez zmian.
 function getMainOomDefence(candidate, referenceDate = currentDate) {
     const now = getMainOomReferenceTime(referenceDate);
-    const cutoff = getMainOomCutoffTime(now);
-    const history = normaliseMainOrderOfMeritHistory({ ...candidate }, now)
-        .filter(entry => entry.earnedAt > cutoff && entry.earnedAt <= now);
+    const history = getMainOomHistoryForPreview(candidate, now);
     const adjustment = candidate?.playerEditorRankingAdjustments?.main;
     const adjustmentAmount = getMainOomPlayerEditorAdjustment(candidate, now);
     const adjustmentEntry = adjustmentAmount > 0 ? [{
@@ -212,6 +223,99 @@ function getMainOomDefence(candidate, referenceDate = currentDate) {
         return { days, date: date.getTime(), expiring: Math.max(0, total - remaining), remaining };
     });
     return { total, entries, windows };
+}
+
+function getMainOomDefenceYear(entries, year) {
+    const start = new Date(year, 0, 1).getTime();
+    const end = new Date(year + 1, 0, 1).getTime();
+    const scheduled = entries.filter(entry => entry.expiresAt >= start && entry.expiresAt < end);
+    return { entries: scheduled, total: scheduled.reduce((sum, entry) => sum + entry.amount, 0) };
+}
+
+const MAIN_OOM_PROJECTION_EVENTS = {
+    'world-championship': /\b(?:world|global) darts championship\b/,
+    'crown-masters': /\b(?:crown masters|winmau world masters)\b/,
+    'uk-open': /\b(?:uk|british) open\b/,
+    'world-matchplay': /\b(?:world|global) matchplay\b/,
+    'world-grand-prix': /\b(?:world|global) grand prix\b/,
+    'european-championship': /\b(?:european|continental) championship\b/,
+    'grand-slam': /\b(?:grand slam of darts|champion['’]s slam)\b/,
+    'players-championship-finals': /\b(?:players championship finals|pro players finals)\b/
+};
+
+function getMainOomProjectionEventKey(name) {
+    const normalized = String(name || '').trim().toLowerCase();
+    const historical = normalized.match(/^([a-z-]+)-(\d{4})$/);
+    if (historical && Object.hasOwn(MAIN_OOM_PROJECTION_EVENTS, historical[1])) return historical[1];
+    if (/\bwomens?\b|\byouth\b/.test(normalized)) return '';
+    return Object.keys(MAIN_OOM_PROJECTION_EVENTS).find(key => MAIN_OOM_PROJECTION_EVENTS[key].test(normalized)) || '';
+}
+
+function getMainOomProjectionTournamentKey(tournament) {
+    return getMainOomProjectionEventKey(tournament?.sourceName) || getMainOomProjectionEventKey(tournament?.name);
+}
+
+function getMainOomProjectionEditionYear(key, date) {
+    // Grudniowe MŚ biorą nazwę edycji od następnego roku. Archiwum
+    // sprzed startu kariery zawiera edycje zapisane pod datą finału w styczniu.
+    return date.getFullYear() + Number(key === 'world-championship' && date.getMonth() === 11);
+}
+
+function getMainOomProjectionPrizeKey(entry) {
+    return getMainOomProjectionEventKey(entry.eventKey) || getMainOomProjectionEventKey(entry.sourceName)
+        || getMainOomProjectionEventKey(entry.tournament);
+}
+
+function getMainOomProvisionalRanking(candidates, tournament, referenceDate = currentDate) {
+    const key = getMainOomProjectionTournamentKey(tournament);
+    if (!key) return null;
+    const referenceTime = getMainOomReferenceTime(referenceDate);
+    const start = new Date(new Date(referenceTime).getFullYear(), tournament.month, tournament.day);
+    const defendedYear = getMainOomProjectionEditionYear(key, start) - 2;
+    const rows = [];
+    for (const candidate of candidates) {
+        if (!candidate?.name || candidate.isBye) continue;
+        const history = getMainOomHistoryForPreview(candidate, referenceTime);
+        const adjustment = getMainOomPlayerEditorAdjustment(candidate, referenceTime);
+        let total = 0;
+        let defending = 0;
+        for (const entry of history) {
+            total += entry.amount;
+            if (getMainOomProjectionPrizeKey(entry) === key
+                && getMainOomProjectionEditionYear(key, new Date(entry.earnedAt)) === defendedYear) {
+                defending += entry.amount;
+            }
+        }
+        rows.push({
+            candidate,
+            defending,
+            currentMoney: Math.max(0, total + adjustment),
+            projectedMoney: Math.max(0, total - defending + adjustment)
+        });
+    }
+
+    [...rows].sort((a, b) => b.currentMoney - a.currentMoney).forEach((row, index) => {
+        row.currentRank = index + 1;
+    });
+    rows.sort((a, b) => b.projectedMoney - a.projectedMoney).forEach((row, index) => {
+        row.projectedRank = index + 1;
+        row.rankChange = row.currentRank - row.projectedRank;
+    });
+    return { defendedYear, rows, totalDefending: rows.reduce((total, row) => total + row.defending, 0) };
+}
+
+function getMainOomYearToDateRanking(candidates, referenceDate = currentDate) {
+    const now = getMainOomReferenceTime(referenceDate);
+    const start = new Date(new Date(now).getFullYear(), 0, 1).getTime();
+    const rows = [];
+    for (const candidate of candidates) {
+        if (!candidate || candidate.isBye) continue;
+        const history = normaliseMainOrderOfMeritHistory({ ...candidate }, now);
+        const earnings = history.reduce((sum, entry) => entry.earnedAt >= start && entry.earnedAt <= now
+            && entry.tournament !== '__opening_oom_reconciliation__' ? sum + entry.amount : sum, 0);
+        if (earnings > 0) rows.push({ candidate, earnings });
+    }
+    return rows.sort((a, b) => b.earnings - a.earnings);
 }
 
 function getMainOomDefenceOverview(candidate, candidates, referenceDate = currentDate) {
@@ -384,7 +488,8 @@ function sanitiseMainOomHistory(entries) {
             amount: Math.max(0, Number(entry?.amount) || 0),
             earnedAt: Number(entry?.earnedAt),
             ...(entry?.historical ? { historical: true } : {}),
-            ...(entry?.eventKey ? { eventKey: String(entry.eventKey) } : {})
+            ...(entry?.eventKey ? { eventKey: String(entry.eventKey) } : {}),
+            ...(entry?.sourceName ? { sourceName: String(entry.sourceName) } : {})
         }))
         .filter(entry => entry.tournament && entry.amount > 0 && Number.isFinite(entry.earnedAt));
     sanitisedMainOomHistories.add(sanitised);
@@ -489,8 +594,7 @@ function refreshMainOrderOfMerit(candidates, referenceDate) {
         const resetAt = Number(candidate.pdcOomResetAt) || 0;
         const historyTotal = activeEntries.filter(entry => !resetAt || entry.earnedAt >= resetAt)
             .reduce((total, entry) => total + entry.amount, 0);
-        const adjustment = !resetAt || Number(candidate.playerEditorRankingAdjustments?.main?.appliedAt) >= resetAt
-            ? getMainOomPlayerEditorAdjustment(candidate, referenceTime) : 0;
+        const adjustment = getMainOomPlayerEditorAdjustment(candidate, referenceTime);
         candidate.prizeMoney = Math.max(0, historyTotal + adjustment);
         candidate.mainOomHistoryVersion = MAIN_ORDER_OF_MERIT_VERSION;
     });
@@ -515,7 +619,9 @@ function awardMainOrderOfMeritPrizeMoney(candidate, amount, tournamentOrName, re
     const referenceTime = getMainOomReferenceTime(referenceDate);
     refreshMainOrderOfMerit([candidate], referenceTime);
     const tournamentName = getMainOomTournamentName(tournamentOrName);
-    candidate.mainPrizeHistory.push({ tournament: tournamentName, amount: prize, earnedAt: referenceTime });
+    const sourceName = getMainOomTournamentSourceName(tournamentOrName);
+    candidate.mainPrizeHistory.push({ tournament: tournamentName, amount: prize, earnedAt: referenceTime,
+        ...(sourceName && sourceName !== tournamentName ? { sourceName } : {}) });
     if (!candidate.historyMain || typeof candidate.historyMain !== 'object') candidate.historyMain = {};
     candidate.historyMain[tournamentName] = (Number(candidate.historyMain[tournamentName]) || 0) + prize;
     refreshMainOrderOfMerit([candidate], referenceTime);

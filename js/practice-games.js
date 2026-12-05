@@ -15,7 +15,7 @@
   if(!Array.isArray(knockedOut)||knockedOut.length>2||knockedOut.some(i=>!Number.isInteger(i)||i<0||i>=index))return null;
   const point=raw.point&&Number.isFinite(raw.point.x)&&Number.isFinite(raw.point.y)&&Math.abs(raw.point.x)<2000&&Math.abs(raw.point.y)<2000?{x:raw.point.x,y:raw.point.y}:null;
   const pose=raw.pose&&['x','y','z'].every(k=>Number.isFinite(raw.pose[k])&&Math.abs(raw.pose[k])<10)?{x:raw.pose.x,y:raw.pose.y,z:raw.pose.z}:null;
-  const style={flightSystem:['separate','integrated-solid','integrated-clear','integrated-ribbed','integrated-frosted'].includes(raw.style?.flightSystem)?raw.style.flightSystem:'separate',
+  const style={flightSystem:root.dartModel?.normalizeFlightSystem(raw.style?.flightSystem)??'separate',
    flightColor:/^#[0-9a-f]{6}$/i.test(raw.style?.flightColor)?raw.style.flightColor:'#f1c40f'};
   if(Number.isFinite(raw.style?.dartEntryAngle)&&raw.style.dartEntryAngle>=-10&&raw.style.dartEntryAngle<=45)style.dartEntryAngle=raw.style.dartEntryAngle;
   return{sector:raw.sector,mult:raw.mult,aim:{sector:raw.aim.sector,mult:raw.aim.mult},knockedOut:[...new Set(knockedOut)],point,pose,style,bounceOut:raw.bounceOut===true,robinHood:raw.robinHood===true,

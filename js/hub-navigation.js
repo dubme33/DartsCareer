@@ -20,12 +20,13 @@ const HUB_NAVIGATION_TEXT = {
         actionPlanningTitle: 'Sprawdź drogę kwalifikacji', actionPlanningDesc: 'Najbliższa duża impreza nadal wymaga awansu lub poprawy rankingu.', actionPlanningButton: 'Kwalifikacje i OOM',
         actionCalendarTitle: 'Zaplanuj kolejne dni', actionCalendarDesc: 'Sprawdź terminy, zanim zdecydujesz o treningu lub odpoczynku.', actionCalendarButton: 'Otwórz kalendarz',
         navTitle: 'SEKCJE HUBA', communityTitle: 'Społeczność', communityDesc: 'Bądź z nami na bieżąco i poznaj osoby wspierające grę.',
+        moreGroups: { editing: 'Edytor i mody', saves: 'Zapisy kariery', career: 'Ustawienia kariery', match: 'Ustawienia meczu' },
         categories: {
             career: ['Kariera', 'Najważniejsze działania, wiadomości i historia kariery.'],
             calendar: ['Kalendarz', 'Turnieje, terminarz oraz warunki kwalifikacji.'],
             rankings: ['Rankingi', 'Baza graczy, rywale, archiwum i osiągnięcia.'],
             player: ['Zawodnik', 'Trening, sztab, baza, personalizacja i sprzęt.'],
-            more: ['Więcej', 'Zapisy, mody, społeczność i pozostałe opcje.']
+            more: ['Inne', 'Edytor, mody, zapisy i ustawienia.']
         }
     },
     en: {
@@ -47,10 +48,11 @@ const HUB_NAVIGATION_TEXT = {
         actionPlanningTitle: 'Check your qualification route', actionPlanningDesc: 'The next major event still requires qualification or a better ranking.', actionPlanningButton: 'Qualification & OOM',
         actionCalendarTitle: 'Plan the next few days', actionCalendarDesc: 'Check event dates before choosing training or rest.', actionCalendarButton: 'Open calendar',
         navTitle: 'HUB SECTIONS', communityTitle: 'Community', communityDesc: 'Stay connected and meet the people supporting the game.',
+        moreGroups: { editing: 'Editor and mods', saves: 'Career saves', career: 'Career settings', match: 'Match settings' },
         categories: {
             career: ['Career', 'Core actions, messages and your career story.'], calendar: ['Calendar', 'Tournaments, schedule and qualification routes.'],
             rankings: ['Rankings', 'Players, rivals, archives and achievements.'], player: ['Player', 'Training, staff, base, customisation and equipment.'],
-            more: ['More', 'Saves, mods, community and additional options.']
+            more: ['More', 'Editor, mods, saves and settings.']
         }
     },
     de: {
@@ -72,10 +74,11 @@ const HUB_NAVIGATION_TEXT = {
         actionPlanningTitle: 'Qualifikationsweg prüfen', actionPlanningDesc: 'Für das nächste große Event brauchst du noch die Qualifikation oder ein besseres Ranking.', actionPlanningButton: 'Qualifikation & OOM',
         actionCalendarTitle: 'Nächste Tage planen', actionCalendarDesc: 'Prüfe Termine, bevor du Training oder Erholung wählst.', actionCalendarButton: 'Kalender öffnen',
         navTitle: 'HUB-BEREICHE', communityTitle: 'Community', communityDesc: 'Bleib mit uns verbunden und entdecke die Unterstützer des Spiels.',
+        moreGroups: { editing: 'Editor und Mods', saves: 'Spielstände', career: 'Karriere-Einstellungen', match: 'Match-Einstellungen' },
         categories: {
             career: ['Karriere', 'Kernaktionen, Nachrichten und Karrieregeschichte.'], calendar: ['Kalender', 'Turniere, Termine und Qualifikationswege.'],
             rankings: ['Ranglisten', 'Spieler, Rivalen, Archiv und Erfolge.'], player: ['Spieler', 'Training, Team, Basis, Anpassung und Ausrüstung.'],
-            more: ['Mehr', 'Spielstände, Mods, Community und weitere Optionen.']
+            more: ['Mehr', 'Editor, Mods, Spielstände und Einstellungen.']
         }
     },
     nl: {
@@ -97,10 +100,11 @@ const HUB_NAVIGATION_TEXT = {
         actionPlanningTitle: 'Bekijk je kwalificatieroute', actionPlanningDesc: 'Voor het volgende grote evenement is nog kwalificatie of een betere ranking nodig.', actionPlanningButton: 'Kwalificatie & OOM',
         actionCalendarTitle: 'Plan de komende dagen', actionCalendarDesc: 'Bekijk data voordat je voor training of rust kiest.', actionCalendarButton: 'Kalender openen',
         navTitle: 'HUBSECTIES', communityTitle: 'Community', communityDesc: 'Blijf verbonden en ontdek de mensen die het spel steunen.',
+        moreGroups: { editing: 'Editor en mods', saves: 'Opgeslagen carrières', career: 'Carrière-instellingen', match: 'Wedstrijdinstellingen' },
         categories: {
             career: ['Carrière', 'Belangrijkste acties, berichten en carrièreverhaal.'], calendar: ['Kalender', 'Toernooien, planning en kwalificatieroutes.'],
             rankings: ['Ranglijsten', 'Spelers, rivalen, archief en prestaties.'], player: ['Speler', 'Training, staf, basis, personalisatie en uitrusting.'],
-            more: ['Meer', 'Opslaan, mods, community en extra opties.']
+            more: ['Meer', 'Editor, mods, opgeslagen carrières en instellingen.']
         }
     }
 };
@@ -377,6 +381,7 @@ function selectHubCategory(category, options = {}) {
     setHubNavigationText('hub-category-nav-title', text.navTitle);
     setHubNavigationText('hub-category-active-title', text.categories[category][0]);
     setHubNavigationText('hub-category-active-desc', text.categories[category][1]);
+    for (const [group, label] of Object.entries(text.moreGroups)) setHubNavigationText(`hub-more-${group}`, label);
     setHubNavigationText('hub-community-title', text.communityTitle);
     setHubNavigationText('hub-community-desc', text.communityDesc);
     if (options.focus === true) document.querySelector(`[data-hub-tab="${category}"]`)?.focus();

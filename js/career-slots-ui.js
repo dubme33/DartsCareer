@@ -13,6 +13,8 @@ const CAREER_SLOTS_TEXT = {
     back: ['Wróć', 'Back', 'Zurück', 'Terug'],
     load: ['Wczytaj', 'Load', 'Laden', 'Laden'],
     export: ['Eksportuj JSON', 'Export JSON', 'JSON exportieren', 'JSON exporteren'],
+    exportCurrent: ['Pobierz bieżący postęp (JSON)', 'Download current progress (JSON)', 'Aktuellen Fortschritt herunterladen (JSON)', 'Huidige voortgang downloaden (JSON)'],
+    exportWithoutMedia: ['Pobrano plik z postępem kariery. Zdjęcia i muzyka graczy zostały pominięte.', 'The career progress was downloaded. Player photos and walk-on music were omitted.', 'Der Karrierefortschritt wurde heruntergeladen. Spielerfotos und Einlaufmusik wurden ausgelassen.', 'De carrièrevoortgang is gedownload. Spelersfoto’s en opkomstmuziek zijn weggelaten.'],
     remove: ['Usuń slot', 'Delete slot', 'Platz löschen', 'Slot verwijderen'],
     active: ['Aktywna kariera', 'Active career', 'Aktive Karriere', 'Actieve carrière'],
     last: ['Ostatnio używana', 'Last used', 'Zuletzt verwendet', 'Laatst gebruikt'],
@@ -32,6 +34,7 @@ const CAREER_SLOTS_TEXT = {
     count: ['Zajęte sloty: {count}/{limit}', 'Slots used: {count}/{limit}', 'Belegte Plätze: {count}/{limit}', 'Gebruikte slots: {count}/{limit}'],
     working: ['Zabezpieczanie i wczytywanie kariery…', 'Securing and loading career data…', 'Karrieredaten werden gesichert und geladen…', 'Carrièregegevens beveiligen en laden…'],
     done: ['Zapisano zmiany.', 'Changes saved.', 'Änderungen gespeichert.', 'Wijzigingen opgeslagen.'],
+    unsaved: ['Ostatnia próba zapisu bieżącej kariery nie powiodła się. Pobierz postęp jako JSON.', 'The last attempt to save the current career failed. Download your progress as JSON.', 'Der letzte Speicherversuch für die aktuelle Karriere ist fehlgeschlagen. Lade deinen Fortschritt als JSON herunter.', 'De laatste poging om de huidige carrière op te slaan is mislukt. Download je voortgang als JSON.'],
     fallbackLoad: ['Spróbuj wczytać zapis awaryjny', 'Try loading the fallback save', 'Notfallspeicherstand laden', 'Reserveopslag proberen te laden'],
     deleteConfirm: ['Usunąć slot „{name}” i wszystkie jego kopie? Najpierw możesz wyeksportować JSON. Pozostałe kariery zostaną zachowane.', 'Delete “{name}” and all its backups? You can export JSON first. Other careers will be preserved.', '„{name}“ und alle zugehörigen Kopien löschen? Du kannst zuerst JSON exportieren. Andere Karrieren bleiben erhalten.', '“{name}” en alle kopieën verwijderen? Je kunt eerst JSON exporteren. Andere carrières blijven behouden.'],
     restoreConfirm: ['Przywrócić kopię z {date}? Bieżący zapis tego slotu zostanie najpierw zachowany jako kopia.', 'Restore the backup from {date}? This slot’s current save will first be preserved as a backup.', 'Kopie vom {date} wiederherstellen? Der aktuelle Stand dieses Platzes wird zuvor als Kopie gesichert.', 'Kopie van {date} herstellen? De huidige opslag van dit slot wordt eerst als kopie bewaard.'],
@@ -50,9 +53,10 @@ const CAREER_SLOTS_TEXT = {
     CAREER_SLOT_INVALID: ['Nieprawidłowy zapis kariery. Dotychczasowy stan pozostaje zabezpieczony.', 'Invalid career save. The previous state remains protected.', 'Ungültiger Karrierespeicherstand. Der bisherige Stand bleibt gesichert.', 'Ongeldige carrièreopslag. De vorige toestand blijft beschermd.'],
     CAREER_SLOT_LABEL: ['Nazwa slotu może mieć do 60 znaków.', 'A slot name can contain up to 60 characters.', 'Ein Platzname darf höchstens 60 Zeichen haben.', 'Een slotnaam mag maximaal 60 tekens bevatten.'],
     CAREER_SLOT_FILE_SIZE: ['Plik kariery przekracza 256 MB.', 'The career file exceeds 256 MB.', 'Die Karrieredatei überschreitet 256 MB.', 'Het carrièrebestand is groter dan 256 MB.'],
+    CAREER_SLOT_EXPORT_FAILED: ['Nie udało się pobrać pliku zapisu. Zostaw grę otwartą i spróbuj ponownie.', 'The save file could not be downloaded. Keep the game open and try again.', 'Die Speicherdatei konnte nicht heruntergeladen werden. Lass das Spiel geöffnet und versuche es erneut.', 'Het opslagbestand kon niet worden gedownload. Laat het spel open en probeer het opnieuw.'],
     CAREER_SLOT_NO_CAREER: ['Najpierw rozpocznij lub wczytaj karierę.', 'Start or load a career first.', 'Starte oder lade zuerst eine Karriere.', 'Start of laad eerst een carrière.'],
     CAREER_SLOT_NEW_SAVE_WARNING: ['Kariera została rozpoczęta, ale nie udało się zapisać jej w całości ze zdjęciem i muzyką. Wyeksportuj JSON, aby zachować pełny postęp, i sprawdź dostępne miejsce w przeglądarce.', 'Your career has started, but could not be fully saved with its photo and music. Export JSON to preserve everything and check browser storage space.', 'Deine Karriere wurde gestartet, konnte aber nicht vollständig mit Foto und Musik gespeichert werden. Exportiere JSON und prüfe den Browserspeicher.', 'Je carrière is gestart, maar kon niet volledig met foto en muziek worden opgeslagen. Exporteer JSON om alles te bewaren en controleer browseropslag.'],
-    storageError: ['Panel wielu karier wymaga działającej pamięci IndexedDB. Dotychczasowy zapis pozostaje na swoim miejscu. Możesz spróbować zapisu awaryjnego lub eksportu JSON.', 'Multiple careers require working IndexedDB storage. The existing save remains in place. You can try fallback loading or export JSON.', 'Mehrere Karrieren benötigen funktionierenden IndexedDB-Speicher. Der vorhandene Spielstand bleibt erhalten. Versuche den Notfallspeicherstand oder JSON-Export.', 'Meerdere carrières vereisen werkende IndexedDB-opslag. De bestaande opslag blijft behouden. Probeer de reserveopslag of JSON-export.']
+    storageError: ['Pamięć przeglądarki jest chwilowo niedostępna. Odśwież listę slotów lub pobierz bieżący postęp jako JSON.', 'Browser storage is currently unavailable. Refresh the slot list or download your current progress as JSON.', 'Der Browserspeicher ist gerade nicht verfügbar. Aktualisiere die Platzliste oder lade deinen aktuellen Fortschritt als JSON herunter.', 'Browseropslag is momenteel niet beschikbaar. Vernieuw de lijst of download je huidige voortgang als JSON.']
 };
 function trCareerSlots(key, params = {}) {
     const index = Math.max(0, ['pl', 'en', 'de', 'nl'].indexOf(typeof currentLang === 'string' ? currentLang : 'pl'));
@@ -103,14 +107,17 @@ function renderCareerSlots() {
     const screen = document.getElementById('screen-career-slots'); if (!screen) return;
     const active = Boolean(typeof player !== 'undefined' && player?.name), view = careerSlotsView;
     const disabled = careerSlotsUiBusy ? ' disabled' : '';
+    const unsaved = active && careerSlotLastSave?.success === false && careerSlotLastSave.id === getActiveCareerSlotId();
+    const status = careerSlotsViewError || (unsaved ? trCareerSlots('unsaved') : careerSlotsNotice ? trCareerSlots(careerSlotsNotice) : '');
     const button = (id, key, unavailable = false) => `<button type="button" id="${id}"${unavailable || careerSlotsUiBusy ? ' disabled' : ''}>${escapeHtml(trCareerSlots(key))}</button>`;
     screen.innerHTML = `<h2>${escapeHtml(trCareerSlots('title'))}</h2><p>${escapeHtml(trCareerSlots('intro'))}</p>
         <p class="career-slots-note">${escapeHtml(trCareerSlots('backupsHint'))}</p><p class="career-slots-note">${escapeHtml(trCareerSlots('shared'))}</p><p class="career-slots-note">${escapeHtml(trCareerSlots('localStorageHint'))}</p>
         <div class="career-slots-toolbar">${button('career-slots-save','save',!active)}${button('career-slots-fork','fork',!active || view?.slots.length >= CAREER_SLOT_LIMIT)}
-        ${button('career-slots-backup','manualBackup',!active)}${button('career-slots-new','new')}${button('career-slots-import-button','import',view?.slots.length >= CAREER_SLOT_LIMIT)}
+        ${button('career-slots-backup','manualBackup',!active)}${button('career-slots-export-current','exportCurrent',!active)}
+        ${button('career-slots-new','new')}${button('career-slots-import-button','import',view?.slots.length >= CAREER_SLOT_LIMIT && !careerSlotsViewError)}
         <input id="career-slots-import" type="file" accept=".json,application/json" hidden>${button('career-slots-refresh','refresh')}</div>
-        <p id="career-slots-status" role="status" aria-live="polite">${escapeHtml(careerSlotsViewError || (careerSlotsNotice ? trCareerSlots(careerSlotsNotice) : ''))}</p>
-        ${careerSlotsViewError ? button('career-slots-fallback','fallbackLoad') : ''}
+        <p id="career-slots-status" role="status" aria-live="polite">${escapeHtml(status)}</p>
+        ${careerSlotsViewError && !active ? button('career-slots-fallback','fallbackLoad') : ''}
         ${view ? `<p>${escapeHtml(trCareerSlots('count',{count:view.slots.length,limit:CAREER_SLOT_LIMIT}))}</p>` : ''}
         <div class="career-slot-list">${view?.slots.length ? view.slots.map(slot => {
             const backups = view.backups.filter(backup => backup.slotId === slot.id), isActive = slot.id === getActiveCareerSlotId();
@@ -130,13 +137,17 @@ function renderCareerSlots() {
                     return `<section class="career-slot-backup"><h4>${escapeHtml(trCareerSlots(reason))} · ${escapeHtml(careerSlotsDate(backup.savedAt,true))}</h4><p>${progress(backup)}</p>
                         <div class="career-slots-toolbar">${action('restore','restore',attr)}${action('export','export',attr)}</div></section>`;
                 }).join('') : `<p>${escapeHtml(trCareerSlots('noBackups'))}</p>`}</details></article>`;
-        }).join('') : view ? `<p>${escapeHtml(trCareerSlots('empty'))}</p>` : `<p>${escapeHtml(trCareerSlots('working'))}</p>`}</div>
+        }).join('') : careerSlotsViewError ? '' : view ? `<p>${escapeHtml(trCareerSlots('empty'))}</p>` : `<p>${escapeHtml(trCareerSlots('working'))}</p>`}</div>
         ${button('career-slots-back','back')}`;
     document.getElementById('career-slots-save').onclick = () => runCareerSlotsUIAction(() => withCareerSlotAction(() => saveCurrentCareerForSlotAction()));
     document.getElementById('career-slots-backup').onclick = () => runCareerSlotsUIAction(() => withCareerSlotAction(() => saveCurrentCareerForSlotAction({slotBackupReason:'manual',slotBackupIncoming:true})));
+    document.getElementById('career-slots-export-current').onclick = exportSaveToFile;
     document.getElementById('career-slots-fork').onclick = () => runCareerSlotsUIAction(duplicateCurrentCareerSlot);
     document.getElementById('career-slots-new').onclick = () => runCareerSlotsUIAction(startNewCareerFromSlots);
-    document.getElementById('career-slots-refresh').onclick = refreshCareerSlotsList;
+    document.getElementById('career-slots-refresh').onclick = () => {
+        retryCareerIndexedDbStorage();
+        return refreshCareerSlotsList();
+    };
     document.getElementById('career-slots-import-button').onclick = () => document.getElementById('career-slots-import').click();
     document.getElementById('career-slots-import').onchange = importCareerSlotFile;
     document.getElementById('career-slots-fallback')?.addEventListener('click', () => runCareerSlotsUIAction(async()=>{if(!await loadGame(false))throw careerSlotError('CAREER_SLOT_MISSING');}));

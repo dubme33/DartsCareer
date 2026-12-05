@@ -7,17 +7,103 @@
     function shaftLengths(flightSystem = 'separate') {
         return flightSystem === 'separate' ? separateShaftLengths : standardShaftLengths;
     }
+    const flightSystemProfiles = {
+        separate: { thickness: .15 },
+        'integrated-solid': { thickness: .4, roughness: .3 },
+        'integrated-clear': { thickness: .4, roughness: .16, wingOpacity: .32, stemOpacity: .68, rim: .55 },
+        'integrated-ribbed': { thickness: .4, roughness: .3 },
+        'integrated-frosted': { thickness: .4, roughness: .7, wingOpacity: .55, stemOpacity: .68, rim: .55 },
+        'integrated-vector': {
+            thickness: .48, roughness: .23,
+            stem: {
+                foot: [[0, 2.4], [1, 2.4], [6, 1.94]],
+                throat: [[-6, 1.58], [-2, 1.52], [0, 1.38]],
+                spine: [[5, 1.05], [15, .95], [40.7, .82], [42, .25]],
+                support: [[0, 1.65], [.8, 2.4], [3.9, 2.28], [9, 1.48], [5, 1.42]]
+            }
+        },
+        'integrated-aero': {
+            thickness: .28, width: .93, rounding: 2.5, roughness: .38, clearcoat: .48, rim: .48,
+            stem: {
+                foot: [[0, 2.32], [1, 2.32], [5.5, 1.75], [8, 1.39]],
+                throat: [[-6, 1.29], [-2, 1.25], [0, 1.18]],
+                spine: [[3, .88], [39.8, .68], [41.3, .66], [42, .18]]
+            }
+        },
+        'integrated-prism': {
+            thickness: .44, roughness: .15, wingOpacity: .43, stemOpacity: .78, rim: .72,
+            stem: {
+                foot: [[0, 2.35], [1.25, 2.35], [5, 1.74]],
+                throat: [[-8.3, 1.68], [-7.3, 2.27], [-5.4, 2.27], [-4.6, 1.75], [-2, 1.75], [0, 1.42]],
+                spine: [[2.3, 1.5], [6.8, 1.09], [20, .63], [28, .58], [40.5, .61], [42, .2]],
+                segments: 12, flightSupport: [[-.3, .52], [2, 2.22], [8, 3.35], [16, .63], [6, .54]]
+            }
+        },
+        'integrated-soft': {
+            thickness: .66, rounding: 2.8, roughness: .88, clearcoat: .06,
+            stem: {
+                foot: [[0, 2.35], [1.4, 2.35], [6, 2.02], [10, 1.72]],
+                throat: [[-6, 1.7], [-2.7, 1.69], [0, 1.55]],
+                spine: [[3, 1.42], [10, 1.12], [34, .94], [41, .83], [42, .2]],
+                flightSupport: [[0, .66], [2.4, 2.72], [8, 3.32], [14, 1.02], [6, .65]]
+            }
+        },
+        'cup-lock': {
+            thickness: .4, rounding: 1.7, roughness: .34, clearcoat: .55,
+            partColors: { integratedShaftColor: '#242935', integratedFlightColor: '#f4f6f7', lockingRingColor: '#bbc4cb' },
+            lockingRing: {
+                offset: 5.35, bore: .78,
+                outline: [[0, 1.62], [.18, 1.9], [1.65, 1.9], [2.62, 1.72], [3.47, 1.35], [3.75, 1.05]]
+            }
+        }
+    };
+    const normalizeFlightSystem = value => typeof value === 'string' && Object.hasOwn(flightSystemProfiles, value) ? value : 'separate';
+    const flightSystemProfile = value => flightSystemProfiles[normalizeFlightSystem(value)];
+    const flightSystemPartColor = (appearance, field) => appearance[field]
+        ?? flightSystemProfile(appearance.flightSystem).partColors?.[field] ?? appearance.integratedColor;
+
+    function cupLockShaftProfile(shaftLength) {
+        const join = shaftLength - 10;
+        return [[0, 2.38], [1.9, 2.32], [6, 1.94], [join - 5, 1.62],
+            [join - 3.1, 1.64], [join - 2.65, 2], [join - 1.6, 2.04], [join - .72, 1.77], [join + .75, 1.54]];
+    }
+
+    function integratedStemProfile(appearance) {
+        const { shaftLength } = appearance;
+        const join = shaftLength - 10;
+        const stem = flightSystemProfile(appearance.flightSystem).stem;
+        if (!stem) {
+            const seam = [join, 1.12];
+            return { front: [[0, 2.4], [2, 2.35], [6, 1.95], [join - 3, 1.35], seam],
+                back: [seam, [join + 5, .85], [join + 40, .65], [join + 42, .12]] };
+        }
+        const throat = stem.throat.map(([z, radius]) => [join + z, radius]);
+        return {
+            front: [...stem.foot, ...throat],
+            back: [throat.at(-1), ...stem.spine.map(([z, radius]) => [join + z, radius])]
+        };
+    }
     const profiles = {
         straight: [[0, 1.2], [1, 1.65], [4, 3.05], [6, 3.2], [44, 3.2], [48, 2.65], [50, 2.4]],
         torpedo: [[0, 1.2], [2, 2.1], [8, 3.55], [15, 3.8], [23, 3.7], [37, 3.1], [47, 2.5], [50, 2.4]],
         scallop: [[0, 1.2], [4, 3.15], [14, 3.35], [21, 2.75], [28, 2.7], [35, 3.25], [44, 3.3], [50, 2.4]],
         bomb: [[0, 1.2], [3, 2.5], [9, 4.1], [20, 4.2], [30, 3.9], [42, 2.9], [50, 2.4]],
+        'wide-bomb': [[0, 1.2], [1, 1.65], [6, 2.4], [12, 3.15], [18, 3.95], [23, 4.46],
+            [27, 4.5], [32, 4.4], [38, 4.03], [44, 3.55], [48, 3.2], [50, 2.4]],
         tapered: [[0, 1.2], [4, 2.25], [12, 2.6], [32, 3.35], [44, 3.5], [48, 2.8], [50, 2.4]]
     };
+    const barrelNoseLength = 5;
+    const barrelNoses = Object.freeze(['profile', 'rounded', 'tapered', 'chamfered']);
+    const normalizeBarrelNose = value => barrelNoses.includes(value) ? value : 'profile';
     // One folded wing: x is distance from the spine, y runs towards the tail.
     const outlines = {
         standard: [[0, 0], [3, 2], [16, 15], [17.5, 18], [17.5, 32], [16, 36], [3, 42], [0, 42]],
-        kite: [[0, 0], [2, 1], [15, 22], [15, 25], [3, 41], [0, 42]],
+        // The narrow point meets the shaft, with the rounded shoulders nearer the tail.
+        kite: [[0, 0], [1.05, 1.17], [2.29, 2.65], [3.68, 4.39], [5.18, 6.35], [6.73, 8.49],
+            [8.3, 10.76], [9.85, 13.12], [11.33, 15.54], [12.7, 17.97], [13.92, 20.37],
+            [14.94, 22.69], [15.72, 24.9], [16.22, 26.95], [16.4, 28.8], [16.18, 30.75],
+            [15.54, 32.43], [14.52, 33.89], [13.16, 35.17], [11.5, 36.34], [9.57, 37.43],
+            [7.42, 38.49], [5.08, 39.57], [2.6, 40.73], [0, 42]],
         pear: [[0, 0], [4, 3], [11, 12], [15.5, 21], [16, 28], [14, 34], [9, 39], [3, 42], [0, 42]],
         slim: [[0, 0], [2, 1], [9, 13], [10, 18], [10, 35], [7, 41], [0, 42]],
         no6: [[0, 0], [3, 2], [14, 15], [15, 19], [15, 32], [13, 36], [3, 41], [0, 41]],
@@ -25,10 +111,75 @@
         delta: [[0, 0], [3, 3], [17, 27], [15, 33], [0, 42]],
         fan: [[0, 0], [3, 2], [13, 7], [18, 14], [18, 35], [12, 40], [0, 42]]
     };
+    const referenceGripPatterns = Object.freeze(['fine-rounded-rings', 'square-rings', 'honeycomb', 'inset-rings',
+        'clustered-rings', 'stepped-shark', 'beveled-hex', 'layered-hex']);
+    const hexGripPatterns = ['honeycomb', 'beveled-hex', 'layered-hex'];
     const gripPatterns = new Set(['rings', 'micro', 'shark', 'smooth', 'knurled', 'pixel', 'axial', 'hybrid',
-        'double-rings', 'razor', 'wave', 'cross-cut', 'spiral', 'scalloped-rings']);
+        'double-rings', 'razor', 'wave', 'cross-cut', 'spiral', 'scalloped-rings', ...referenceGripPatterns]);
+    const normalizeRearGripPattern = pattern => gripPatterns.has(pattern) ? pattern : 'smooth';
     const gripZoneNames = ['front', 'middle', 'rear'];
     const maxGripRegions = 24;
+    const barrelRecessLimits = Object.freeze({ count: 12, front: barrelNoseLength, rear: 4, minWidth: 1, minDepth: .1, maxDepth: 1.2, step: .1 });
+    const roundRecessMeasure = value => Math.round(value * 10) / 10;
+    function normalizeBarrelRecesses(input, barrelLength = 50) {
+        if (!Array.isArray(input)) return [];
+        const { count, front, rear, minWidth, minDepth, maxDepth } = barrelRecessLimits;
+        return input.slice(0, count).flatMap(region => {
+            if (!region || !Number.isFinite(region.start) || !Number.isFinite(region.end) || !Number.isFinite(region.depth)) return [];
+            const start = roundRecessMeasure(region.start), end = roundRecessMeasure(region.end), depth = roundRecessMeasure(region.depth);
+            return start >= front && end <= barrelLength - rear && roundRecessMeasure(end - start) >= minWidth
+                && depth >= minDepth && depth <= maxDepth ? [{ start, end, depth }] : [];
+        });
+    }
+    function validBarrelRecesses(input, barrelLength = 50) {
+        if (!Array.isArray(input) || input.length > barrelRecessLimits.count) return false;
+        const normalized = normalizeBarrelRecesses(input, barrelLength);
+        return normalized.length === input.length && input.every((region, index) => Object.keys(region).length === 3
+            && ['start', 'end', 'depth'].every(key => Object.hasOwn(region, key) && region[key] === normalized[index][key]));
+    }
+    function rescaleBarrelRecesses(input, oldLength, newLength) {
+        const { front, rear, minWidth } = barrelRecessLimits;
+        const ratio = (newLength - front - rear) / (oldLength - front - rear);
+        const rescale = value => roundRecessMeasure(front + (value - front) * ratio);
+        return normalizeBarrelRecesses(input, oldLength).map(({ start, end, depth }) => {
+            const nextStart = Math.min(newLength - rear - minWidth, rescale(start));
+            const nextEnd = Math.max(nextStart + minWidth, rescale(end));
+            return { start: nextStart, end: roundRecessMeasure(nextEnd), depth };
+        });
+    }
+    const barrelPaintSectionCount = 9;
+    function normalizeBarrelPaint(input) {
+        if (!input || !['surface', 'grooves'].includes(input.mode) || !Array.isArray(input.sections)) return null;
+        const sections = input.sections.slice(0, barrelPaintSectionCount)
+            .filter(index => Number.isInteger(index) && index >= 0 && index < barrelPaintSectionCount);
+        return { mode: input.mode, sections: [...new Set(sections)].sort((a, b) => a - b) };
+    }
+    function validBarrelPaint(input) {
+        if (input === null) return true;
+        const paint = normalizeBarrelPaint(input);
+        return paint !== null && Object.keys(input).length === 2
+            && input.sections.length === paint.sections.length
+            && input.sections.every((index, i) => index === paint.sections[i]);
+    }
+    function barrelPaintRanges(a) {
+        const ranges = [], span = (a.barrelLength - 9) / barrelPaintSectionCount;
+        for (const index of a.barrelPaint?.sections || []) {
+            // Align with the grip sections and include the nose and shoulder at the ends.
+            const start = index === 0 ? 0 : 5 + index * span;
+            const end = index === barrelPaintSectionCount - 1 ? a.barrelLength : 5 + (index + 1) * span;
+            const previous = ranges[ranges.length - 1];
+            if (previous?.[1] === start) previous[1] = end;
+            else ranges.push([start, end]);
+        }
+        return ranges;
+    }
+    function barrelPaintCovers(a, z, ranges) {
+        if (a.barrelPaint) return ranges.some(([start, end]) => z >= start && (z < end || z === end && end === a.barrelLength));
+        if (a.barrelAccentStyle === 'split') return z < a.barrelLength / 2;
+        if (a.barrelAccentStyle === 'bands') return (z > a.barrelLength * .18 && z < a.barrelLength * .3)
+            || (z > a.barrelLength * .68 && z < a.barrelLength * .8);
+        return true;
+    }
     function normalizeGripRegions(input, barrelLength = 50) {
         if (!Array.isArray(input)) return null;
         const end = barrelLength - 4;
@@ -48,7 +199,7 @@
     }
     function sectionGap(sections,index) {
         return sections[index] !== sections[index - 1] ? (index % 3 === 0 ? .6 : .3)
-            : index % 3 === 0 && sections[index] !== 'pixel' ? .6 : 0;
+            : index % 3 === 0 && sections[index] !== 'pixel' && !referenceGripPatterns.includes(sections[index]) ? .6 : 0;
     }
     function legacyGripRegions(input) {
         const a = normalize(input), regions = [], span = (a.barrelLength - 9) / 9;
@@ -69,7 +220,31 @@
     }
     const tipStyles = Object.freeze(['smooth', 'ringed', 'etched', 'ringed-front', 'ringed-rear',
         'spiral', 'diamond', 'fluted', 'dual-grip', 'tapered']);
+    const tipStylesWithFullGrip = Object.freeze(['ringed', 'etched', 'spiral', 'diamond', 'fluted']);
+    const tipFinishes = Object.freeze(['standard', 'matte-front', 'matte-rear']);
+    const normalizeTipFinish = finish => tipFinishes.includes(finish) ? finish : 'standard';
+    const tipJoints = Object.freeze(['standard', 'flush', 'tapered', 'collared']);
+    const normalizeTipJoint = joint => tipJoints.includes(joint) ? joint : 'standard';
+    // Axial distance from the barrel and radius of the visible point shoulder, in millimetres.
+    const tipJointProfiles = new Map([
+        ['flush', [[3.8, 1.05], [3.15, 1.05], [2.91, .98], [2.64, .98], [2.36, 1.18], [.2, 1.2], [0, 1.2]]],
+        ['tapered', [[8, 1.05], [6.8, .91], [5, .95], [2.5, 1.06], [.4, 1.19], [0, 1.2]]],
+        ['collared', [[4.4, 1.05], [3.68, 1.05], [3.38, 1.29], [3.06, 1.38], [1.65, 1.38],
+            [1.33, 1.27], [1.1, 1.08], [.55, 1.08], [.18, 1.18], [0, 1.2]]]
+    ]);
+    const tipLengthRange = Object.freeze({ min: 26, max: 50, step: 1 });
+    function normalizeTipLength(value) {
+        if (typeof value !== 'number' && typeof value !== 'string') return null;
+        const length = Number(value);
+        return Number.isInteger(length) && length >= tipLengthRange.min && length <= tipLengthRange.max ? length : null;
+    }
     const tipProfiles = new Map();
+    const barrelLengthRange = Object.freeze({ min: 35, max: 60, step: 1 });
+    function normalizeBarrelLength(value) {
+        if (typeof value !== 'number' && typeof value !== 'string') return null;
+        const length = Number(value);
+        return Number.isInteger(length) && length >= barrelLengthRange.min && length <= barrelLengthRange.max ? length : null;
+    }
     const barrelDiameterRange = Object.freeze({ min:5, max:9, step:.1 });
     function normalizeBarrelDiameter(value) {
         if (value === null || value === undefined || value === '') return null;
@@ -88,14 +263,76 @@
         flightShape: 'standard', flightColor: '#f1c40f', flightAccentColor: '#15181d', flightPattern: 'stripe', flightArtwork: null });
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const fract = v => v - Math.floor(v);
+    const shaftInscriptionLimit = 24;
+    const shaftInscriptionFont = '700 32px Arial, sans-serif';
+    const shaftInscriptionFontSize = 1.55;
+    const clearShaftOpacity = .37;
+    const hasClearSeparateShaft = a => a.flightSystem === 'separate' && a.shaftStyle === 'clear';
+    const integratedPartColorFields = Object.freeze(['integratedShaftColor', 'integratedFlightColor', 'lockingRingColor']);
+    const normalizeIntegratedPartColor = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)
+        ? value.toLowerCase() : null;
+    function normalizeShaftInscription(value) {
+        return typeof value === 'string' ? value.replace(/\s/gu, ' ').replace(/[\p{Cc}\p{Cf}\p{Cs}]/gu, '').replace(/ +/g, ' ')
+            .normalize('NFC').trim().slice(0, shaftInscriptionLimit).replace(/[\uD800-\uDBFF]$/u, '').trimEnd() : '';
+    }
+    function shaftInscriptionLayout(a) {
+        const start = a.flightSystem === 'separate' && a.shaftStyle === 'aluminium' ? 7.5 : 3.5;
+        const end = a.shaftLength - 11;
+        const [r, g, b] = [1, 3, 5].map(index => {
+            const s = parseInt(a.shaftColor.slice(index, index + 2), 16) / 255;
+            return s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4;
+        });
+        const ink = r * .2126 + g * .7152 + b * .0722 > .179 ? '#101010' : '#ffffff';
+        return { start, end, ink };
+    }
+    function measureShaftInscription(ctx, text, span) {
+        ctx.save();
+        ctx.font = shaftInscriptionFont;
+        const width = ctx.measureText(text).width * shaftInscriptionFontSize / 32;
+        ctx.restore();
+        return Math.min(width, span * .96);
+    }
     const artworkCache = new Map();
+    const artworkFingerprints = new Map();
+    const flightArtworkFaceCount = 8;
     function rememberFlightArtwork(source, entry) {
         artworkCache.set(source, entry);
-        while (artworkCache.size > 6) artworkCache.delete(artworkCache.keys().next().value);
+        while (artworkCache.size > 32) artworkCache.delete(artworkCache.keys().next().value);
     }
     function validFlightArtwork(value) {
         return typeof value === 'string' && value.length <= 450000
-            && /^data:image\/png;base64,[a-z0-9+/]+={0,2}$/i.test(value);
+            && (artworkCache.has(value) || artworkFingerprints.has(value) || /^data:image\/png;base64,[a-z0-9+/]+={0,2}$/i.test(value));
+    }
+    function validFlightArtworkFaces(value) {
+        return value === null || Boolean(value && typeof value === 'object'
+            && !Array.isArray(value) && Object.keys(value).length === 2
+            && Object.hasOwn(value, 'images') && Object.hasOwn(value, 'faces')
+            && Array.isArray(value.images) && value.images.length > 0 && value.images.length <= flightArtworkFaceCount
+            && Array.from(value.images).every(validFlightArtwork)
+            && Array.isArray(value.faces) && value.faces.length === flightArtworkFaceCount
+            && value.faces.some(Number.isInteger)
+            && Array.from(value.faces).every(index => index === null
+                || (Number.isInteger(index) && index >= 0 && index < value.images.length)));
+    }
+    function packFlightArtworkFaces(sources) {
+        const images = [];
+        const faces = Array.from({ length: flightArtworkFaceCount }, (_, index) => {
+            const source = sources[index];
+            if (!validFlightArtwork(source)) return null;
+            const existing = images.indexOf(source);
+            if (existing >= 0) return existing;
+            return images.push(source) - 1;
+        });
+        return images.length ? { images, faces } : null;
+    }
+    function getFlightArtworkFace(appearance, index) {
+        const layout = appearance.flightArtworkFaces;
+        return (layout ? layout.images[layout.faces[index]] : appearance.flightArtwork) ?? null;
+    }
+    function getFlightArtworkPreviewPair(appearance) {
+        if (!appearance.flightArtworkFaces) return 0;
+        const index = appearance.flightArtworkFaces.faces.findIndex(face => face !== null);
+        return index < 0 ? 0 : Math.floor(index / 2);
     }
     function registerFlightArtwork(source, image) {
         if (validFlightArtwork(source) && image) rememberFlightArtwork(source, { image, promise: Promise.resolve(image) });
@@ -122,9 +359,14 @@
     }
     function artworkKey(source) {
         if (!source) return '';
+        const cached = artworkFingerprints.get(source);
+        if (cached) return cached;
         let hash = 2166136261;
         for (let i = 0; i < source.length; i++) hash = Math.imul(hash ^ source.charCodeAt(i), 16777619);
-        return `${source.length}:${hash >>> 0}`;
+        const fingerprint = `${source.length}:${hash >>> 0}`;
+        artworkFingerprints.set(source, fingerprint);
+        while (artworkFingerprints.size > 32) artworkFingerprints.delete(artworkFingerprints.keys().next().value);
+        return fingerprint;
     }
     function normalize(input = {}) {
         const a = { ...defaults, ...input };
@@ -132,11 +374,14 @@
             if (!/^#[0-9a-f]{6}$/i.test(a[key])) a[key] = defaults[key];
         }
         if (!profiles[a.barrelShape]) a.barrelShape = defaults.barrelShape;
+        a.barrelNose = normalizeBarrelNose(a.barrelNose);
         if (!outlines[a.flightShape]) a.flightShape = defaults.flightShape;
         if (!gripPatterns.has(a.barrelPattern)) a.barrelPattern = defaults.barrelPattern;
-        a.barrelLength = Number.isInteger(Number(a.barrelLength)) && Number(a.barrelLength) >= 35 && Number(a.barrelLength) <= 55
-            ? Number(a.barrelLength) : defaults.barrelLength;
+        a.barrelLength = normalizeBarrelLength(a.barrelLength) ?? defaults.barrelLength;
         a.barrelDiameter = normalizeBarrelDiameter(a.barrelDiameter);
+        a.barrelPaint = normalizeBarrelPaint(a.barrelPaint);
+        a.barrelRecesses = normalizeBarrelRecesses(a.barrelRecesses, a.barrelLength);
+        if (!['grooves', 'bands', 'split'].includes(a.barrelAccentStyle)) a.barrelAccentStyle = defaults.barrelAccentStyle;
         a.weightGrams = Number.isInteger(Number(a.weightGrams)) && Number(a.weightGrams) >= 12 && Number(a.weightGrams) <= 40
             ? Number(a.weightGrams) : defaults.weightGrams;
         const zones = a.gripZones && typeof a.gripZones === 'object' ? a.gripZones : {};
@@ -146,13 +391,22 @@
         a.gripSections = Array.from({ length: 9 }, (_, index) => gripPatterns.has(sections[index])
             ? sections[index] : a.gripZones[gripZoneNames[Math.floor(index / 3)]]);
         a.gripRegions = normalizeGripRegions(a.gripRegions,a.barrelLength);
-        const pointLength = ({ 32: 30, 38: 40, 45: 50 })[Number(a.tipLength)] || Number(a.tipLength);
-        a.tipLength = [26, 30, 35, 40, 50].includes(pointLength) ? pointLength : 30;
+        a.rearGripPattern = normalizeRearGripPattern(a.rearGripPattern);
+        a.tipLength = normalizeTipLength(a.tipLength) ?? defaults.tipLength;
         if (!tipStyles.includes(a.tipStyle)) a.tipStyle = defaults.tipStyle;
-        if (!['separate', 'integrated-solid', 'integrated-clear', 'integrated-ribbed', 'integrated-frosted'].includes(a.flightSystem)) a.flightSystem = 'separate';
+        a.tipGripFull = a.tipGripFull === true;
+        a.tipFinish = normalizeTipFinish(a.tipFinish);
+        a.tipJoint = normalizeTipJoint(a.tipJoint);
+        a.flightSystem = normalizeFlightSystem(a.flightSystem);
         a.shaftLength = shaftLengths(a.flightSystem).includes(Number(a.shaftLength)) ? Number(a.shaftLength) : 35;
+        a.shaftInscription = normalizeShaftInscription(a.shaftInscription);
         if (!validFlightArtwork(a.flightArtwork)) a.flightArtwork = null;
-        if (a.flightSystem !== 'separate') a.shaftColor = a.flightColor = a.integratedColor;
+        if (!validFlightArtworkFaces(a.flightArtworkFaces)) a.flightArtworkFaces = null;
+        for (const field of integratedPartColorFields) a[field] = normalizeIntegratedPartColor(a[field]);
+        if (a.flightSystem !== 'separate') {
+            a.shaftColor = flightSystemPartColor(a, 'integratedShaftColor');
+            a.flightColor = flightSystemPartColor(a, 'integratedFlightColor');
+        }
         return a;
     }
     function radiusAt(shape, z, barrelLength = 50, barrelDiameter = null) {
@@ -171,12 +425,51 @@
         }
         return profile[profile.length - 1][1];
     }
+    function barrelBodyRadiusAt(a, z) {
+        const radius = radiusAt(a.barrelShape, z, a.barrelLength, a.barrelDiameter);
+        const nose = normalizeBarrelNose(a.barrelNose);
+        if (nose !== 'profile' && z > 0 && z < barrelNoseLength) {
+            const pointJoint = radiusAt(a.barrelShape, 0, a.barrelLength, a.barrelDiameter);
+            const shoulder = radiusAt(a.barrelShape, barrelNoseLength, a.barrelLength, a.barrelDiameter);
+            const t = z / barrelNoseLength;
+            let rise = t;
+            if (nose === 'rounded') rise = Math.sqrt(t * (2 - t));
+            if (nose === 'chamfered') rise = Math.min(1, z / 1.3);
+            const noseRadius = pointJoint + (shoulder - pointJoint) * rise;
+            // Blend into the existing barrel profile over the last millimetre.
+            const blend = Math.max(0, z - (barrelNoseLength - 1));
+            return noseRadius + (radius - noseRadius) * blend * blend * (3 - 2 * blend);
+        }
+        let depth = 0;
+        for (const recess of a.barrelRecesses || []) {
+            if (z <= recess.start || z >= recess.end) continue;
+            const edge = Math.min(.75, (recess.end - recess.start) / 3);
+            const t = Math.min(1, (z - recess.start) / edge, (recess.end - z) / edge);
+            depth = Math.max(depth, recess.depth * t * t * (3 - 2 * t));
+        }
+        // Keep enough material for the grip cuts even on thin tapers.
+        return radius - Math.min(depth, Math.max(0, radius - 1.7));
+    }
     function cutAt(pattern, z, angle = 0, barrelLength = 50, keepCenterLand = true) {
-        // Machined nose, a polished centre land and rear shoulder stay free of cuts.
-        if (z < 5 || z > barrelLength - 4 || (keepCenterLand && z > barrelLength / 2 && z < barrelLength / 2 + 5)) return 0;
-        const ring = (pitch, depth, width) => {
+        // Legacy grips stop before the machined nose and rear shoulder.
+        if (z < barrelNoseLength || z > barrelLength - 4 || (keepCenterLand && z > barrelLength / 2 && z < barrelLength / 2 + 5)) return 0;
+        return patternCutAt(pattern, z, angle, barrelLength);
+    }
+    function hexCellDistance(z, angle, columns, rowPitch) {
+        const row = (z - 5) / rowPitch, offset = fract(row);
+        const column = angle / (Math.PI * 2) * columns;
+        const across = Math.abs(fract(column - Math.floor(row) * .5 + .5) - .5) * 2;
+        // Adjacent axial rows are staggered by half a cell around the cylinder.
+        return Math.min(Math.max(across, across * .5 + offset * 1.5),
+            Math.max(1 - across, (1 - across) * .5 + (1 - offset) * 1.5));
+    }
+    function grooveProfile(distance, width, bevel) {
+        return 1 - clamp((Math.abs(distance) - width / 2) / bevel, 0, 1);
+    }
+    function patternCutAt(pattern, z, angle, barrelLength) {
+        const ring = (pitch, depth, width, bevel = .09) => {
             const phase = fract((z - 5) / pitch);
-            return depth * (1 - clamp((Math.abs(phase - .5) - width / 2) / .09, 0, 1));
+            return depth * grooveProfile(phase - .5, width, bevel);
         };
         const diamond = () => {
             const u = angle / (Math.PI * 2) * 20;
@@ -211,13 +504,49 @@
             case 'cross-cut': return .4 * (fract(z / 1.8 + angle * 3 / Math.PI) < .2 || fract(z / 1.8 - angle * 3 / Math.PI) < .2 ? 1 : 0);
             case 'spiral': return .42 * (fract(z / 2.8 + angle / (Math.PI * 2)) < .23 ? 1 : 0);
             case 'scalloped-rings': return .43 * Math.max(0, Math.cos((z - 5) * Math.PI / 2.7));
+            case 'fine-rounded-rings': return .09 * (1 - Math.cos((z - 5) / .7 * Math.PI * 2));
+            case 'square-rings': return ring(3.35, .39, .48, .045);
+            case 'honeycomb': return .25 * clamp((.9 - hexCellDistance(z, angle, 10, 1.65)) / .18, 0, 1);
+            case 'inset-rings': {
+                const phase = Math.abs(fract((z - 5) / 1.95) - .5);
+                return Math.max(.39 * grooveProfile(phase, .32, .09), .13 * grooveProfile(phase - .34, .045, .045));
+            }
+            case 'clustered-rings': {
+                const group = (z - 5) % 5;
+                const ringIndex = clamp(Math.round((group - .65) / .88), 0, 3);
+                return .32 * grooveProfile(group - (.65 + ringIndex * .88), .23, .13);
+            }
+            case 'stepped-shark': {
+                const group = (z - 5) % 6.7;
+                const tier = group / 1.2, phase = fract(tier);
+                const teeth = group < 3.6 ? (.27 + Math.floor(tier) * .055) * clamp(Math.min(phase / .76, (1 - phase) / .18), 0, 1) : 0;
+                const separator = .44 * grooveProfile(group - 4.55, .7, .19);
+                return Math.max(teeth, separator);
+            }
+            case 'beveled-hex': {
+                const cell = hexCellDistance(z, angle, 8, 2.55);
+                const face = .12 * clamp((.88 - cell) / .16, 0, 1);
+                return Math.max(face, .39 * grooveProfile(cell - .68, .14, .12));
+            }
+            case 'layered-hex': {
+                const cell = hexCellDistance(z, angle, 6, 3.6);
+                const outer = .46 * grooveProfile(cell - .8, .14, .095);
+                const inner = .34 * grooveProfile(cell - .45, .12, .09);
+                return Math.max(outer, inner, .19 * clamp((.22 - cell) / .1, 0, 1));
+            }
             default: return 0;
         }
     }
     function gripCutAt(input, z, angle = 0) {
         const a = input?.gripZones && Number.isFinite(input?.barrelLength) ? input : normalize(input);
         const start = 5, end = a.barrelLength - 4;
-        if (z < start || z > end) return 0;
+        if (z > end) {
+            if (!a.rearGripPattern || a.rearGripPattern === 'smooth' || z >= a.barrelLength) return 0;
+            // Fade out at the shaft joint so the mating surface keeps its radius.
+            const joint = Math.min(1, (a.barrelLength - z) / .55);
+            return patternCutAt(a.rearGripPattern, z, angle, a.barrelLength) * joint * joint * (3 - 2 * joint);
+        }
+        if (z < start) return 0;
         if (Array.isArray(a.gripRegions)) {
             let cut = 0;
             for (const region of a.gripRegions) if (z >= region.start && (z < region.end || z === end && region.end === end))
@@ -232,12 +561,44 @@
         if (index && z - localStart < gap) return 0;
         return cutAt(sections[index], z, angle, a.barrelLength, false);
     }
+    function barrelGripPatterns(a) {
+        return [a.rearGripPattern, ...(a.gripRegions === null ? a.gripSections : a.gripRegions.map(region => region.pattern))];
+    }
+    function hasReferenceGrip(a) {
+        return barrelGripPatterns(a).some(pattern => referenceGripPatterns.includes(pattern));
+    }
+    function drawBarrelGripSurface(ctx, a, from, to, halfHeight) {
+        const { width, height } = ctx.canvas;
+        const pixels = ctx.createImageData(width, height), previousColumn = new Float32Array(height);
+        const rgb = color => [1, 3, 5].map(index => parseInt(color.slice(index, index + 2), 16));
+        const base = rgb(a.barrelColor), accent = rgb(a.barrelAccentColor), ranges = barrelPaintRanges(a);
+        const groovesOnly = (a.barrelPaint?.mode ?? a.barrelAccentStyle) === 'grooves';
+        for (let x = 0; x < width; x++) {
+            const z = from + (to - from) * (x + .5) / width;
+            const radius = barrelBodyRadiusAt(a, z), painted = barrelPaintCovers(a, z, ranges);
+            let previousRow = 0;
+            for (let y = 0; y < height; y++) {
+                const projected = ((y + .5) / height * 2 - 1) * halfHeight;
+                const angle = Math.asin(clamp(projected / radius, -1, 1));
+                const cut = gripCutAt(a, z, angle);
+                const amount = painted ? (groovesOnly ? clamp(cut / .27, 0, 1) : 1) : 0;
+                const shade = clamp(.75 + .31 * Math.cos(angle + .42) - cut * .33
+                    + (cut - previousColumn[y]) * .65 + (cut - previousRow) * .4, .52, 1.18);
+                const offset = (y * width + x) * 4;
+                for (let i = 0; i < 3; i++)
+                    pixels.data[offset + i] = (base[i] + (accent[i] - base[i]) * amount) * shade;
+                pixels.data[offset + 3] = 255;
+                previousColumn[y] = previousRow = cut;
+            }
+        }
+        ctx.putImageData(pixels, 0, 0);
+    }
     function dimensions(input) {
         const a = normalize(input), flightStart = a.tipLength + a.barrelLength + a.shaftLength - 10;
         return { tipLength: a.tipLength, barrelLength: a.barrelLength, shaftLength: a.shaftLength, flightStart,
             totalLength: flightStart + 42, barrelRadius: (a.barrelDiameter ?? defaultBarrelDiameter(a.barrelShape)) / 2,
             shaftRadius: 2.4, flightWings: 4, wingAngleDegrees: 90,
-            flightSystem: a.flightSystem, flightThickness: a.flightSystem === 'separate' ? .15 : .4 };
+            flightSystem: a.flightSystem, flightThickness: flightSystemProfile(a.flightSystem).thickness };
     }
     function legacyTipProfile(a) {
         const key = `${a.tipLength}:${a.tipStyle}`;
@@ -251,11 +612,35 @@
         }
         tipProfiles.set(key, profile);return profile;
     }
+    function usesLegacyTipProfile(style, fullGrip) {
+        return !fullGrip && ['smooth', 'ringed', 'etched', 'tapered'].includes(style);
+    }
     function tipRadiusAt(input, z, angle = 0) {
         const a = input?.gripSections && Number.isFinite(input.tipLength) ? input : normalize(input);
         if (!Number.isFinite(z) || !Number.isFinite(angle)) return 0;
         z = clamp(z, 0, a.tipLength);
-        if (['smooth', 'ringed', 'etched', 'tapered'].includes(a.tipStyle)) {
+        const joint = tipJointProfiles.get(a.tipJoint);
+        const distance = a.tipLength - z;
+        if (!joint || distance >= joint[0][0]) return pointBodyRadiusAt(a, z, angle);
+        let radius = joint.at(-1)[1];
+        for (let i = 1; i < joint.length; i++) {
+            const [to, r1] = joint[i];
+            if (distance < to) continue;
+            const [from, r0] = joint[i - 1];
+            radius = r1 + (r0 - r1) * (distance - to) / (from - to);
+            break;
+        }
+        if (a.tipJoint === 'flush') {
+            const toolFlat = clamp((distance - .14) / .3, 0, 1) * clamp((2.38 - distance) / .26, 0, 1);
+            radius -= .095 * toolFlat * Math.abs(Math.cos(angle * 3)) ** 6;
+        }
+        const blend = clamp((joint[0][0] - distance) / .65, 0, 1);
+        return blend === 1 ? radius : pointBodyRadiusAt(a, z, angle) * (1 - blend) + radius * blend;
+    }
+
+    function pointBodyRadiusAt(a, z, angle) {
+        const fullGrip = a.tipGripFull && tipStylesWithFullGrip.includes(a.tipStyle);
+        if (usesLegacyTipProfile(a.tipStyle, fullGrip)) {
             const profile = legacyTipProfile(a);
             for (let i = 1; i < profile.length; i++) if (z <= profile[i][0]) {
                 const [from, r0] = profile[i - 1], [to, r1] = profile[i];
@@ -263,7 +648,7 @@
             }
             return 1.2;
         }
-        const shoulder = a.tipLength - (a.tipStyle === 'tapered' ? 7 : 1);
+        const shoulder = a.tipLength - 1;
         const radius = z <= .8 ? .015 + .115 * z / .8
             : z <= 3 ? .13 + .27 * (z - .8) / 2.2
                 : z <= 7 ? .4 + .35 * (z - 3) / 4
@@ -273,9 +658,12 @@
         const ring = (pitch, depth, width) => depth * (1 - clamp((Math.abs(fract((z - 8) / pitch) - .5) - width) / .12, 0, 1));
         const front = window(8, Math.min(18, a.tipLength * .58));
         const rear = window(a.tipLength - 12, a.tipLength - 2.5);
-        const body = window(11, a.tipLength - 2.5);
+        // Keep the tip taper smooth and blend back into the barrel joint.
+        const body = fullGrip ? window(7, a.tipLength) : window(11, a.tipLength - 2.5);
         let cut = 0;
         switch (a.tipStyle) {
+            case 'ringed': cut = ring(1.4, .15, .12) * body; break;
+            case 'etched': cut = ring(.8, .15, .16) * body; break;
             case 'ringed-front': cut = ring(1.25, .16, .11) * front; break;
             case 'ringed-rear': cut = ring(1.55, .19, .12) * rear; break;
             case 'spiral': cut = .18 * (1 - clamp((Math.abs(fract(z / 2.4 - angle / (Math.PI * 2)) - .5) - .10) / .12, 0, 1)) * body; break;
@@ -289,20 +677,20 @@
         }
         return Math.max(.015, radius - cut);
     }
-    function drawFlight(ctx, a, size) {
+    function drawFlight(ctx, a, size, source = a.flightArtwork, decodedImage = null) {
         ctx.save();
         ctx.clearRect(0, 0, size, size);
-        ctx.globalAlpha = a.flightSystem === 'integrated-clear' ? .32 : a.flightSystem === 'integrated-frosted' ? .55 : 1;
+        ctx.globalAlpha = flightSystemProfile(a.flightSystem).wingOpacity ?? 1;
         ctx.fillStyle = a.flightColor; ctx.fillRect(0, 0, size, size);
         ctx.globalAlpha = 1; ctx.scale(size / 256, size / 256);
-        if (validFlightArtwork(a.flightArtwork)) {
-            const image = artworkCache.get(a.flightArtwork)?.image;
+        if (validFlightArtwork(source)) {
+            const image = decodedImage || artworkCache.get(source)?.image;
             if (image) {
                 ctx.drawImage(image, 0, 0, 256, 256);
                 ctx.restore();
                 return;
             }
-            loadFlightArtwork(a.flightArtwork);
+            loadFlightArtwork(source);
         }
         ctx.fillStyle = a.flightAccentColor; ctx.strokeStyle = a.flightAccentColor;
         if (a.flightPattern === 'stripe') {
@@ -446,22 +834,66 @@
         function paint(key, color, options = {}) {
             return asset(`material:${key}:${color}`, () => new THREE.MeshStandardMaterial({ color, ...options }));
         }
-        function lathe(key, points, segments = 48) {
-            return asset(`lathe:${key}`, () => {
+        function lathe(key, points, segments = 48, axialUV = null, offset = 0) {
+            const uvKey = axialUV ? `:${axialUV.start}:${axialUV.end}:${offset}` : '';
+            return asset(`lathe:${key}${uvKey}`, () => {
                 const g = new THREE.LatheGeometry(points.map(([z, r]) => new THREE.Vector2(r * scale, z * scale)), segments);
+                if (axialUV) {
+                    // Finish and print maps follow the actual axial distance, including raised ribs.
+                    const position = g.getAttribute('position'), uv = g.getAttribute('uv').clone();
+                    for (let i = 0; i < uv.count; i++)
+                        uv.setY(i, (position.getY(i) / scale + offset - axialUV.start) / (axialUV.end - axialUV.start));
+                    g.setAttribute('uv1', uv);
+                }
                 g.rotateX(Math.PI / 2); return g;
             });
         }
+        function shaftInscriptionTexture(a, print, span, clearShaft) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 64;
+            canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = a.shaftColor;
+            if (clearShaft) ctx.globalAlpha = clearShaftOpacity;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.globalAlpha = 1;
+            const width = measureShaftInscription(ctx, a.shaftInscription, span) / span * canvas.height;
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.font = shaftInscriptionFont;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = print.ink;
+            const measured = ctx.measureText(a.shaftInscription).width;
+            if (measured > 0) {
+                ctx.scale(width / measured, 1);
+                if (clearShaft) {
+                    ctx.strokeStyle = print.ink === '#ffffff' ? '#101010' : '#ffffff';
+                    ctx.lineWidth = 2.5;
+                    ctx.strokeText(a.shaftInscription, 0, 0);
+                }
+                ctx.fillText(a.shaftInscription, 0, 0);
+            }
+            const map = new THREE.CanvasTexture(canvas);
+            map.colorSpace = THREE.SRGBColorSpace;
+            map.channel = 1;
+            map.wrapS = THREE.RepeatWrapping;
+            map.repeat.x = 4;
+            map.anisotropy = 4;
+            return map;
+        }
         function barrelGeometry(a) {
-            const key = ['barrel', a.barrelShape, a.barrelLength, a.barrelDiameter, ...a.gripSections, JSON.stringify(a.gripRegions), a.barrelColor, a.barrelAccentColor, a.barrelAccentStyle].join(':');
+            const key = ['barrel', a.barrelShape, a.barrelNose, a.barrelLength, a.barrelDiameter, ...a.gripSections, JSON.stringify(a.gripRegions), a.rearGripPattern,
+                a.barrelColor, a.barrelAccentColor, a.barrelAccentStyle, a.barrelPaint?.mode, a.barrelPaint?.sections.join(','),
+                JSON.stringify(a.barrelRecesses)].join(':');
             return asset(key, () => {
                 // Axially symmetric grips need fewer angular samples. At a 4.2 mm radius,
                 // 64 sides deviate from a circle by about 0.005 mm, even in close-ups.
-                const patterns = a.gripRegions === null ? a.gripSections : a.gripRegions.map(region => region.pattern);
+                const patterns = barrelGripPatterns(a);
                 const directionalGrip = patterns.some(grip =>
-                    ['knurled', 'pixel', 'axial', 'hybrid', 'wave', 'cross-cut', 'spiral'].includes(grip));
-                const pixelGrip = patterns.includes('pixel');
-                const around = pixelGrip ? (matchDetail ? 60 : 120)
+                    ['knurled', 'axial', 'hybrid', 'wave', 'cross-cut', 'spiral'].includes(grip));
+                const detailedGrip = patterns.some(grip => grip === 'pixel' || hexGripPatterns.includes(grip));
+                const around = detailedGrip ? (matchDetail ? 60 : 120)
                     : directionalGrip ? (matchDetail ? 48 : 96) : (matchDetail ? 32 : 64);
                 const along = matchDetail ? 256 : 500, stride = around + 1;
                 const vertices = new Float32Array((along + 1) * stride * 3);
@@ -472,9 +904,12 @@
                     return { angle, x: Math.cos(angle), y: Math.sin(angle) };
                 });
                 const base = new THREE.Color(a.barrelColor), accent = new THREE.Color(a.barrelAccentColor), color = new THREE.Color();
+                const paintRanges = barrelPaintRanges(a);
+                const groovesOnly = (a.barrelPaint?.mode ?? a.barrelAccentStyle) === 'grooves';
                 for (let j = 0; j <= along; j++) {
                     const z = j * a.barrelLength / along;
-                    const radius = radiusAt(a.barrelShape, z, a.barrelLength, a.barrelDiameter);
+                    const radius = barrelBodyRadiusAt(a, z);
+                    const painted = barrelPaintCovers(a, z, paintRanges);
                     for (let i = 0; i <= around; i++) {
                         const { angle, x, y } = directions[i];
                         const cut = gripCutAt(a, z, angle);
@@ -482,10 +917,7 @@
                         vertices[vertex] = x * r * scale;
                         vertices[vertex + 1] = y * r * scale;
                         vertices[vertex + 2] = z * scale;
-                        const amount = a.barrelAccentStyle === 'split' ? (z < a.barrelLength / 2 ? 1 : 0)
-                            : a.barrelAccentStyle === 'bands' ? ((z > a.barrelLength * .18 && z < a.barrelLength * .3)
-                                || (z > a.barrelLength * .68 && z < a.barrelLength * .8) ? 1 : 0)
-                                : clamp(cut / .27, 0, 1);
+                        const amount = painted ? (groovesOnly ? clamp(cut / .27, 0, 1) : 1) : 0;
                         color.copy(base).lerp(accent, amount);
                         colors[vertex] = color.r;
                         colors[vertex + 1] = color.g;
@@ -509,14 +941,18 @@
             });
         }
         function pointGeometry(a) {
-            if (['smooth', 'ringed', 'etched', 'tapered'].includes(a.tipStyle))
-                return lathe(`point:${a.tipLength}:${a.tipStyle}`, legacyTipProfile(a));
-            return asset(`point-surface:${a.tipLength}:${a.tipStyle}`, () => {
-                const directional = ['spiral', 'diamond', 'fluted'].includes(a.tipStyle);
+            const fullGrip = a.tipGripFull && tipStylesWithFullGrip.includes(a.tipStyle);
+            const splitFinish = a.tipFinish !== 'standard';
+            if (a.tipJoint === 'standard' && usesLegacyTipProfile(a.tipStyle, fullGrip))
+                return lathe(`point:${a.tipLength}:${a.tipStyle}`, legacyTipProfile(a), 48,
+                    splitFinish ? { start: 0, end: a.tipLength } : null);
+            return asset(`point-surface:${a.tipLength}:${a.tipStyle}:${a.tipJoint}:${fullGrip}:${splitFinish}`, () => {
+                const directional = a.tipJoint === 'flush' || ['spiral', 'diamond', 'fluted'].includes(a.tipStyle);
                 const around = directional ? (matchDetail ? 30 : 60) : (matchDetail ? 20 : 32);
                 const along = Math.ceil(a.tipLength * (matchDetail ? 7 : 14)), stride = around + 1;
                 const vertices = new Float32Array((along + 1) * stride * 3);
                 const indices = new Uint16Array(along * around * 6);
+                const finishUV = splitFinish ? new Float32Array((along + 1) * stride * 2) : null;
                 for (let j = 0; j <= along; j++) {
                     const z = j * a.tipLength / along;
                     for (let i = 0; i <= around; i++) {
@@ -525,6 +961,10 @@
                         vertices[v * 3] = Math.cos(angle) * radius;
                         vertices[v * 3 + 1] = Math.sin(angle) * radius;
                         vertices[v * 3 + 2] = z * scale;
+                        if (finishUV) {
+                            finishUV[v * 2] = i / around;
+                            finishUV[v * 2 + 1] = j / along;
+                        }
                         if (i < around && j < along) {
                             const offset = (j * around + i) * 6;
                             indices.set([v, v + 1, v + stride, v + 1, v + stride + 1, v + stride], offset);
@@ -533,47 +973,127 @@
                 }
                 const g = new THREE.BufferGeometry();
                 g.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+                if (finishUV) g.setAttribute('uv1', new THREE.BufferAttribute(finishUV, 2));
                 g.setIndex(new THREE.BufferAttribute(indices, 1));g.computeVertexNormals();return g;
             });
         }
+        function pointMaterial(a) {
+            if (a.tipFinish === 'standard') return paint('steel', a.tipColor, { metalness: .82, roughness: .24 });
+            const finishMap = asset(`point-finish-map:${a.tipFinish}`, () => {
+                // Texture rows run from the tip to the barrel. Green stores roughness, blue stores metalness.
+                const polished = [255, 61, 209, 255], matte = [255, 214, 174, 255];
+                const rows = a.tipFinish === 'matte-front' ? [...matte, ...polished] : [...polished, ...matte];
+                const map = new THREE.DataTexture(new Uint8Array(rows), 1, 2, THREE.RGBAFormat);
+                map.channel = 1;
+                map.minFilter = map.magFilter = THREE.NearestFilter;
+                map.needsUpdate = true;
+                return map;
+            });
+            return paint(`steel:${a.tipFinish}`, a.tipColor,
+                { metalness: 1, roughness: 1, roughnessMap: finishMap, metalnessMap: finishMap });
+        }
         function create(input) {
             const a = normalize(input), d = dimensions(a), group = new THREE.Group();
-            const integrated = a.flightSystem !== 'separate', clear = a.flightSystem === 'integrated-clear' || a.flightSystem === 'integrated-frosted';
+            const profile = flightSystemProfile(a.flightSystem);
+            const integrated = a.flightSystem !== 'separate', clear = (profile.wingOpacity ?? 1) < 1;
+            const clearShaft = hasClearSeparateShaft(a);
             activeEntries = new Set(); group.userData.assets = activeEntries;
             group.userData.dimensions = d;
             const mesh = (geometry, material, z = 0) => {
                 const m = new THREE.Mesh(geometry, material); m.position.z = z * scale;
                 m.castShadow = true; group.add(m); return m;
             };
-            const metal = paint('steel', a.tipColor, { metalness: .82, roughness: .24 });
-            mesh(pointGeometry(a), metal).name = 'dart-point';
+            mesh(pointGeometry(a), pointMaterial(a)).name = 'dart-point';
             mesh(barrelGeometry(a), paint('barrel', '#ffffff', { vertexColors: true, metalness: .8, roughness: .29 }), a.tipLength);
             const shaftZ = a.tipLength + a.barrelLength;
-            const polymerOptions = { metalness: 0, roughness: a.flightSystem === 'integrated-frosted' ? .7 : clear ? .16 : .3,
-                clearcoat: 1, clearcoatRoughness: .12, envMapIntensity: 1.15 };
-            if (integrated) {
-                const polymer = asset(`polymer:${a.flightSystem}:${a.integratedColor}`, () => new THREE.MeshPhysicalMaterial({
-                    color: a.integratedColor, ...polymerOptions, transparent: clear, opacity: clear ? .68 : 1, depthWrite: !clear
-                }));
+            const print = a.shaftInscription ? shaftInscriptionLayout(a) : null;
+            const printSpan = print ? print.end - print.start : 0;
+            const printKey = print ? JSON.stringify([a.shaftInscription, a.shaftColor, printSpan, clearShaft]) : '';
+            const shaftFinish = print ? { color: '#ffffff',
+                map: asset(`shaft-print-map:${printKey}`, () => shaftInscriptionTexture(a, print, printSpan, clearShaft)) }
+                : { color: a.shaftColor };
+            const polymerOptions = { metalness: 0, roughness: profile.roughness,
+                clearcoat: profile.clearcoat ?? 1, clearcoatRoughness: .12, envMapIntensity: 1.15 };
+            if (profile.lockingRing) {
+                const shaft = paint(`cup-lock-shaft:${printKey}`, shaftFinish.color, { ...shaftFinish, roughness: .39, metalness: 0 });
+                const prong = paint('cup-lock-prong', a.shaftColor, { roughness: .39, metalness: 0 });
+                const ring = profile.lockingRing;
+                mesh(lathe(`cup-lock-stem:${a.shaftLength}`, cupLockShaftProfile(a.shaftLength), 48, print), shaft, shaftZ).name = 'dart-shaft';
+                const prongGeometry = asset('cup-lock-prong', () => {
+                    const profilePoints = [[-.45, .89], [-.45, 1.56], [.55, 1.67], [3.6, 1.46], [5.8, 1.04], [5.8, .83]];
+                    const shape = new THREE.Shape(profilePoints.map(([z, radius]) => new THREE.Vector2(radius * scale, z * scale)));
+                    shape.closePath();
+                    const depth = .75 * scale;
+                    return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false }).translate(0, 0, -depth / 2).rotateX(Math.PI / 2);
+                });
+                for (let i = 0; i < 4; i++) {
+                    const clip = mesh(prongGeometry, prong, d.flightStart);
+                    clip.rotation.z = Math.PI / 4 + i * Math.PI / 2;
+                    clip.name = 'cup-lock-prong';
+                }
+                const ringMaterial = paint('cup-lock-ring', flightSystemPartColor(a, 'lockingRingColor'),
+                    { roughness: .24, metalness: .86 });
+                const cup = [...ring.outline, [ring.outline.at(-1)[0], ring.bore], [0, ring.bore], ring.outline[0]];
+                mesh(lathe('cup-lock-cup', cup), ringMaterial, d.flightStart + ring.offset).name = 'cup-lock-ring';
+                mesh(lathe('cup-lock-flight-spine', [[8.9, .74], [10, .78], [17, .58], [41, .47], [42, .16]]),
+                    paint('cup-lock-flight-spine', a.flightColor, { roughness: .32, metalness: 0 }), d.flightStart).name = 'cup-lock-flight-spine';
+            } else if (integrated) {
+                const polymer = (finish, color, inscriptionKey = '') => asset(`polymer:${a.flightSystem}:${color}:${inscriptionKey}`,
+                    () => new THREE.MeshPhysicalMaterial({ ...finish, ...polymerOptions,
+                        transparent: clear, opacity: profile.stemOpacity ?? 1, depthWrite: !clear }));
                 // One moulded stem continues into the flight spine, without slots or a retaining ring.
-                const stem = mesh(lathe(`integrated-stem:${a.shaftLength}`, [[0, 2.4], [2, 2.35], [6, 1.95],
-                    [a.shaftLength - 13, 1.35], [a.shaftLength - 10, 1.12], [a.shaftLength - 5, .85],
-                    [a.shaftLength + 30, .65], [a.shaftLength + 32, .12]]), polymer, shaftZ);
+                const { front, back } = integratedStemProfile(a);
+                const stemKey = `${a.flightSystem}:${a.shaftLength}`;
+                const segments = profile.stem?.segments ?? 48;
+                const twoColors = a.shaftColor !== a.flightColor;
+                const stem = mesh(lathe(`integrated-stem:${stemKey}:${twoColors}`, twoColors ? front : [...front, ...back.slice(1)], segments, print),
+                    polymer(shaftFinish, a.shaftColor, printKey), shaftZ);
                 stem.name = 'integrated-stem'; stem.castShadow = !clear;
+                if (twoColors) {
+                    const spine = mesh(lathe(`integrated-spine:${stemKey}`, back, segments), polymer({ color: a.flightColor }, a.flightColor), shaftZ);
+                    spine.name = 'integrated-flight-spine'; spine.castShadow = !clear;
+                }
+                const support = profile.stem?.flightSupport ?? profile.stem?.support;
+                if (support) {
+                    const atFlight = Boolean(profile.stem.flightSupport);
+                    const color = atFlight ? a.flightColor : a.shaftColor;
+                    const material = polymer({ color }, color);
+                    const supportGeometry = asset(`integrated-support:${a.flightSystem}`, () => {
+                        const shape = new THREE.Shape(support.map(([z, radius]) => new THREE.Vector2(radius * scale, z * scale)));
+                        shape.closePath();
+                        const thickness = (profile.thickness + .24) * scale;
+                        const geometry = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
+                        return geometry.translate(0, 0, -thickness / 2).rotateX(Math.PI / 2);
+                    });
+                    for (let i = 0; i < 4; i++) {
+                        const brace = mesh(supportGeometry, material, atFlight ? d.flightStart : shaftZ);
+                        brace.name = 'integrated-support'; brace.rotation.z = i * Math.PI / 2; brace.castShadow = !clear;
+                    }
+                }
                 if (a.flightSystem === 'integrated-ribbed') {
-                    const ribPaint = paint('integrated-ribs', a.integratedColor, { roughness: .5, metalness: .05 });
+                    const ribPaint = paint(`integrated-ribs:${printKey}`, shaftFinish.color, { ...shaftFinish, roughness: .5, metalness: .05 });
                     for (let j = 0; j < 7; j++) {
-                        mesh(lathe(`integrated-rib:${j}`, [[0, 1.85], [.4, 2.15], [.8, 1.85]]), ribPaint,
-                            shaftZ + 8 + j * 2.7).name = 'integrated-rib';
+                        const offset = 8 + j * 2.7;
+                        const flightRib = twoColors && offset >= back[0][0];
+                        const material = flightRib ? paint('integrated-ribs:', a.flightColor, { roughness: .5, metalness: .05 }) : ribPaint;
+                        mesh(lathe(`integrated-rib:${j}`, [[0, 1.85], [.4, 2.15], [.8, 1.85]], 48, flightRib ? null : print, offset), material,
+                            shaftZ + offset).name = 'integrated-rib';
                     }
                 }
             } else {
                 const collarPaint = paint('collar', '#bbc4cb', { metalness: .88, roughness: .22 });
                 mesh(lathe('collar', [[0, 2.38], [.5, 2.42], [1.8, 2.28], [2.6, 2.18]]), collarPaint, shaftZ);
-                const shaftPaint = paint(`shaft:${a.shaftStyle}`, a.shaftColor,
-                    { metalness: a.shaftStyle === 'aluminium' ? .72 : .06, roughness: a.shaftStyle === 'carbon' ? .56 : .32 });
-                mesh(lathe(`shaft:${a.shaftLength}`, [[1.7, 2.16], [5, 2.05], [a.shaftLength - 13, 1.65],
-                    [a.shaftLength - 4, 1.5], [a.shaftLength - 1, 1.35], [a.shaftLength, .6]]), shaftPaint, shaftZ);
+                const shaftPaint = clearShaft
+                    ? asset(`clear-shaft:${a.shaftColor}:${printKey}`, () => new THREE.MeshPhysicalMaterial({
+                        ...shaftFinish, metalness: 0, roughness: .12, clearcoat: .92, clearcoatRoughness: .13,
+                        transparent: true, opacity: print ? 1 : clearShaftOpacity, depthWrite: false
+                    }))
+                    : paint(`shaft:${a.shaftStyle}:${printKey}`, shaftFinish.color,
+                        { ...shaftFinish, metalness: a.shaftStyle === 'aluminium' ? .72 : .06, roughness: a.shaftStyle === 'carbon' ? .56 : .32 });
+                const shaft = mesh(lathe(`shaft:${a.shaftLength}`, [[1.7, 2.16], [5, 2.05], [a.shaftLength - 13, 1.65],
+                    [a.shaftLength - 4, 1.5], [a.shaftLength - 1, 1.35], [a.shaftLength, .6]], 48, print), shaftPaint, shaftZ);
+                shaft.name = 'dart-shaft';
+                shaft.castShadow = !clearShaft;
                 // Four split prongs grip the folded flight, with a separate retaining ring.
                 const slotPaint = paint('slot', '#111820', { roughness: .66 });
                 const slot = asset('slot', () => new THREE.BoxGeometry(.32 * scale, 2.9 * scale, 9 * scale));
@@ -594,33 +1114,39 @@
                     shaftPaint.bumpMap = weave; shaftPaint.bumpScale = .035 * scale; shaftPaint.needsUpdate = true;
                 }
             }
-            const flightKey = `${a.flightSystem}:${a.flightPattern}:${a.flightColor}:${a.flightAccentColor}:${artworkKey(a.flightArtwork)}`;
-            const flightMap = asset(`flight-map:${flightKey}`, () => {
-                const canvas = document.createElement('canvas'); canvas.width = canvas.height = 256;
-                drawFlight(canvas.getContext('2d'), a, 256);
-                const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 4;
-                if (a.flightArtwork && !artworkCache.get(a.flightArtwork)?.image) {
-                    loadFlightArtwork(a.flightArtwork).then(image => {
-                        if (image && cache.get(`flight-map:${flightKey}`)?.resource === texture) {
-                            drawFlight(canvas.getContext('2d'), a, 256);
-                            texture.needsUpdate = true;
-                        }
-                    });
-                }
-                return texture;
-            });
-            const flightPaint = asset(`flight-paint:${flightKey}`, () => integrated
-                ? new THREE.MeshPhysicalMaterial({ map: flightMap, color: '#ffffff', ...polymerOptions,
-                    side: clear ? THREE.FrontSide : THREE.DoubleSide, transparent: clear, depthWrite: !clear })
-                : new THREE.MeshStandardMaterial({ map: flightMap, color: '#ffffff', roughness: .43, metalness: .02, side: THREE.DoubleSide }));
-            const wing = asset(`wing:${a.flightShape}:${d.flightThickness}`, () => {
+            function flightPaint(source) {
+                const flightKey = `${a.flightSystem}:${a.flightPattern}:${a.flightColor}:${a.flightAccentColor}:${artworkKey(source)}`;
+                const mapKey = `flight-map:${flightKey}`;
+                const map = asset(mapKey, () => {
+                    const canvas = document.createElement('canvas'); canvas.width = canvas.height = 256;
+                    const context = canvas.getContext('2d');
+                    drawFlight(context, a, 256, source);
+                    const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 4;
+                    if (source && !artworkCache.get(source)?.image) {
+                        loadFlightArtwork(source).then(image => {
+                            if (image && cache.get(mapKey)?.resource === texture) {
+                                drawFlight(context, a, 256, source, image);
+                                texture.needsUpdate = true;
+                            }
+                        });
+                    }
+                    return texture;
+                });
+                const side = clear || a.flightArtworkFaces ? THREE.FrontSide : THREE.DoubleSide;
+                return asset(`flight-paint:${side}:${flightKey}`, () => integrated
+                    ? new THREE.MeshPhysicalMaterial({ map, color: '#ffffff', ...polymerOptions,
+                        side, transparent: clear, depthWrite: !clear })
+                    : new THREE.MeshStandardMaterial({ map, color: '#ffffff', roughness: .43, metalness: .02, side }));
+            }
+            const wingKey = `${a.flightShape}:${d.flightThickness}:${profile.width ?? 1}:${profile.rounding ?? 0}`;
+            const wing = asset(`wing:${wingKey}`, () => {
                 const shape = new THREE.Shape();
                 const points = outlines[a.flightShape];
                 const corners = points.map((point, i) => {
                     const previous = points[(i + points.length - 1) % points.length], next = points[(i + 1) % points.length];
                     const incoming = Math.hypot(point[0] - previous[0], point[1] - previous[1]);
                     const outgoing = Math.hypot(point[0] - next[0], point[1] - next[1]);
-                    const trim = point[0] === 0 ? 0 : Math.min(incoming / 2, outgoing / 2, a.flightShape === 'pear' ? 2.8 : 1);
+                    const trim = point[0] === 0 ? 0 : Math.min(incoming / 2, outgoing / 2, profile.rounding ?? (a.flightShape === 'pear' ? 2.8 : 1));
                     return { point, enter: point.map((v,k) => v + (previous[k] - v) * trim / incoming),
                         exit: point.map((v,k) => v + (next[k] - v) * trim / outgoing) };
                 });
@@ -632,17 +1158,34 @@
                 });
                 shape.closePath();
                 const g = new THREE.ExtrudeGeometry(shape, { depth: d.flightThickness * scale, bevelEnabled: false, curveSegments: 3 });
+                // ExtrudeGeometry emits the back cap, front cap and rim in that order.
+                const [caps, rim] = g.groups;
+                const capSize = caps.count / 2;
+                g.clearGroups();
+                g.addGroup(caps.start, capSize, 0);
+                g.addGroup(caps.start + capSize, capSize, 1);
+                g.addGroup(rim.start, rim.count, 2);
                 const uv = g.getAttribute('uv');
                 for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / (17.5 * scale), uv.getY(i) / (42 * scale));
+                g.scale(profile.width ?? 1, 1, 1);
                 g.translate(0, 0, -d.flightThickness / 2 * scale); g.rotateX(Math.PI / 2); return g;
             });
+            const sharedFlightPaint = flightPaint(a.flightArtworkFaces ? null : a.flightArtwork);
             for (let i = 0; i < 4; i++) {
-                const fin = mesh(wing, flightPaint, d.flightStart);
+                // Looking between wings i and i+1, the back cap of i is on the
+                // left and the front cap of i+1 is on the right.
+                const paints = a.flightArtworkFaces ? [
+                    flightPaint(getFlightArtworkFace(a, 2 * i)),
+                    flightPaint(getFlightArtworkFace(a, (2 * i + 7) % flightArtworkFaceCount)),
+                    sharedFlightPaint
+                ] : sharedFlightPaint;
+                const fin = mesh(wing, paints, d.flightStart);
                 fin.rotation.z = i * Math.PI / 2; fin.name = 'flight-wing'; fin.castShadow = !clear;
-                if (clear) {
-                    const edge = asset(`flight-edge:${a.flightShape}`, () => new THREE.EdgesGeometry(wing, 35));
-                    const edgePaint = asset(`flight-edge-paint:${a.flightColor}`, () => new THREE.LineBasicMaterial({
-                        color: a.flightColor, transparent: true, opacity: .55, depthWrite: false }));
+                if (profile.rim) {
+                    const edge = asset(`flight-edge:${wingKey}`, () => new THREE.EdgesGeometry(wing, 35));
+                    const edgePaint = asset(`flight-edge-paint:${a.flightSystem}:${a.flightColor}`, () => new THREE.LineBasicMaterial({
+                        color: clear ? a.flightColor : new THREE.Color(a.flightColor).lerp(new THREE.Color('#a9bac5'), .35),
+                        transparent: true, opacity: profile.rim, depthWrite: false }));
                     fin.add(new THREE.LineSegments(edge, edgePaint));
                 }
             }
@@ -684,5 +1227,14 @@
         return libraryPromise;
     }
     root.dartModel = Object.freeze({ normalize, dimensions, shaftLengths, radiusAt, cutAt, gripCutAt, tipRadiusAt, tipStyles, profiles, outlines, scale, maxGripRegions, normalizeGripRegions, validGripRegions, legacyGripRegions, rescaleGripRegions, barrelDiameterRange, normalizeBarrelDiameter, defaultBarrelDiameter, createFactory, loadThree, studioEnvironment, drawFlight,
-        validFlightArtwork, registerFlightArtwork });
+        normalizeFlightSystem, flightSystemProfile, flightSystemPartColor, integratedStemProfile, cupLockShaftProfile,
+        barrelLengthRange, normalizeBarrelLength, barrelNoses, normalizeBarrelNose,
+        tipLengthRange, normalizeTipLength, tipStylesWithFullGrip, tipFinishes, normalizeTipFinish, tipJoints, normalizeTipJoint,
+        barrelPaintSectionCount, normalizeBarrelPaint, validBarrelPaint,
+        barrelPaintRanges, normalizeRearGripPattern, barrelRecessLimits, normalizeBarrelRecesses, validBarrelRecesses, rescaleBarrelRecesses, barrelBodyRadiusAt,
+        referenceGripPatterns, hasReferenceGrip, drawBarrelGripSurface,
+        shaftInscriptionLimit, shaftInscriptionFontSize, normalizeShaftInscription, shaftInscriptionLayout, clearShaftOpacity, hasClearSeparateShaft,
+        measureShaftInscription, integratedPartColorFields, normalizeIntegratedPartColor,
+        flightArtworkFaceCount, validFlightArtwork, validFlightArtworkFaces, packFlightArtworkFaces,
+        getFlightArtworkFace, getFlightArtworkPreviewPair, loadFlightArtwork, registerFlightArtwork });
 })(typeof window !== 'undefined' ? window : globalThis);

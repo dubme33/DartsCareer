@@ -670,22 +670,27 @@ function buildGrandSlamAutomaticQualification(mainTournament, candidates = getPd
     };
 }
 
+function getPdcPreviousSecondaryTourRanking(candidates, type, year) {
+    const snapshot = typeof player === 'undefined' ? null : player?.pdcTourCardSeasons?.[year]?.snapshot?.[type];
+    if (Array.isArray(snapshot)) {
+        const byKey = new Map(candidates.map(candidate => [getPdcTourCardPlayerKey(candidate), candidate]));
+        return snapshot.map(key => byKey.get(key)).filter(Boolean);
+    }
+    return getPdcArchivedSecondaryTourRanking(candidates, type, year);
+}
+
+function getPdcArchivedSecondaryTourRanking(players, type, year) {
+    if (!Number.isInteger(year)) return [];
+    const moneyField = type === 'challengeTour' ? 'previousChallengeTourPrizeMoney' : 'previousDevelopmentTourPrizeMoney';
+    const yearField = type === 'challengeTour' ? 'previousChallengeTourYear' : 'previousDevelopmentTourYear';
+    return players.filter(candidate => Number(candidate[yearField]) === year && Number(candidate[moneyField]) > 0)
+        .sort((a, b) => Number(b[moneyField]) - Number(a[moneyField]) || comparePdcTourCardRanking(a, b));
+}
+
 function getPdcSecondaryTourCardRanking(candidates, type, completedYear = null) {
     const players = uniquePdcTourCardPlayers(candidates);
-    const previousMoneyField = type === 'challengeTour'
-        ? 'previousChallengeTourPrizeMoney'
-        : 'previousDevelopmentTourPrizeMoney';
-    const previousYearField = type === 'challengeTour'
-        ? 'previousChallengeTourYear'
-        : 'previousDevelopmentTourYear';
-    const archivedRanking = Number.isInteger(Number(completedYear))
-        ? players.filter(candidate => Number(candidate[previousYearField]) === Number(completedYear)
-            && (Number(candidate[previousMoneyField]) || 0) > 0)
-        : [];
-    if (archivedRanking.length) {
-        return archivedRanking.sort((first, second) => (Number(second[previousMoneyField]) || 0)
-            - (Number(first[previousMoneyField]) || 0) || comparePdcTourCardRanking(first, second));
-    }
+    const archivedRanking = getPdcArchivedSecondaryTourRanking(players, type, Number(completedYear));
+    if (archivedRanking.length) return archivedRanking;
     if (type === 'challengeTour' && typeof getChallengeTourOrderOfMerit === 'function') {
         return getChallengeTourOrderOfMerit(players, { includeZero: false });
     }

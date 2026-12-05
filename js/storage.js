@@ -15,10 +15,12 @@ const CAREER_PROFILE_MEDIA_METADATA_KEY = 'career-profile-media-metadata';
 const careerProfileMediaRevisions = new WeakMap();
 
 let careerIndexedDbPromise = null;
-let careerIndexedDbUnavailable = false;
+let careerIndexedDbConnection = null;
+let careerIndexedDbRetryAt = 0;
 let careerIndexedDbLastReadTimestamp = 0;
 let careerStorageLastTimestamp = 0;
 const CAREER_STORAGE_OPERATION_TIMEOUT_MS = 15000;
+const CAREER_STORAGE_RETRY_DELAY_MS = 30000;
 
 function rememberCareerStorageTimestamp(value) {
     if (Number.isFinite(value) && value > 0) careerStorageLastTimestamp = Math.max(careerStorageLastTimestamp, value);
@@ -53,10 +55,12 @@ function withCareerStorageDeadline(operation, stage, onTimeout = () => {}) {
     });
 }
 
-function disableUnresponsiveCareerIndexedDb(database) {
-    careerIndexedDbUnavailable = true;
+function releaseUnresponsiveCareerIndexedDb(database) {
+    database.close();
+    if (careerIndexedDbConnection !== database) return;
+    careerIndexedDbConnection = null;
     careerIndexedDbPromise = null;
-    if (database) database.close();
+    careerIndexedDbRetryAt = Date.now() + CAREER_STORAGE_RETRY_DELAY_MS;
 }
 const careerProfileMediaRuntime = {
     photo: { blob: null, url: '' },
@@ -64,7 +68,11 @@ const careerProfileMediaRuntime = {
 };
 
 function canUseIndexedDbCareerStorage() {
-    return !careerIndexedDbUnavailable && typeof indexedDB !== 'undefined' && indexedDB !== null;
+    return Date.now() >= careerIndexedDbRetryAt && typeof indexedDB !== 'undefined' && indexedDB !== null;
+}
+
+function retryCareerIndexedDbStorage() {
+    careerIndexedDbRetryAt = 0;
 }
 
 function openCareerSaveDatabase() {
@@ -95,10 +103,17 @@ function openCareerSaveDatabase() {
         request.onsuccess = () => {
             const database = request.result;
             if (abandoned) { database.close(); return; }
-            database.onversionchange = () => {
-                database.close();
+            careerIndexedDbConnection = database;
+            const clearConnection = () => {
+                if (careerIndexedDbConnection !== database) return;
+                careerIndexedDbConnection = null;
                 careerIndexedDbPromise = null;
             };
+            database.onversionchange = () => {
+                database.close();
+                clearConnection();
+            };
+            database.onclose = clearConnection;
             resolve(database);
         };
         request.onerror = () => {
@@ -106,13 +121,13 @@ function openCareerSaveDatabase() {
         };
         request.onblocked = () => {
             abandoned = true;
-            disableUnresponsiveCareerIndexedDb();
+            careerIndexedDbRetryAt = Date.now() + CAREER_STORAGE_RETRY_DELAY_MS;
             reject(new Error('Browser storage is blocked by another game tab. A fallback save will be attempted.'));
         };
     });
     careerIndexedDbPromise = withCareerStorageDeadline(opening, 'opening the career database', () => {
         abandoned = true;
-        disableUnresponsiveCareerIndexedDb();
+        careerIndexedDbRetryAt = Date.now() + CAREER_STORAGE_RETRY_DELAY_MS;
     }).catch(error => { careerIndexedDbPromise = null; throw error; });
     return careerIndexedDbPromise;
 }
@@ -239,7 +254,7 @@ async function createCareerIndexedDbPayload(gameState) {
     return { state: storedState, media, mediaByKind };
 }
 
-async function createPortableCareerGameState(gameState) {
+async function createPortableCareerGameState(gameState, profileMedia = {}) {
     const portableState = {
         ...gameState,
         player: { ...(gameState?.player || {}) }
@@ -247,13 +262,81 @@ async function createPortableCareerGameState(gameState) {
     delete portableState.profileMediaRefs;
 
     for (const kind of Object.keys(CAREER_PROFILE_MEDIA_KEYS)) {
-        const value = portableState.player[kind];
+        const value = profileMedia[kind] ?? portableState.player[kind];
         if (isCareerProfileMediaBlob(value) || (typeof value === 'string' && value.startsWith('blob:'))) {
             const blob = await getCareerProfileMediaBlob(kind, value);
             portableState.player[kind] = blob ? await blobToCareerDataUrl(blob) : (kind === 'photo' ? '' : null);
         }
     }
     return portableState;
+}
+
+function createCareerJsonBlob(state) {
+    const parts = [];
+    let chunk = [];
+    let length = 0;
+    const flush = () => {
+        if (length) parts.push(new Blob([chunk.join('')]));
+        chunk = [];
+        length = 0;
+    };
+    const append = value => {
+        chunk.push(value);
+        length += value.length;
+        if (length >= 256 * 1024) flush();
+    };
+    // Split the world and its largest collections. Use the native serializer
+    // for individual records, dates and primitive values.
+    const write = (value, depth, isArrayItem = false) => {
+        if (value === undefined || typeof value === 'function' || typeof value === 'symbol') {
+            if (isArrayItem) append('null');
+            return;
+        }
+        if (depth && value && typeof value.toJSON !== 'function') {
+            if (Array.isArray(value)) {
+                append('[');
+                for (let index = 0; index < value.length; index++) {
+                    if (index) append(',');
+                    write(value[index], depth - 1, true);
+                }
+                append(']');
+                return;
+            }
+            if (Object.prototype.toString.call(value) === '[object Object]') {
+                append('{');
+                let first = true;
+                for (const key of Object.keys(value)) {
+                    const item = value[key];
+                    if (item === undefined || typeof item === 'function' || typeof item === 'symbol') continue;
+                    if (!first) append(',');
+                    first = false;
+                    append(JSON.stringify(key));
+                    append(':');
+                    write(item, depth - 1);
+                }
+                append('}');
+                return;
+            }
+        }
+        append(JSON.stringify(value) ?? 'null');
+    };
+    write(state, 3);
+    flush();
+    return new Blob(parts, { type: 'application/json' });
+}
+
+function downloadCareerJsonBlob(file, filename) {
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    try {
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+    } finally {
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
 }
 
 function applyCareerProfileMediaToPlayer(media = {}) {
@@ -328,25 +411,26 @@ async function writeCareerStateToIndexedDb(gameState, media = undefined, options
         transaction.onerror = () => reject(transaction.error || request.error || new Error('Zapis IndexedDB nie powiódł się.'));
         transaction.onabort = () => reject(transaction.error || request.error || new Error('Zapis IndexedDB został przerwany.'));
     }), 'saving the career', () => {
-        try { transaction?.abort(); } finally { disableUnresponsiveCareerIndexedDb(database); }
+        try { transaction?.abort(); } finally { releaseUnresponsiveCareerIndexedDb(database); }
     });
 }
 
 async function readCareerStateFromIndexedDb() {
     if (typeof ensureCareerSlotMigration === 'function') await ensureCareerSlotMigration();
     const database = await openCareerSaveDatabase();
-    return new Promise((resolve, reject) => {
-        const transaction = database.transaction(CAREER_INDEXED_DB_STORE, 'readonly');
+    let transaction;
+    const primary = await withCareerStorageDeadline(new Promise((resolve, reject) => {
+        transaction = database.transaction(CAREER_INDEXED_DB_STORE, 'readonly');
         const request = transaction.objectStore(CAREER_INDEXED_DB_STORE).get(CAREER_INDEXED_DB_PRIMARY_KEY);
-        request.onsuccess = () => {
-            careerIndexedDbLastReadTimestamp = Number(request.result?.savedAt) || 0;
-            rememberCareerStorageTimestamp(careerIndexedDbLastReadTimestamp);
-            if (request.result?.slotId && typeof readManagedCareerState === 'function') {
-                readManagedCareerState(request.result.slotId).then(resolve, reject);
-            } else resolve(request.result?.state || null);
-        };
+        request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error || transaction.error || new Error('Odczyt IndexedDB nie powiódł się.'));
+    }), 'reading the career', () => {
+        try { transaction?.abort(); } finally { releaseUnresponsiveCareerIndexedDb(database); }
     });
+    careerIndexedDbLastReadTimestamp = Number(primary?.savedAt) || 0;
+    rememberCareerStorageTimestamp(careerIndexedDbLastReadTimestamp);
+    if (primary?.slotId && typeof readManagedCareerState === 'function') return readManagedCareerState(primary.slotId);
+    return primary?.state || null;
 }
 
 async function readCareerProfileMediaFromIndexedDb(mediaRefs) {
@@ -408,14 +492,17 @@ async function writeCareerModPackageToIndexedDb(modPackage, metadata = {}) {
 
 async function readCareerModPackageFromIndexedDb() {
     const database = await openCareerSaveDatabase();
-    return new Promise((resolve, reject) => {
-        const transaction = database.transaction(CAREER_INDEXED_DB_MOD_STORE, 'readonly');
+    let transaction;
+    return withCareerStorageDeadline(new Promise((resolve, reject) => {
+        transaction = database.transaction(CAREER_INDEXED_DB_MOD_STORE, 'readonly');
         const request = transaction.objectStore(CAREER_INDEXED_DB_MOD_STORE).get(CAREER_INDEXED_DB_ACTIVE_MOD_KEY);
         request.onsuccess = () => {
             const record = request.result;
             resolve(record && isCareerProfileMediaBlob(record.blob) ? record : null);
         };
         request.onerror = () => reject(request.error || transaction.error || new Error('Odczyt moda z IndexedDB nie powiódł się.'));
+    }), 'reading the saved mod', () => {
+        try { transaction?.abort(); } finally { releaseUnresponsiveCareerIndexedDb(database); }
     });
 }
 

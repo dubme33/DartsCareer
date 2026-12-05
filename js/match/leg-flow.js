@@ -126,6 +126,7 @@ function checkAchievements(type, data = null) {
         }
 
        function handleCompletedLeg(isP1, playerName) {
+            const legMatch = currentMatch;
             resetMatchThrowGrouping(currentMatch);
             if (typeof ensureMatchSetAverage === 'function') ensureMatchSetAverage(currentMatch);
             const st = currentMatch.stats;
@@ -227,7 +228,7 @@ function checkAchievements(type, data = null) {
                 const visitButton = document.getElementById('t-btn-sim-visit');
                 if (visitButton) visitButton.disabled = true;
                 const completedMatch = currentMatch;
-                const completedTournament = activeTournament;
+                const completedTournament = completedMatch.isSpectatorExhibition ? null : activeTournament;
                 const winnerSide = isP1 ? 'p1' : 'p2';
                 const callerCompletion = announceAudio('win_match', playerName); // Sędzia krzyczy koniec meczu!
                 updateScores(); // Pokazuje ostateczny wynik np. 6:4
@@ -277,7 +278,7 @@ function checkAchievements(type, data = null) {
             updateScores(); // Od razu aktualizuje wynik na tablicy (np. na 1:0)
 
             const startNextLeg = () => {
-                if (!currentMatch) return;
+                if (currentMatch !== legMatch) return;
                 if (typeof clearMatchIncidentVisit === 'function') clearMatchIncidentVisit(currentMatch);
                 
                 // Dodajemy resztkę z 501 do ogólnej sumy punktów (do średniej)
@@ -362,9 +363,10 @@ function checkAchievements(type, data = null) {
             const replayBoardDarts = (bounced || result?.robinHood) && typeof drawnDarts !== 'undefined'
                 ? JSON.parse(JSON.stringify(drawnDarts)) : [];
             const scoreBeforeThrow = isP1 ? currentMatch.p1Score : currentMatch.p2Score;
+            const checkoutRule = currentMatch.isSpectatorExhibition ? null : activeTournament?.format;
             const pointsRemoved = scoringVisit && typeof removeKnockedOutVisitPoints === 'function'
                 ? removeKnockedOutVisitPoints(currentMatch, isP1, scoringVisit, result,
-                    activeTournament?.format === 'DIDO') : 0;
+                    checkoutRule === 'DIDO') : 0;
             currentTurnScore -= pointsRemoved;
             if (bounced) {
                 hitSec = 0; hitMult = 0;
@@ -381,7 +383,7 @@ function checkAchievements(type, data = null) {
 
             let points = hitSec * hitMult; 
             let currentScore = scoreBeforeThrow + pointsRemoved;
-            const masterOut = activeTournament?.format === 'masterOut';
+            const masterOut = checkoutRule === 'masterOut';
             const checkoutScore = masterOut ? currentScore : scoreBeforeThrow;
             let playerName = currentMatch.isDoubles
                 ? getCurrentMatchThrowerName(isP1)
@@ -392,7 +394,7 @@ function checkAchievements(type, data = null) {
             if (typeof recordMatchDoubleInDart === 'function') recordMatchDoubleInDart(currentMatch, isP1,
                 currentScore, { ...(result || {}), sector: hitSec, mult: hitMult }, scoringVisit);
             
-            if (activeTournament && activeTournament.format === 'DIDO' && currentScore === 501) {
+            if (checkoutRule === 'DIDO' && currentScore === 501) {
                 if (hitMult !== 2) {
                     logThrow(`${playerName}: ${t('t-log-miss-dido')}`, logType);
                     points = 0; adjustMomentum(isP1, -1);
@@ -400,6 +402,12 @@ function checkAchievements(type, data = null) {
             }
 
             currentTurnScore += points;
+            // Visual-only: reserve the TV player's release before board.js queues
+            // this dart. Failure here must never change scoring or turn order.
+            if (!bounced && !skipPresentation) {
+                try { window.matchBoard3D?.prepareCharacterThrow?.(throwingSide); }
+                catch (_error) { /* Keep the existing dart flight. */ }
+            }
             if (!bounced && typeof addDartToCanvas === 'function') addDartToCanvas(hitSec, hitMult, isP1 ? '#f1c40f' : '#ecf0f1', targetSec, targetMult, result, isP1 ? 'p1' : 'p2');
             if (!skipPresentation && result?.robinHood && typeof showRobinHoodFeedback === 'function') showRobinHoodFeedback();
             if (result?.collision && !result?.robinHood && typeof getDartCollisionText === 'function')
@@ -472,6 +480,11 @@ function checkAchievements(type, data = null) {
 
             const legCompleted = newScore === 0 && finishingHit;
             if (currentMatch.dartsThrown >= 3 || legCompleted) {
+                if (typeof recordMatchVisitStats === 'function') recordMatchVisitStats(currentMatch, throwingSide, {
+                    startScore: scoringVisit?.startScore ?? currentMatch[`${throwingSide}TurnStartScore`],
+                    endScore: newScore, scored: currentTurnScore, darts: scoringVisit?.darts,
+                    bust, finished: legCompleted, masterOut
+                });
                 resetMatchThrowGrouping(currentMatch);
                 currentMatch.isTurnLocked = true;
                 const visitButton = document.getElementById('t-btn-sim-visit');
@@ -545,7 +558,6 @@ function checkAchievements(type, data = null) {
                 throwingMatch.isDartInFlight = false;
                 if (skipPresentation) {
                     throwingMatch.spectatorSkippedDarts = (throwingMatch.spectatorSkippedDarts || 0) + 1;
-                    // The director also records 100+/140+ visits when TV is off.
                     try { window.matchTVDirector?.onThrow?.({ ...matchThrowEvent, skippedPresentation: true }); }
                     catch (_error) { /* Optional graphics cannot interrupt omitted scoring. */ }
                     return;
@@ -555,6 +567,8 @@ function checkAchievements(type, data = null) {
                     catch (_error) { /* An optional sound cannot interrupt match scoring. */ }
                 }
                 updateScores(); updateMatchStatsUI(); updateDartDots();
+                try { window.matchCharacter3D?.impact?.(throwingMatch, matchThrowEvent.visitComplete); }
+                catch (_error) { /* Character presentation cannot interrupt a match. */ }
                 if (throwingMatch.isTurnLocked) {
                     const throwButton = document.getElementById('throw-btn');
                     if (throwButton) throwButton.disabled = true;
@@ -613,6 +627,8 @@ function checkAchievements(type, data = null) {
 
         function endTurn() {
             if (!currentMatch || currentMatch.isFinishing) return;
+            const turnMatch = currentMatch;
+            const checkoutLimit = !currentMatch.isSpectatorExhibition && activeTournament?.format === 'masterOut' ? 180 : 170;
             const skipPresentation = (currentMatch.isSpectator || currentMatch.careerAutoplay) && currentMatch.spectatorSkipThrow === true;
             resetMatchThrowGrouping(currentMatch);
             let wasP1 = currentMatch.turn === 'p1';
@@ -625,7 +641,7 @@ function checkAchievements(type, data = null) {
             const announcedScore = currentTurnScore;
             if (!wasP1) currentMatch.lastOpponentVisitScore = announcedScore;
             const finishTurn = () => {
-                if (!currentMatch || currentMatch.isFinishing) return;
+                if (currentMatch !== turnMatch || turnMatch.isFinishing) return;
                 if (wasP1 && typeof clearMatchIncidentVisit === 'function') clearMatchIncidentVisit(currentMatch);
                 currentMatch.dartsThrown = 0; currentMatch.isTurnLocked = false; currentMatch.isDartInFlight = false;
                 currentTurnScore = 0; updateDartDots(); drawnDarts = [];
@@ -644,7 +660,7 @@ function checkAchievements(type, data = null) {
                     currentMatch.turn = currentMatch.turn === 'p1' ? 'p2' : 'p1';
                     if(currentMatch.turn === 'p1') {
                         currentMatch.p1TurnStartScore = currentMatch.p1Score;
-                        if (currentMatch.p1Score <= (activeTournament?.format === 'masterOut' ? 180 : 170)) {
+                        if (currentMatch.p1Score <= checkoutLimit) {
                             const requireDelay = typeof getSpectatorPlaybackDelay === 'function'
                                 ? getSpectatorPlaybackDelay(1500, 1800)
                                 : 1500;
@@ -667,7 +683,7 @@ function checkAchievements(type, data = null) {
                     } else setTurnUI();
                 } else {
                     currentMatch.p1TurnStartScore = currentMatch.p1Score;
-                    if (currentMatch.p1Score <= (activeTournament?.format === 'masterOut' ? 180 : 170)) setTimeout(() => announceRequire(currentMatch.p1Score), 1500);
+                    if (currentMatch.p1Score <= checkoutLimit) setTimeout(() => announceRequire(currentMatch.p1Score), 1500);
                     setTurnUI();
                 }
             };

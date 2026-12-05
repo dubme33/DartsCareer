@@ -229,10 +229,14 @@ function getPreferredAiScoringAim(score, dartsLeft, standardAim, stats) {
     return { sector: 19, mult: 3 };
 }
 
+function usesMasterOutForAiAim() {
+    return (typeof currentMatch === 'undefined' || !currentMatch?.isSpectatorExhibition)
+        && typeof activeTournament !== 'undefined' && activeTournament?.format === 'masterOut';
+}
+
 function getOptimalAim(score, isDIDO, dartsLeft = 3, opponentScore, stats = null, random = Math.random) {
     const standardAim = getStandardAiAim(score, isDIDO, dartsLeft, opponentScore);
-    if (typeof activeTournament !== 'undefined' && activeTournament?.format === 'masterOut'
-        && typeof getMasterOutCheckoutRoute === 'function') {
+    if (usesMasterOutForAiAim() && typeof getMasterOutCheckoutRoute === 'function') {
         const route = getMasterOutCheckoutRoute(Number(score), Math.max(1, Math.min(3, Math.floor(Number(dartsLeft) || 1))));
         if (route.length) return route[0];
     }
@@ -279,7 +283,7 @@ function getAiScoringAim(score, isDIDO, dartsLeft, visit, opponentScore, stats =
     const aim = getOptimalAim(score, isDIDO, dartsLeft, opponentScore, stats, random);
     // Checkouty, podwójne otwierające i konkretne ustawienia mają pierwszeństwo
     // przed zmianą sektora. Pierwsza lotka nie ma jeszcze czego omijać.
-    const checkoutLimit = typeof activeTournament !== 'undefined' && activeTournament?.format === 'masterOut' ? 180 : 170;
+    const checkoutLimit = usesMasterOutForAiAim() ? 180 : 170;
     if (dartsLeft >= 3 || score <= checkoutLimit || aim.mult !== 3
         || !visit?.blockedTriples?.includes(aim.sector)) return aim;
     const hasCheckout = leave => Boolean(checkoutGuide[leave]) && !AI_BOGEY_SCORES.has(leave);

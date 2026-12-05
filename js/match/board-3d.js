@@ -6,7 +6,7 @@
     const canvas2D = document.getElementById('dartboard');
     const matchScreen = document.getElementById('screen-match');
     if (!stage || !canvas2D || !matchScreen) return;
-    const libraryUrl = new URL('../vendor/three/three.bundle.min.js?v=0.180.0&classic=1', document.currentScript.src).href;
+    const libraryUrl = new URL('../vendor/three/three.bundle.min.js?v=0.180.0&classic=1&characters=1', document.currentScript.src).href;
 
     const labels = {
         pl: { view: 'Widok', group: 'Widok tarczy', side: 'Z boku', front: 'Na wprost', camera: 'Zmień kamerę', scene: 'Tarcza i lotki w widoku 3D', loading: 'Ładowanie tarczy 3D…', fallback: 'Przeglądarka nie może wyświetlić grafiki 3D. Tarcza działa w 2D.', libraryFallback: 'Nie udało się wczytać biblioteki 3D. Tarcza działa w 2D.' },
@@ -47,6 +47,7 @@
     let previousMotionFrame = null, motionFrameMs = null;
     let lastShadowRefresh = -Infinity;
     let preparedStyles = null, preparedDarts = [];
+    let characterSplit = false, characterIdleTimer = null;
 
     function createMobileRenderBudget(isMobile) {
         let limit = 2, pending = null, previous = null, samples = [], reductions = 0;
@@ -345,7 +346,31 @@
         refreshVenue();
         freezeLocalTransforms(scene);
         dartFactory = window.dartModel.createFactory(THREE, { detail: 'match' });
+        ensureCharacterScene();
         updateCamera();
+    }
+
+    function ensureCharacterScene() {
+        try {
+            if (!renderer || !THREE || !dartFactory || !window.matchCharacter3D?.isEnabled?.()
+                || !matchScreen.classList.contains('match-tv-mode')) return;
+            window.matchCharacter3D.ensure(THREE, dartFactory);
+        } catch (_error) { recoverCharacter(); }
+    }
+    function characterVisible() {
+        ensureCharacterScene();
+        try { return active() && !replayBoard && !replayShot && window.matchCharacter3D?.shouldRender?.() === true; }
+        catch (_error) { recoverCharacter(); return false; }
+    }
+    function setCharacterSplit(value, width, height) {
+        const next = Boolean(value);
+        if (characterSplit === next && camera?.aspect === (next ? Math.round(width * .54) / height : width / height)) return;
+        characterSplit = next;
+        stage.dataset.characterSplit = String(next);
+        if (camera && width > 0 && height > 0) {
+            camera.aspect = (next ? Math.round(width * .54) : width) / height;
+            camera.updateProjectionMatrix(); updateCamera();
+        }
     }
 
     function refreshSkin() {
@@ -495,9 +520,26 @@
         const settle = bouncing ? Math.max(80, 420 * durationScale / speed)
             : Math.max(35, (replay ? 180 : 120) * durationScale / speed);
         const animation = { dart, bouncing, replay, droppedDarts, start, flight, settle, end: start + flight + settle,
-            path: createFlightPath(dart, bouncing), impacted: false, impactCallbacks: [] };
+            path: createFlightPath(dart, bouncing), impacted: false, impactCallbacks: [], held: false };
         animations.push(animation);
-        queueUntil = start + flight + (bouncing ? settle : 0);
+        let held = false;
+        if (!replay && window.matchCharacter3D?.holdFlight) {
+            try { held = window.matchCharacter3D.holdFlight(() => {
+                if (!animations.includes(animation)) return;
+                const releasedAt = suspendedAt ?? performance.now();
+                animation.start = releasedAt;
+                animation.end = releasedAt + flight + settle;
+                animation.held = false;
+                queueUntil = releasedAt + flight + (bouncing ? settle : 0);
+                requestRender();
+            }); } catch (_error) { held = false; recoverCharacter(); }
+        }
+        animation.held = held;
+        if (held) {
+            // Include the presentation window in existing AI/turn scheduling estimates.
+            animation.end = now + 1050 + flight + settle;
+            queueUntil = animation.end;
+        } else queueUntil = start + flight + (bouncing ? settle : 0);
         dart.group.visible = false;
         invalidateBoardShadows();
         requestRender();
@@ -521,7 +563,9 @@
     }
 
     function cameraPose(target = cameraFocus) {
-        const narrow = Math.min(1, camera.aspect || 1);
+        // A split TV shot deliberately fills its board half, like a broadcast
+        // close-up. The normal narrow-viewport compensation would shrink it.
+        const narrow = characterSplit ? 1 : Math.min(1, camera.aspect || 1);
         const bullOff = document.getElementById('match-bull-off');
         if (bullOff && !bullOff.hidden && bullOff.contains(stage)) {
             return { position: new THREE.Vector3(0, 0, 5.65 / narrow), look: new THREE.Vector3(0, 0, .08) };
@@ -641,8 +685,8 @@
         if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
         if (dimensions.x !== width || dimensions.y !== height) {
             renderer.setSize(width, height, false);
-            camera.aspect = width / height; camera.updateProjectionMatrix(); updateCamera();
         }
+        setCharacterSplit(characterVisible(), width, height);
         requestRender();
     }
 
@@ -653,6 +697,8 @@
             previousMotionFrame = null;
             mobileRenderBudget.sample(0, false);
             if (frameId !== null) cancelAnimationFrame(frameId);
+            if (characterIdleTimer !== null) clearTimeout(characterIdleTimer);
+            characterIdleTimer = null;
             frameId = null; return;
         }
         if (suspendedAt !== null) {
@@ -687,10 +733,58 @@
         if (replayBoard) replayBoard.darts = replayBoard.darts.filter(entry => entry !== dart);
     }
 
+    function recoverCharacter() {
+        try { window.matchCharacter3D?.cancelThrow?.(); } catch (_error) { /* Board flight still recovers below. */ }
+        try { window.matchCharacter3D?.dispose?.(); } catch (_error) { /* Presentation is optional. */ }
+        const now = suspendedAt ?? performance.now();
+        for (const animation of animations) {
+            if (!animation.held) continue;
+            animation.held = false;
+            animation.start = now;
+            animation.end = now + animation.flight + animation.settle;
+            queueUntil = now + animation.flight + (animation.bouncing ? animation.settle : 0);
+        }
+        requestRender();
+    }
+
+    function paintFrame(showCharacter, size) {
+        if (showCharacter && window.matchCharacter3D?.shouldRender?.()) {
+            const left = Math.round(size.x * .54);
+            renderer.setScissorTest(true);
+            try {
+                renderer.setViewport(0, 0, left, size.y);
+                renderer.setScissor(0, 0, left, size.y);
+                renderer.render(scene, camera);
+                try { window.matchCharacter3D.render(renderer, left, size.x - left, size.y); }
+                catch (_error) {
+                    recoverCharacter();
+                    renderer.setViewport(0, 0, size.x, size.y);
+                    renderer.setScissor(0, 0, size.x, size.y);
+                    renderer.render(scene, camera);
+                }
+            } finally {
+                renderer.setScissorTest(false);
+                renderer.setViewport(0, 0, size.x, size.y);
+            }
+        } else {
+            renderer.setScissorTest(false);
+            renderer.setViewport(0, 0, size.x, size.y);
+            renderer.render(scene, camera);
+        }
+    }
+
     function renderFrame(now) {
         frameId = null;
         if (!active() || !visible() || paused()) { updateVisibility(); return; }
-        const moving = animations.length > 0 || Boolean(cameraMotion);
+        const characterNow = characterVisible();
+        const size = renderer.getSize(new THREE.Vector2());
+        setCharacterSplit(characterNow, size.x, size.y);
+        let characterAnimating = false;
+        if (characterNow) {
+            try { characterAnimating = window.matchCharacter3D.update(now); }
+            catch (_error) { recoverCharacter(); }
+        }
+        const moving = animations.length > 0 || Boolean(cameraMotion) || characterAnimating;
         if (moving && previousMotionFrame !== null) {
             const interval = now - previousMotionFrame;
             if (interval > 0 && interval < 100) {
@@ -703,6 +797,7 @@
         dartModels.forEach(dart => dart.group.rotation.copy(dart.rotation));
         const movingDarts = animations.length > 0;
         animations = animations.filter(animation => {
+            if (animation.held) { animation.dart.group.visible = false; return true; }
             const { dart, start, flight, settle, bouncing } = animation;
             const age = now - start;
             if (age < 0) return true;
@@ -751,12 +846,15 @@
         });
         if (replayBoard) replayBoard.liveVisibility.forEach((_visible, group) => { group.visible = false; });
         refreshMovingDartShadows(now, movingDarts);
-        try { renderer.render(scene, camera); frameCount++; }
+        try { paintFrame(characterNow, size); frameCount++; }
         catch (_error) { fallback(); return; }
         // Resize only after motion finishes, so a throw never reallocates its
         // framebuffer halfway to the board. Geometry and timing stay intact.
         if (!animations.length && !cameraMotion && mobileRenderBudget.applyPending()) resize();
-        if (animations.length || cameraMotion) requestRender();
+        if (animations.length || cameraMotion || characterAnimating) requestRender();
+        else if (characterNow && characterIdleTimer === null) characterIdleTimer = setTimeout(() => {
+            characterIdleTimer = null; requestRender();
+        }, 85);
     }
 
     function clear() {
@@ -770,9 +868,13 @@
 
     function fallback(reason = 'graphics') {
         if (failed) return;
+        window.matchCharacter3D?.cancelThrow?.();
+        window.matchCharacter3D?.dispose?.();
         failureReason = reason;
         failed = true; loading = false;
         if (frameId !== null) cancelAnimationFrame(frameId);
+        if (characterIdleTimer !== null) clearTimeout(characterIdleTimer);
+        characterIdleTimer = null;
         frameId = null;
         clear();
         venueModel?.dispose(); venueModel=null; venueWide=false;
@@ -842,6 +944,7 @@
 
     function setView(value) {
         if (value !== '2d' && value !== '3d' || value === '3d' && failed) return;
+        if (value === '2d') window.matchCharacter3D?.dispose?.();
         mode = value; writePreference('dartsCareer.boardView', mode);
         clear(); restorePending = true;
         refreshUI(); updateVisibility(); drawDartboard();
@@ -850,7 +953,10 @@
     function capture() {
         if (!active() || !renderer || !scene || !camera) return null;
         try {
-            renderer.render(scene, camera);
+            const size = renderer.getSize(new THREE.Vector2());
+            const showCharacter = characterVisible();
+            setCharacterSplit(showCharacter, size.x, size.y);
+            paintFrame(showCharacter, size);
             return renderer.domElement.toDataURL('image/jpeg', .9);
         } catch (_error) { return null; }
     }
@@ -927,7 +1033,15 @@
     window.matchBoard3D = {
         sync, clear, bounceOut, setView, setVenueWide,
         refreshVenueScore(data){refreshVenue(data);},
+        prepareCharacterThrow(side) {
+            if (!active() || !visible() || !matchScreen.classList.contains('match-tv-mode')
+                || typeof shouldAnimateDartFlight === 'function' && !shouldAnimateDartFlight(reducedMotion.matches)) return false;
+            if (!characterVisible()) return false;
+            try { return window.matchCharacter3D.reserveThrow(currentMatch, side); }
+            catch (_error) { recoverCharacter(); return false; }
+        },
         refreshLayout() { resize(); updateCamera(); },
+        refreshPlayback: updateVisibility,
         focusTarget(sector, mult = 1) { return active() && animateCamera({ sector, mult }); },
         clearFocus() { return active() && animateCamera(null, 620); },
         capture, replayLastDart, replayThrow, stopReplay, setReplayShot, endReplayCamera,
@@ -1003,6 +1117,7 @@
     });
     new MutationObserver(() => {
         const television = matchScreen.classList.contains('match-tv-mode');
+        if (!television || !visible()) window.matchCharacter3D?.dispose?.();
         if (cameraTvLayout !== television) {
             cameraTvLayout = television;
             updateCamera();
@@ -1017,5 +1132,7 @@
     });
     window.addEventListener('resize', resize);
     window.addEventListener('match-layout-settings-change', () => { resize(); updateCamera(); });
+    window.addEventListener('match-character-3d-toggle', () => { resize(); updateCamera(); requestRender(); });
+    window.addEventListener('match-character-3d-render', requestRender);
     refreshUI();
 })();

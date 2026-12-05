@@ -12,7 +12,8 @@
                 "Niemcy": "de", "Norwegia": "no", "Polska": "pl", "Portugalia": "pt", "Rosja": "ru",
                 "Rumunia": "ro", "San Marino": "sm", "Serbia": "rs", "Słowacja": "sk", 
                 "Słowenia": "si", "Szkocja": "gb-sct", "Szwajcaria": "ch", "Szwecja": "se", 
-                "Walia": "gb-wls", "Wielka Brytania": "gb", "Watykan": "va", "Węgry": "hu", "Włochy": "it", "Ukraina": "ua"
+                "Walia": "gb-wls", "Wielka Brytania": "gb", "Watykan": "va", "Węgry": "hu", "Włochy": "it",
+                "Wyspy Owcze": "fo", "Ukraina": "ua"
             },
             "Ameryka Północna": {
                 "Antigua i Barbuda": "ag", "Bahamy": "bs", "Barbados": "bb", "Belize": "bz", 
@@ -34,7 +35,7 @@
                 "Irak": "iq", "Iran": "ir", "Izrael": "il", "Japonia": "jp", "Jemen": "ye", 
                 "Jordania": "jo", "Kambodża": "kh", "Katar": "qa", "Kazachstan": "kz", "Kirgistan": "kg", 
                 "Korea Południowa": "kr", "Korea Północna": "kp", "Kuwejt": "kw", "Laos": "la", 
-                "Liban": "lb", "Malediwy": "mv", "Malezja": "my", "Mjanma": "mm", "Mongolia": "mn", 
+                "Liban": "lb", "Makau": "mo", "Malediwy": "mv", "Malezja": "my", "Mjanma": "mm", "Mongolia": "mn",
                 "Nepal": "np", "Oman": "om", "Pakistan": "pk", "Palestyna": "ps", "Singapur": "sg", "Sri Lanka": "lk", 
                 "Syria": "sy", "Tadżykistan": "tj", "Tajlandia": "th", "Tajwan": "tw", 
                 "Timor Wschodni": "tl", "Turcja": "tr", "Turkmenistan": "tm", "Uzbekistan": "uz", 
@@ -359,6 +360,7 @@
 
             const availablePlayers = Array.isArray(candidates) ? candidates : getCareerStartPlayers();
             const candidate = availablePlayers.find(item => item && item.id === select.value);
+            if (typeof refreshCareerWorkUI === 'function') refreshCareerWorkUI();
             if (!candidate) {
                 preview.textContent = trCareerStart('empty');
                 return;

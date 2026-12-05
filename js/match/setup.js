@@ -103,7 +103,9 @@ function startMatch(vsAI) {
 
         function updateMatchStatsUI() {
             const checkoutLabel = document.getElementById('t-stat-dbl-lbl');
-            if (checkoutLabel) checkoutLabel.textContent = t(typeof activeTournament !== 'undefined' && activeTournament?.format === 'masterOut' ? 't-stat-master-out-lbl' : 't-stat-dbl-lbl');
+            const masterOut = !currentMatch?.isSpectatorExhibition
+                && typeof activeTournament !== 'undefined' && activeTournament?.format === 'masterOut';
+            if (checkoutLabel) checkoutLabel.textContent = t(masterOut ? 't-stat-master-out-lbl' : 't-stat-dbl-lbl');
             if (!currentMatch.stats) return;
             if (typeof refreshMatchBounceOutStats === 'function') refreshMatchBounceOutStats();
             if (typeof refreshMatchDoubleInStats === 'function') refreshMatchDoubleInStats();
@@ -255,7 +257,7 @@ function startMatch(vsAI) {
             // Wspólna logika wyniku i nagród, lecz reszta rundy oddaje sterowanie
             // po partiach meczów. Pozostałe tryby zachowują dotychczasowy przebieg.
             const isCareerKnockout = match.isTournament && activeTournament && !match.isSpectator && !match.isWorldCup
-                && !match.isEditorTeamTournament
+                && !match.isEditorTeamTournament && !match.crownMastersGroupMatch
                 && !(typeof isGrandSlamCareerGroupMatch === 'function' && isGrandSlamCareerGroupMatch(match));
             if (isCareerKnockout) {
                 const tournament = activeTournament;
@@ -350,6 +352,10 @@ function startMatch(vsAI) {
                     return;
                 }
                 if (currentMatch.worldYouthGroupMatch && typeof finishWorldYouthCareerGroupMatch === 'function') { finishWorldYouthCareerGroupMatch(isP1Winner,currentMatch); return; }
+                if (currentMatch.crownMastersGroupMatch && typeof finishCrownMastersGroupMatch === 'function') {
+                    finishCrownMastersGroupMatch(isP1Winner, currentMatch);
+                    return;
+                }
                 if (typeof isGrandSlamCareerGroupMatch === 'function' && isGrandSlamCareerGroupMatch(currentMatch)) {
                     const grandSlamOutcome = finishGrandSlamCareerGroupMatch(isP1Winner, currentMatch);
                     currentMatch = null;

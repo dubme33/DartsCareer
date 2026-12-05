@@ -223,6 +223,7 @@ function setSpectatorPaused(paused) {
     }
 
     updateSpectatorSpeedControls();
+    window.matchBoard3D?.refreshPlayback?.();
     return shouldPause;
 }
 
@@ -345,7 +346,8 @@ function startSpectatingTournamentMatch(bracketIndex, highlights = false) {
 }
 
 function beginSpectatingAiMatch(p1, p2, matchFormat, matchFields = {}, roundLabel = '') {
-    if (!activeTournament || currentMatch || !p1 || !p2 || p1.isBye || p2.isBye) return false;
+    const exhibition = matchFields.isSpectatorExhibition === true;
+    if ((!exhibition && !activeTournament) || currentMatch || !p1 || !p2 || p1.isBye || p2.isBye) return false;
     const team1 = matchFields.worldCupTeamP1;
     const team2 = matchFields.worldCupTeamP2;
     const firstName = team1 ? getWorldCupCountryName(team1.country) : p1.name;
@@ -353,7 +355,7 @@ function beginSpectatingAiMatch(p1, p2, matchFormat, matchFields = {}, roundLabe
     const starter = Math.random() < 0.5 ? 'p1' : 'p2';
     currentMatch = {
         vsAI: true,
-        isTournament: true,
+        isTournament: !exhibition,
         isSpectator: true,
         spectatorP1: p1,
         opponent: p2,
@@ -404,7 +406,8 @@ function beginSpectatingAiMatch(p1, p2, matchFormat, matchFields = {}, roundLabe
     document.getElementById('match-p2-name').innerHTML = team2
         ? `${getFlagImg(team2.country)} <strong>${escapeHtml(secondName)}</strong><br><small>${escapeHtml(team2.players.map(candidate => candidate.name).join(' / '))}</small>`
         : `${getFlagImg(p2.country)} ${escapeHtml(p2.name)}`;
-    document.getElementById('match-title').innerText = `👁 ${t('t-spectator-title')}: ${roundLabel} (${getMatchFormatLabel(matchFormat)})`;
+    const title = exhibition ? roundLabel : `${t('t-spectator-title')}: ${roundLabel}`;
+    document.getElementById('match-title').innerText = `👁 ${title} (${getMatchFormatLabel(matchFormat)})`;
     if (team1 && team2) {
         for (const [side, team] of [['p1', team1], ['p2', team2]]) {
             const photo = document.getElementById(`score-photo-${side}`);
@@ -433,7 +436,7 @@ function beginSpectatingAiMatch(p1, p2, matchFormat, matchFields = {}, roundLabe
 }
 
 function finishSpectatedTournamentMatch() {
-    if (!currentMatch?.isSpectator || !activeTournament) return false;
+    if (!currentMatch?.isSpectator || (!currentMatch.isSpectatorExhibition && !activeTournament)) return false;
     const watchedMatch = currentMatch;
     const p1 = watchedMatch.spectatorP1;
     const p2 = watchedMatch.opponent;
@@ -448,6 +451,17 @@ function finishSpectatedTournamentMatch() {
     const p2Points = watchedMatch.stats.p2AccumulatedScore + (501 - watchedMatch.p2Score);
     const p1Average = formatStat(p1Points, watchedMatch.stats.p1TotalDarts);
     const p2Average = formatStat(p2Points, watchedMatch.stats.p2TotalDarts);
+    if (watchedMatch.isSpectatorExhibition) {
+        closeSpectatorMatch(watchedMatch);
+        showSpectatorExhibitionSetup({
+            format: watchedMatch.matchFormat,
+            players: [
+                { name: p1.name, score: p1Score, average: p1Average },
+                { name: p2.name, score: p2Score, average: p2Average }
+            ]
+        });
+        return true;
+    }
     let completeGrandSlamGroups = false;
     if (watchedMatch.spectatorWorldCupMatchId) {
         const match = getCurrentWorldCupStageMatches().find(candidate => candidate.id === watchedMatch.spectatorWorldCupMatchId);
@@ -516,6 +530,17 @@ function finishSpectatedTournamentMatch() {
 function exitSpectatingTournamentMatch() {
     if (!currentMatch?.isSpectator) return false;
     const watchedMatch = currentMatch;
+    closeSpectatorMatch(watchedMatch);
+    if (watchedMatch.isSpectatorExhibition) {
+        showSpectatorExhibitionSetup();
+    } else {
+        showScreen('screen-hub');
+        returnToSpectatedTournamentOverview(watchedMatch);
+    }
+    return true;
+}
+
+function closeSpectatorMatch(watchedMatch) {
     // Unieważnij mecz przed czyszczeniem animacji: spóźnione callbacki rzutu
     // sprawdzają tożsamość meczu i nie mogą wznowić przerwanego oglądania.
     currentMatch = null;
@@ -524,14 +549,15 @@ function exitSpectatingTournamentMatch() {
     window.aiTimeout = null;
     spectatorPendingPlayback = null;
     if (typeof cancelMatchIntro === 'function') cancelMatchIntro();
+    if (typeof restoreMatchBullBoard === 'function') restoreMatchBullBoard();
+    const bullOff = document.getElementById('match-bull-off');
+    if (bullOff) bullOff.hidden = true;
+    window.matchFinalScore?.hide?.();
     window.matchBoard3D?.clear?.();
     currentTurnScore = 0;
     drawnDarts = [];
     setSpectatorMatchControls(false);
     if (window.matchTVMode?.getState?.().active) void window.matchTVMode.exit();
-    showScreen('screen-hub');
-    returnToSpectatedTournamentOverview(watchedMatch);
-    return true;
 }
 
 function returnToSpectatedTournamentOverview(watchedMatch) {

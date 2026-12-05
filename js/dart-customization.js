@@ -3,6 +3,15 @@
 
     const text = {
         pl: {
+            tipFinish: 'Zmatowienie grota', tipFinishStandard: 'Standardowe',
+            tipJoint: 'Połączenie grotu z barrelem', tipJointFlush: 'Krótkie licowane',
+            tipJointTapered: 'Stożkowe', tipJointCollared: 'Z pierścieniem oporowym',
+            tipFinishFront: 'Matowa połowa od czubka', tipFinishRear: 'Matowa połowa przy barrelu',
+            rearGripPattern: 'Grip przy shafcie (ostatnie 4 mm)',
+            barrelNose: 'Kształt nosa barrela', noseProfile: 'Zgodny z profilem',
+            noseRounded: 'Zaokrąglony', noseTapered: 'Stożkowy', noseChamfered: 'Ścięty',
+            shaftInscription: 'Napis na shafcie', shaftInscriptionPlaceholder: 'Np. pseudonim lub inicjały',
+            tipGripFull: 'Grip aż do barrela',
             diameterLabel: 'Średnica barrela', resetDiameter: 'Domyślna dla kształtu',
             title: 'Personalizacja lotek', subtitle: 'Zbuduj własny zestaw. Wygląd nie zmienia celności ani statystyk.',
             preview: 'Aktualny zestaw', owned: 'Załóż', selected: 'Wybrane', buy: 'Kup',
@@ -14,8 +23,11 @@
             flightAccentColor: 'Drugi kolor piórek', flightPattern: 'Nadruk piórek', tipLength: 'Długość grota',
             tipStyle: 'Wykończenie grota', shaftLength: 'Długość shafta', shaftStyle: 'Materiał shafta',
             customColor: 'Dowolny kolor', catalogueColor: 'Przywróć kolor z katalogu',
-            flightSystem: 'System shafta i piórka', integratedColor: 'Kolor zintegrowanego systemu',
-            integratedHint: 'Shaft i piórko tworzą jedną część we wspólnym kolorze. Kształt i nadruk wybierzesz w zakładce Piórka.',
+            flightSystem: 'System shafta i piórka', integratedColor: 'Kolor bazowy systemu',
+            integratedShaftColor: 'Kolor shafta', integratedFlightColor: 'Kolor piórka', integratedColorReset: 'Kolor bazowy',
+            integratedHint: 'Każda część używa koloru bazowego, dopóki nie wybierzesz dla niej własnego koloru.',
+            lockingRingColor: 'Kolor pierścienia', systemColorReset: 'Kolor fabryczny',
+            cupLockHint: 'Shaft, piórko i pierścień kupujesz w komplecie.',
             barrel: 'Barrel', flights: 'Piórka', shaft: 'Shaft', point: 'Grot', tryOn: 'Przymierz',
             trying: 'Przymierzasz: {item}', reset: 'Wróć do zestawu', rotate: 'Przeciągnij, aby obrócić · strzałki na klawiaturze',
             resetView: 'Reset widoku', fallback: 'Podgląd 2D', measurements: 'Grot {tip} mm · barrel {barrel} mm · shaft {shaft} mm · {weight} g',
@@ -27,6 +39,15 @@
             artworkInvalid: 'Nie udało się wczytać obrazu. Wybierz plik PNG, JPG lub WebP do 5 MB.'
         },
         en: {
+            tipFinish: 'Point surface', tipFinishStandard: 'Standard',
+            tipJoint: 'Point-to-barrel transition', tipJointFlush: 'Short flush collar',
+            tipJointTapered: 'Tapered', tipJointCollared: 'Raised collar',
+            tipFinishFront: 'Matte at the tip end', tipFinishRear: 'Matte at the barrel end',
+            rearGripPattern: 'Grip next to the shaft (last 4 mm)',
+            barrelNose: 'Barrel nose shape', noseProfile: 'Match barrel profile',
+            noseRounded: 'Rounded', noseTapered: 'Conical', noseChamfered: 'Chamfered',
+            shaftInscription: 'Shaft inscription', shaftInscriptionPlaceholder: 'e.g. nickname or initials',
+            tipGripFull: 'Extend grip to the barrel',
             diameterLabel: 'Barrel diameter', resetDiameter: 'Shape default',
             title: 'Dart customisation', subtitle: 'Build your own set. Its appearance does not change accuracy or attributes.',
             preview: 'Current set', owned: 'Equip', selected: 'Selected', buy: 'Buy',
@@ -37,8 +58,11 @@
             flightAccentColor: 'Flight accent colour', flightPattern: 'Flight print', tipLength: 'Point length',
             tipStyle: 'Point finish', shaftLength: 'Shaft length', shaftStyle: 'Shaft material',
             customColor: 'Custom colour', catalogueColor: 'Restore catalogue colour',
-            flightSystem: 'Shaft and flight system', integratedColor: 'Integrated system colour',
-            integratedHint: 'Shaft and flight form one piece in a shared colour. Choose the shape and print in the Flights tab.',
+            flightSystem: 'Shaft and flight system', integratedColor: 'System base colour',
+            integratedShaftColor: 'Shaft colour', integratedFlightColor: 'Flight colour', integratedColorReset: 'Base colour',
+            integratedHint: 'Each part uses the base colour until you choose a custom colour for it.',
+            lockingRingColor: 'Locking ring colour', systemColorReset: 'Factory colour',
+            cupLockHint: 'The shaft, flight and locking ring come as one set.',
             barrel: 'Barrel', flights: 'Flights', shaft: 'Shaft', point: 'Point', tryOn: 'Try on',
             trying: 'Trying on: {item}', reset: 'Back to equipped set', rotate: 'Drag to rotate · keyboard arrows',
             resetView: 'Reset view', fallback: '2D preview', measurements: 'Point {tip} mm · barrel {barrel} mm · shaft {shaft} mm · {weight} g',
@@ -50,6 +74,15 @@
             artworkInvalid: 'Could not load the image. Choose a PNG, JPG or WebP file up to 5 MB.'
         },
         de: {
+            tipFinish: 'Oberfläche der Spitze', tipFinishStandard: 'Standard',
+            tipJoint: 'Spitzenübergang zum Barrel', tipJointFlush: 'Kurzer bündiger Bund',
+            tipJointTapered: 'Konisch', tipJointCollared: 'Erhöhter Bund',
+            tipFinishFront: 'Matt zur Spitze hin', tipFinishRear: 'Matt zum Barrel hin',
+            rearGripPattern: 'Grip am Schaft (letzte 4 mm)',
+            barrelNose: 'Form der Barrel-Nase', noseProfile: 'Wie Barrelprofil',
+            noseRounded: 'Abgerundet', noseTapered: 'Konisch', noseChamfered: 'Abgeschrägt',
+            shaftInscription: 'Schaftbeschriftung', shaftInscriptionPlaceholder: 'Z. B. Spitzname oder Initialen',
+            tipGripFull: 'Grip bis zum Barrel',
             diameterLabel: 'Barrel-Durchmesser', resetDiameter: 'Standard der Form',
             title: 'Dart-Anpassung', subtitle: 'Stelle dein eigenes Set zusammen. Das Aussehen ändert weder Präzision noch Werte.',
             preview: 'Aktuelles Set', owned: 'Ausrüsten', selected: 'Ausgewählt', buy: 'Kaufen',
@@ -60,8 +93,11 @@
             flightAccentColor: 'Zweite Flight-Farbe', flightPattern: 'Flight-Druck', tipLength: 'Spitzenlänge',
             tipStyle: 'Spitzenoberfläche', shaftLength: 'Schaftlänge', shaftStyle: 'Schaftmaterial',
             customColor: 'Eigene Farbe', catalogueColor: 'Katalogfarbe wiederherstellen',
-            flightSystem: 'Schaft- und Flight-System', integratedColor: 'Farbe des integrierten Systems',
-            integratedHint: 'Schaft und Flight bilden ein Teil in derselben Farbe. Form und Druck findest du unter Flights.',
+            flightSystem: 'Schaft- und Flight-System', integratedColor: 'Grundfarbe des Systems',
+            integratedShaftColor: 'Schaftfarbe', integratedFlightColor: 'Flight-Farbe', integratedColorReset: 'Grundfarbe',
+            integratedHint: 'Jedes Teil nutzt die Grundfarbe, bis du dafür eine eigene Farbe wählst.',
+            lockingRingColor: 'Ringfarbe', systemColorReset: 'Werksfarbe',
+            cupLockHint: 'Schaft, Flight und Sicherungsring werden als Set gekauft.',
             barrel: 'Barrel', flights: 'Flights', shaft: 'Schaft', point: 'Spitze', tryOn: 'Anprobieren',
             trying: 'Vorschau: {item}', reset: 'Zum aktuellen Set', rotate: 'Ziehen zum Drehen · Pfeiltasten',
             resetView: 'Ansicht zurücksetzen', fallback: '2D-Vorschau', measurements: 'Spitze {tip} mm · Barrel {barrel} mm · Schaft {shaft} mm · {weight} g',
@@ -73,6 +109,15 @@
             artworkInvalid: 'Bild konnte nicht geladen werden. Wähle eine PNG-, JPG- oder WebP-Datei bis 5 MB.'
         },
         nl: {
+            tipFinish: 'Oppervlak van de punt', tipFinishStandard: 'Standaard',
+            tipJoint: 'Overgang van punt naar barrel', tipJointFlush: 'Korte vlakke kraag',
+            tipJointTapered: 'Conisch', tipJointCollared: 'Verhoogde kraag',
+            tipFinishFront: 'Mat aan de puntzijde', tipFinishRear: 'Mat aan de barrelzijde',
+            rearGripPattern: 'Grip bij de shaft (laatste 4 mm)',
+            barrelNose: 'Vorm van de barrelneus', noseProfile: 'Volgens barrelprofiel',
+            noseRounded: 'Afgerond', noseTapered: 'Conisch', noseChamfered: 'Afgeschuind',
+            shaftInscription: 'Tekst op de shaft', shaftInscriptionPlaceholder: 'Bijv. bijnaam of initialen',
+            tipGripFull: 'Grip tot aan de barrel',
             diameterLabel: 'Barreldiameter', resetDiameter: 'Standaard van de vorm',
             title: 'Darts personaliseren', subtitle: 'Stel je eigen set samen. Het uiterlijk verandert de nauwkeurigheid of eigenschappen niet.',
             preview: 'Huidige set', owned: 'Gebruiken', selected: 'Geselecteerd', buy: 'Kopen',
@@ -83,8 +128,11 @@
             flightAccentColor: 'Tweede flightkleur', flightPattern: 'Flightopdruk', tipLength: 'Puntlengte',
             tipStyle: 'Puntafwerking', shaftLength: 'Shaftlengte', shaftStyle: 'Shaftmateriaal',
             customColor: 'Eigen kleur', catalogueColor: 'Cataloguskleur herstellen',
-            flightSystem: 'Shaft- en flightsysteem', integratedColor: 'Kleur geïntegreerd systeem',
-            integratedHint: 'Shaft en flight vormen één onderdeel in dezelfde kleur. Kies de vorm en opdruk onder Flights.',
+            flightSystem: 'Shaft- en flightsysteem', integratedColor: 'Basiskleur van het systeem',
+            integratedShaftColor: 'Shaftkleur', integratedFlightColor: 'Flightkleur', integratedColorReset: 'Basiskleur',
+            integratedHint: 'Elk onderdeel gebruikt de basiskleur totdat je er een eigen kleur voor kiest.',
+            lockingRingColor: 'Kleur van de borgring', systemColorReset: 'Fabriekskleur',
+            cupLockHint: 'De shaft, flight en borgring zijn samen als set verkrijgbaar.',
             barrel: 'Barrel', flights: 'Flights', shaft: 'Shaft', point: 'Punt', tryOn: 'Voorbeeld',
             trying: 'Voorbeeld: {item}', reset: 'Terug naar huidige set', rotate: 'Sleep om te draaien · pijltjestoetsen',
             resetView: 'Weergave herstellen', fallback: '2D-voorbeeld', measurements: 'Punt {tip} mm · barrel {barrel} mm · shaft {shaft} mm · {weight} g',
@@ -151,6 +199,7 @@
     const catalogue = Object.freeze({
         shaftColor: Object.freeze([
             item('graphite', 0, '#263640', ['Grafitowy', 'Graphite', 'Graphit', 'Grafiet']),
+            item('clear', 0, '#f4f6f7', ['Bezbarwny / biały', 'Clear / white', 'Farblos / weiß', 'Kleurloos / wit']),
             item('crimson', 220, '#b71932', ['Karmazynowy', 'Crimson', 'Karminrot', 'Karmozijn']),
             item('royal-blue', 220, '#1769aa', ['Królewski błękit', 'Royal blue', 'Königsblau', 'Koningsblauw']),
             item('ivory', 280, '#e8e3d7', ['Kość słoniowa', 'Ivory', 'Elfenbein', 'Ivoor']),
@@ -191,6 +240,7 @@
             item('torpedo', 680, null, ['Torpedo', 'Torpedo', 'Torpedo', 'Torpedo']),
             item('scallop', 820, null, ['Scallop — wcięcie', 'Scallop', 'Scallop', 'Scallop']),
             item('bomb', 740, null, ['Bomb — pękaty', 'Bomb', 'Bomb', 'Bomb']),
+            item('wide-bomb', 740, null, ['Szeroka bomba', 'Wide Bomb', 'Breite Bombenform', 'Brede bom']),
             item('tapered', 700, null, ['Zwężany', 'Tapered', 'Konisch', 'Taps'])
         ]),
         flightShape: Object.freeze([
@@ -217,7 +267,15 @@
             item('wave', 500, null, ['Falowany', 'Wave grip', 'Wellengriff', 'Golfgrip']),
             item('cross-cut', 640, null, ['Krzyżowe nacięcia', 'Cross-cut', 'Kreuzschnitt', 'Kruisgroeven']),
             item('spiral', 700, null, ['Spiralny', 'Spiral grip', 'Spiralgriff', 'Spiraalgrip']),
-            item('scalloped-rings', 620, null, ['Zaokrąglone ringi', 'Scalloped rings', 'Gerundete Ringe', 'Afgeronde ringen'])
+            item('scalloped-rings', 620, null, ['Zaokrąglone ringi', 'Scalloped rings', 'Gerundete Ringe', 'Afgeronde ringen']),
+            item('fine-rounded-rings', 420, null, ['Drobne obłe ringi', 'Fine rounded rings', 'Feine Rundringe', 'Fijne afgeronde ringen']),
+            item('square-rings', 520, null, ['Szerokie prostokątne ringi', 'Wide square rings', 'Breite Rechteckringe', 'Brede vierkante ringen']),
+            item('honeycomb', 740, null, ['Plaster miodu', 'Honeycomb', 'Wabengriff', 'Honingraatgrip']),
+            item('inset-rings', 500, null, ['Głębokie rowki pierścieniowe', 'Deep ring channels', 'Tiefe Ringnuten', 'Diepe ringgroeven']),
+            item('clustered-rings', 580, null, ['Grupy czterech ringów', 'Four-ring clusters', 'Vierer-Ringgruppen', 'Groepen van vier ringen']),
+            item('stepped-shark', 680, null, ['Schodkowy Shark', 'Stepped shark', 'Stufen-Shark', 'Getrapte sharkgrip']),
+            item('beveled-hex', 820, null, ['Sześciokąty z obwódką', 'Beveled hexagons', 'Sechsecke mit Fase', 'Afgeschuinde zeshoeken']),
+            item('layered-hex', 920, null, ['Warstwowe sześciokąty', 'Layered hexagons', 'Mehrstufige Sechsecke', 'Gelaagde zeshoeken'])
         ]),
         barrelAccentColor: Object.freeze([
             item('graphite', 0, '#263640', ['Grafitowy', 'Graphite', 'Graphit', 'Grafiet']),
@@ -292,14 +350,20 @@
         shaftStyle: Object.freeze([
             item('nylon', 0, null, ['Nylon', 'Nylon', 'Nylon', 'Nylon']),
             item('aluminium', 360, null, ['Aluminium', 'Aluminium', 'Aluminium', 'Aluminium']),
-            item('carbon', 520, null, ['Włókno węglowe', 'Carbon fibre', 'Carbonfaser', 'Koolstofvezel'])
+            item('carbon', 520, null, ['Włókno węglowe', 'Carbon fibre', 'Carbonfaser', 'Koolstofvezel']),
+            item('clear', 280, null, ['Przezroczysty poliwęglan', 'Clear polycarbonate', 'Transparentes Polycarbonat', 'Transparant polycarbonaat'])
         ]),
         flightSystem: Object.freeze([
             item('separate', 0, null, ['Osobny shaft i piórko', 'Separate shaft and flight', 'Schaft und Flight getrennt', 'Losse shaft en flight']),
             item('integrated-solid', 650, null, ['Zintegrowany — nieprzezroczysty', 'Integrated — opaque', 'Integriert — undurchsichtig', 'Geïntegreerd — ondoorzichtig']),
             item('integrated-clear', 750, null, ['Zintegrowany — przezroczysty', 'Integrated — transparent', 'Integriert — transparent', 'Geïntegreerd — transparant']),
             item('integrated-ribbed', 850, null, ['Zintegrowany — żebrowany', 'Integrated — ribbed', 'Integriert — gerippt', 'Geïntegreerd — geribbeld']),
-            item('integrated-frosted', 800, null, ['Zintegrowany — matowy', 'Integrated — frosted', 'Integriert — matt', 'Geïntegreerd — mat'])
+            item('integrated-frosted', 800, null, ['Zintegrowany — matowy', 'Integrated — frosted', 'Integriert — matt', 'Geïntegreerd — mat']),
+            item('integrated-vector', 850, null, ['Vector Flex', 'Vector Flex', 'Vector Flex', 'Vector Flex']),
+            item('integrated-aero', 880, null, ['Aero Arc', 'Aero Arc', 'Aero Arc', 'Aero Arc']),
+            item('integrated-prism', 950, null, ['Prism Fuse', 'Prism Fuse', 'Prism Fuse', 'Prism Fuse']),
+            item('integrated-soft', 900, null, ['Soft Form', 'Soft Form', 'Soft Form', 'Soft Form']),
+            item('cup-lock', 950, null, ['Cup Lock', 'Cup Lock', 'Cup Lock', 'Cup Lock'])
         ]),
         integratedColor: Object.freeze([
             item('white', 0, '#f4f6f7', ['Biały / bezbarwny', 'White / clear', 'Weiß / farblos', 'Wit / kleurloos']),
@@ -313,15 +377,18 @@
         ])
     });
     const categoryKeys = Object.freeze(Object.keys(catalogue));
+    const dartCustomizationVersion = 9;
+    const integratedPartColors = root.dartModel.integratedPartColorFields;
     const customColorFields = Object.freeze(['barrelColor', 'barrelAccentColor', 'shaftColor', 'tipColor',
-        'flightColor', 'flightAccentColor', 'integratedColor']);
+        'flightColor', 'flightAccentColor', 'integratedColor', ...integratedPartColors]);
     const validCustomColor = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
     const defaults = Object.freeze({ ...Object.fromEntries(categoryKeys.map(key => [key, catalogue[key][0].id])), tipLength: '30' });
     const parts = Object.freeze({ barrel: ['barrelShape', 'barrelPattern', 'barrelColor', 'barrelAccentColor', 'barrelAccentStyle'],
-        flights: ['flightShape', 'flightColor', 'flightAccentColor', 'flightPattern'],
-        shaft: ['flightSystem', 'shaftLength', 'integratedColor', 'shaftStyle', 'shaftColor'], point: ['tipLength', 'tipStyle', 'tipColor'] });
+        flights: ['flightShape', 'flightColor', 'integratedFlightColor', 'flightAccentColor', 'flightPattern'],
+        shaft: ['flightSystem', 'shaftLength', 'integratedColor', 'integratedShaftColor', 'lockingRingColor', 'shaftStyle', 'shaftColor'], point: ['tipStyle', 'tipColor'] });
     let activePart = 'barrel';
     let previewSelection = null;
+    const referenceGripImageCache = new Map();
 
     const kitSlotText = {
         pl: { title: 'Twoje zestawy', hint: '3 wolne sloty na własne zestawy. Zapisujesz założone elementy, wraz z gripem, wymiarami, kolorami i grafiką piórek. Przymierzane elementy nie są zapisywane.',
@@ -348,7 +415,9 @@
     let kitSlotNotice = null;
     const validKitSlotIndex = index => Number.isInteger(index) && index >= 0 && index < 3;
     const copyKitSelection = selected => ({ ...selected, gripZones: { ...selected.gripZones },
-        gripSections: [...selected.gripSections], gripRegions: selected.gripRegions?.map(region => ({ ...region })) ?? null });
+        gripSections: [...selected.gripSections], gripRegions: selected.gripRegions?.map(region => ({ ...region })) ?? null,
+        barrelPaint: root.dartModel.normalizeBarrelPaint(selected.barrelPaint),
+        barrelRecesses: root.dartModel.normalizeBarrelRecesses(selected.barrelRecesses, selected.barrelLength) });
     function trKitSlot(key, values = {}) {
         const lang = typeof currentLang === 'string' && kitSlotText[currentLang] ? currentLang : 'pl';
         return kitSlotText[lang][key].replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ''));
@@ -357,16 +426,27 @@
         if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
         const selected = raw.selected;
         if (!selected || typeof selected !== 'object' || Array.isArray(selected)
-            || categoryKeys.some(key => !catalogue[key].some(item => item.id === selected[key]))
+            || categoryKeys.some(key => key !== 'tipLength' && !catalogue[key].some(item => item.id === selected[key]))
+            || root.dartModel.normalizeTipLength(selected.tipLength) === null
+            || (Object.hasOwn(selected, 'tipGripFull') && typeof selected.tipGripFull !== 'boolean')
+            || (Object.hasOwn(selected, 'tipFinish') && selected.tipFinish !== root.dartModel.normalizeTipFinish(selected.tipFinish))
+            || (Object.hasOwn(selected, 'tipJoint') && selected.tipJoint !== root.dartModel.normalizeTipJoint(selected.tipJoint))
+            || (Object.hasOwn(selected, 'barrelNose') && !root.dartModel.barrelNoses.includes(selected.barrelNose))
+            || (Object.hasOwn(selected, 'shaftInscription')
+                && selected.shaftInscription !== root.dartModel.normalizeShaftInscription(selected.shaftInscription))
             || !Number.isInteger(selected.weightGrams) || selected.weightGrams < 12 || selected.weightGrams > 40
-            || !Number.isInteger(selected.barrelLength) || selected.barrelLength < 35 || selected.barrelLength > 55
+            || !Number.isInteger(selected.barrelLength) || root.dartModel.normalizeBarrelLength(selected.barrelLength) === null
             || selected.barrelDiameter !== root.dartModel.normalizeBarrelDiameter(selected.barrelDiameter)
             || !isDartOptionCompatible('shaftLength', selected.shaftLength, selected)) return null;
         const validGrip = id => catalogue.barrelPattern.some(item => item.id === id);
         if (!selected.gripZones || ['front', 'middle', 'rear'].some(zone => !validGrip(selected.gripZones[zone]))
             || !Array.isArray(selected.gripSections) || selected.gripSections.length !== 9 || !selected.gripSections.every(validGrip)
-            || !root.dartModel.validGripRegions(selected.gripRegions, selected.barrelLength)) return null;
+            || (Object.hasOwn(selected, 'rearGripPattern') && !validGrip(selected.rearGripPattern))
+            || !root.dartModel.validGripRegions(selected.gripRegions, selected.barrelLength)
+            || (Object.hasOwn(selected, 'barrelRecesses') && !root.dartModel.validBarrelRecesses(selected.barrelRecesses, selected.barrelLength))
+            || !root.dartModel.validBarrelPaint(selected.barrelPaint ?? null)) return null;
         if (raw.flightArtwork !== null && !root.dartModel.validFlightArtwork(raw.flightArtwork)) return null;
+        if (raw.flightArtworkFaces != null && !root.dartModel.validFlightArtworkFaces(raw.flightArtworkFaces)) return null;
         if (raw.dartEntryAngle !== null && (!Number.isInteger(raw.dartEntryAngle) || raw.dartEntryAngle < -10 || raw.dartEntryAngle > 45)) return null;
         const customColors = {};
         for (const key of customColorFields) {
@@ -376,11 +456,22 @@
             }
         }
         const clean = Object.fromEntries(categoryKeys.map(key => [key, selected[key]]));
+        clean.tipLength = String(root.dartModel.normalizeTipLength(selected.tipLength));
+        clean.tipGripFull = selected.tipGripFull === true;
+        clean.tipFinish = root.dartModel.normalizeTipFinish(selected.tipFinish);
+        clean.tipJoint = root.dartModel.normalizeTipJoint(selected.tipJoint);
+        clean.barrelNose = root.dartModel.normalizeBarrelNose(selected.barrelNose);
+        clean.shaftInscription = root.dartModel.normalizeShaftInscription(selected.shaftInscription);
+        clean.rearGripPattern = root.dartModel.normalizeRearGripPattern(selected.rearGripPattern);
         Object.assign(clean, { weightGrams: selected.weightGrams, barrelLength: selected.barrelLength,
             barrelDiameter: selected.barrelDiameter, gripZones: Object.fromEntries(['front', 'middle', 'rear'].map(zone => [zone, selected.gripZones[zone]])),
-            gripSections: [...selected.gripSections], gripRegions: root.dartModel.normalizeGripRegions(selected.gripRegions, selected.barrelLength) });
+            gripSections: [...selected.gripSections], gripRegions: root.dartModel.normalizeGripRegions(selected.gripRegions, selected.barrelLength),
+            barrelPaint: root.dartModel.normalizeBarrelPaint(selected.barrelPaint),
+            barrelRecesses: root.dartModel.normalizeBarrelRecesses(selected.barrelRecesses, selected.barrelLength) });
         return { selected: clean, customColors, flightArtwork: raw.flightArtwork,
-            flightArtworkName: raw.flightArtwork ? String(raw.flightArtworkName || '').slice(0, 60) : '', dartEntryAngle: raw.dartEntryAngle };
+            ...(raw.flightArtworkFaces ? { flightArtworkFaces: raw.flightArtworkFaces } : {}),
+            flightArtworkName: raw.flightArtwork || raw.flightArtworkFaces ? String(raw.flightArtworkName || '').slice(0, 60) : '',
+            dartEntryAngle: raw.dartEntryAngle };
     }
     function normalizeDartKitSlots(candidate) {
         if (!candidate || typeof candidate !== 'object') return [null, null, null];
@@ -425,7 +516,7 @@
         // A system change may leave an incompatible, inactive shaft length in the editor.
         selected.shaftLength = isDartOptionCompatible('shaftLength', selected.shaftLength, selected) ? selected.shaftLength : defaults.shaftLength;
         const configuration = normalizeDartKitConfiguration({ selected, customColors: { ...state.customColors }, flightArtwork: state.flightArtwork,
-            flightArtworkName: state.flightArtworkName, dartEntryAngle: getDartEntryAngleForPlayer(player) });
+            flightArtworkFaces: state.flightArtworkFaces, flightArtworkName: state.flightArtworkName, dartEntryAngle: getDartEntryAngleForPlayer(player) });
         if (!configuration) return false;
         slots[index] = { version: 1, name: typeof name === 'string' ? name.trim().slice(0, 40) : old?.name || '', savedAt: Date.now(), configuration };
         kitSlotNotice = null; refreshKitSlotPanel(); saveKitSlotChange('done', index); return true;
@@ -435,13 +526,15 @@
         const slot = normalizeDartKitSlots(player)[index];
         if (!slot) return false;
         const state = normalizeDartCustomization(player), config = slot.configuration;
-        const grips = [...Object.values(config.selected.gripZones), ...config.selected.gripSections,
+        const grips = [...Object.values(config.selected.gripZones), ...config.selected.gripSections, config.selected.rearGripPattern,
             ...(config.selected.gripRegions || []).map(region => region.pattern)];
-        if (categoryKeys.some(key => !state.owned[key].includes(config.selected[key])) || grips.some(id => !state.owned.barrelPattern.includes(id))) {
+        if (categoryKeys.some(key => key !== 'tipLength' && !state.owned[key].includes(config.selected[key]))
+            || grips.some(id => !state.owned.barrelPattern.includes(id))) {
             updateKitSlotNotice('unavailable', index); return false;
         }
         state.selected = copyKitSelection(config.selected); state.customColors = { ...config.customColors };
-        state.flightArtwork = config.flightArtwork; state.flightArtworkName = config.flightArtworkName;
+        state.flightArtwork = config.flightArtwork; state.flightArtworkFaces = config.flightArtworkFaces || null;
+        state.flightArtworkName = config.flightArtworkName;
         if (config.dartEntryAngle === null) delete player.dartEntryAngle; else player.dartEntryAngle = config.dartEntryAngle;
         previewSelection = null; kitSlotNotice = null; notifyChange();
         if (typeof showShopScreen === 'function') showShopScreen(); else refreshPreview();
@@ -503,10 +596,13 @@
         const owned = previous.owned && typeof previous.owned === 'object' ? previous.owned : {};
         const artwork = typeof root.dartModel?.validFlightArtwork === 'function' && root.dartModel.validFlightArtwork(previous.flightArtwork)
             ? previous.flightArtwork : null;
+        const artworkFaces = root.dartModel.validFlightArtworkFaces(previous.flightArtworkFaces)
+            ? previous.flightArtworkFaces : null;
         const customColors = previous.customColors && typeof previous.customColors === 'object' && !Array.isArray(previous.customColors)
             ? previous.customColors : {};
-        const normalized = { version: 8, selected: {}, owned: {}, customColors: {}, flightArtwork: artwork,
-            flightArtworkName: artwork ? String(previous.flightArtworkName || '').slice(0, 60) : '' };
+        const normalized = { version: dartCustomizationVersion, selected: {}, owned: {}, customColors: {}, flightArtwork: artwork,
+            ...(artworkFaces ? { flightArtworkFaces: artworkFaces } : {}),
+            flightArtworkName: artwork || artworkFaces ? String(previous.flightArtworkName || '').slice(0, 60) : '' };
         customColorFields.forEach(field => {
             if (Object.hasOwn(customColors, field) && validCustomColor(customColors[field]))
                 normalized.customColors[field] = customColors[field].toLowerCase();
@@ -521,6 +617,15 @@
                 ? migratedChoice : defaults[category];
             normalized.selected[category] = choice;
         });
+        if (previous.version >= dartCustomizationVersion) {
+            const tipLength = root.dartModel.normalizeTipLength(selected.tipLength);
+            if (tipLength !== null) normalized.selected.tipLength = String(tipLength);
+        }
+        normalized.selected.tipGripFull = selected.tipGripFull === true;
+        normalized.selected.tipFinish = root.dartModel.normalizeTipFinish(selected.tipFinish);
+        normalized.selected.tipJoint = root.dartModel.normalizeTipJoint(selected.tipJoint);
+        normalized.selected.barrelNose = root.dartModel.normalizeBarrelNose(selected.barrelNose);
+        normalized.selected.shaftInscription = root.dartModel.normalizeShaftInscription(selected.shaftInscription);
         const savedZones = selected.gripZones && typeof selected.gripZones === 'object' ? selected.gripZones : {};
         normalized.selected.gripZones = Object.fromEntries(['front', 'middle', 'rear'].map(zone => [zone,
             normalized.owned.barrelPattern.includes(savedZones[zone]) ? savedZones[zone] : normalized.selected.barrelPattern]));
@@ -529,10 +634,14 @@
         normalized.selected.gripSections = Array.from({ length: 9 }, (_, index) =>
             normalized.owned.barrelPattern.includes(savedSections[index]) ? savedSections[index]
                 : normalized.selected.gripZones[['front', 'middle', 'rear'][Math.floor(index / 3)]]);
-        const weight = Number(selected.weightGrams), length = Number(selected.barrelLength);
+        normalized.selected.rearGripPattern = normalized.owned.barrelPattern.includes(selected.rearGripPattern)
+            ? selected.rearGripPattern : 'smooth';
+        const weight = Number(selected.weightGrams);
         normalized.selected.weightGrams = Number.isInteger(weight) && weight >= 12 && weight <= 40 ? weight : 23;
-        normalized.selected.barrelLength = Number.isInteger(length) && length >= 35 && length <= 55 ? length : 50;
+        normalized.selected.barrelLength = root.dartModel.normalizeBarrelLength(selected.barrelLength) ?? 50;
         normalized.selected.barrelDiameter = root.dartModel.normalizeBarrelDiameter(selected.barrelDiameter);
+        normalized.selected.barrelPaint = root.dartModel.normalizeBarrelPaint(selected.barrelPaint);
+        normalized.selected.barrelRecesses = root.dartModel.normalizeBarrelRecesses(selected.barrelRecesses, normalized.selected.barrelLength);
         normalized.selected.gripRegions = root.dartModel.normalizeGripRegions(selected.gripRegions,normalized.selected.barrelLength);
         if (normalized.selected.gripRegions) normalized.selected.gripRegions = normalized.selected.gripRegions
             .filter(region => normalized.owned.barrelPattern.includes(region.pattern));
@@ -562,8 +671,15 @@
         const hash = hashIdentity(candidate);
         const picks = {};
         categoryKeys.forEach((category, index) => {
-            // Adding a selectable length must not reroll existing AI equipment.
-            const list = category === 'shaftLength' ? catalogue[category].filter(entry => ['28', '35', '41'].includes(entry.id)) : catalogue[category];
+            // Keep the combinations assigned to existing AI players stable when adding editor options.
+            let list = catalogue[category];
+            if (category === 'shaftLength') list = list.filter(entry => ['28', '35', '41'].includes(entry.id));
+            if (category === 'barrelPattern') list = list.filter(entry => !root.dartModel.referenceGripPatterns.includes(entry.id));
+            if (category === 'shaftStyle' || category === 'shaftColor') list = list.filter(entry => entry.id !== 'clear');
+            if (category === 'flightSystem') list = list.filter(entry => {
+                const profile = root.dartModel.flightSystemProfile(entry.id);
+                return !profile.stem && !profile.lockingRing;
+            });
             const mixed = Math.imul(hash ^ Math.imul(index + 3, 0x9e3779b1), 0x85ebca6b) >>> 0;
             picks[category] = list[mixed % list.length].id;
         });
@@ -577,34 +693,49 @@
             if (validCustomColor(color) && !Object.hasOwn(trying, field))
                 values[field] = { ...values[field], id: 'custom', color };
         });
-        const integrated = values.flightSystem.id !== 'separate';
-        const shaftLength = root.dartModel.shaftLengths(values.flightSystem.id).includes(Number(values.shaftLength.id))
+        const flightSystem = values.flightSystem.id, integrated = flightSystem !== 'separate';
+        const shaftLength = root.dartModel.shaftLengths(flightSystem).includes(Number(values.shaftLength.id))
             ? Number(values.shaftLength.id) : Number(defaults.shaftLength);
-        const shaft = integrated ? values.integratedColor : values.shaftColor;
-        const flight = integrated ? values.integratedColor : values.flightColor;
+        const barrelLength = root.dartModel.normalizeBarrelLength(selections.barrelLength) ?? 50;
+        const shaft = integrated ? values.integratedShaftColor ?? values.integratedColor : values.shaftColor;
+        const flight = integrated ? values.integratedFlightColor ?? values.integratedColor : values.flightColor;
+        const partColorOverrides = Object.fromEntries(integratedPartColors.map(field => [field, values[field]?.color ?? null]));
+        const systemColors = { flightSystem, integratedColor: values.integratedColor.color, ...partColorOverrides };
+        const factoryColors = root.dartModel.flightSystemProfile(flightSystem).partColors;
         return Object.freeze({
             source,
-            shaftColorId: shaft.id, shaftColor: shaft.color,
-            flightColorId: flight.id, flightColor: flight.color,
-            flightSystem: values.flightSystem.id, integratedColor: values.integratedColor.color,
+            shaftColorId: factoryColors && !values.integratedShaftColor ? 'system' : shaft.id,
+            shaftColor: integrated ? root.dartModel.flightSystemPartColor(systemColors, 'integratedShaftColor') : shaft.color,
+            flightColorId: factoryColors && !values.integratedFlightColor ? 'system' : flight.id,
+            flightColor: integrated ? root.dartModel.flightSystemPartColor(systemColors, 'integratedFlightColor') : flight.color,
+            ...systemColors,
             integratedColorId: values.integratedColor.id,
             barrelColorId: values.barrelColor.id, barrelColor: values.barrelColor.color,
             tipColorId: values.tipColor.id, tipColor: values.tipColor.color,
-            barrelShape: values.barrelShape.id, flightShape: values.flightShape.id,
+            barrelShape: values.barrelShape.id, barrelNose: root.dartModel.normalizeBarrelNose(selections.barrelNose),
+            flightShape: values.flightShape.id,
             barrelPattern: values.barrelPattern.id, patternAccent: values.flightAccentColor.color,
             gripZones: { ...selections.gripZones },
             gripSections: selections.gripSections ? [...selections.gripSections] : undefined,
-            gripRegions: root.dartModel.normalizeGripRegions(selections.gripRegions,Number(selections.barrelLength) || 50),
+            rearGripPattern: root.dartModel.normalizeRearGripPattern(selections.rearGripPattern),
+            gripRegions: root.dartModel.normalizeGripRegions(selections.gripRegions, barrelLength),
+            barrelRecesses: root.dartModel.normalizeBarrelRecesses(selections.barrelRecesses, barrelLength),
             weightGrams: Number(selections.weightGrams) || 23,
-            barrelLength: Number(selections.barrelLength) || 50,
+            barrelLength,
             barrelDiameter: root.dartModel.normalizeBarrelDiameter(selections.barrelDiameter),
             barrelAccentColorId: values.barrelAccentColor.id, barrelAccentColor: values.barrelAccentColor.color,
             barrelAccentStyle: values.barrelAccentStyle.id,
+            barrelPaint: root.dartModel.normalizeBarrelPaint(selections.barrelPaint),
             flightAccentColorId: values.flightAccentColor.id, flightAccentColor: values.flightAccentColor.color,
             flightPattern: values.flightPattern.id,
             flightArtwork: source === 'career' ? owner?.dartCustomization?.flightArtwork || null : null,
-            tipLength: Number(values.tipLength.id), tipStyle: values.tipStyle.id,
-            shaftLength, shaftStyle: values.shaftStyle.id,
+            ...(source === 'career' && owner?.dartCustomization?.flightArtworkFaces
+                ? { flightArtworkFaces: owner.dartCustomization.flightArtworkFaces } : {}),
+            tipLength: root.dartModel.normalizeTipLength(selections.tipLength) ?? Number(defaults.tipLength),
+            tipStyle: values.tipStyle.id, tipGripFull: selections.tipGripFull === true,
+            tipFinish: root.dartModel.normalizeTipFinish(selections.tipFinish),
+            tipJoint: root.dartModel.normalizeTipJoint(selections.tipJoint),
+            shaftLength, shaftStyle: values.shaftStyle.id, shaftInscription: root.dartModel.normalizeShaftInscription(selections.shaftInscription),
             ownerKey: String(owner?.id || owner?.sourceName || owner?.name || '')
         });
     }
@@ -624,11 +755,18 @@
             result[field] = typeof raw[field] === 'string' && /^#[0-9a-f]{6}$/i.test(raw[field])
                 ? raw[field].toLowerCase() : base[field];
         }
-        result.tipLength = [26, 30, 35, 40, 50].includes(Number(raw.tipLength)) ? Number(raw.tipLength) : base.tipLength;
+        for (const field of integratedPartColors) result[field] = root.dartModel.normalizeIntegratedPartColor(raw[field]);
+        result.tipLength = root.dartModel.normalizeTipLength(raw.tipLength) ?? base.tipLength;
+        result.tipGripFull = raw.tipGripFull === true;
+        result.tipFinish = root.dartModel.normalizeTipFinish(raw.tipFinish);
+        result.tipJoint = root.dartModel.normalizeTipJoint(raw.tipJoint);
         result.shaftLength = root.dartModel.shaftLengths(result.flightSystem).includes(Number(raw.shaftLength)) ? Number(raw.shaftLength) : base.shaftLength;
-        result.barrelLength = Number.isInteger(Number(raw.barrelLength)) && Number(raw.barrelLength) >= 35
-            && Number(raw.barrelLength) <= 55 ? Number(raw.barrelLength) : base.barrelLength;
+        result.shaftInscription = root.dartModel.normalizeShaftInscription(raw.shaftInscription);
+        result.barrelLength = root.dartModel.normalizeBarrelLength(raw.barrelLength) ?? base.barrelLength;
         result.barrelDiameter = root.dartModel.normalizeBarrelDiameter(raw.barrelDiameter);
+        result.barrelNose = root.dartModel.normalizeBarrelNose(raw.barrelNose);
+        result.barrelPaint = root.dartModel.normalizeBarrelPaint(raw.barrelPaint);
+        result.barrelRecesses = root.dartModel.normalizeBarrelRecesses(raw.barrelRecesses, result.barrelLength);
         result.weightGrams = Number.isInteger(Number(raw.weightGrams)) && Number(raw.weightGrams) >= 12
             && Number(raw.weightGrams) <= 40 ? Number(raw.weightGrams) : base.weightGrams;
         const zones = raw.gripZones && typeof raw.gripZones === 'object' && !Array.isArray(raw.gripZones)
@@ -636,8 +774,12 @@
         result.gripZones = Object.fromEntries(['front', 'middle', 'rear'].map(zone => [zone,
             catalogue.barrelPattern.some(item => item.id === zones[zone]) ? zones[zone] : result.barrelPattern]));
         result.gripSections = root.dartModel.normalize({ ...result, gripSections: raw.gripSections }).gripSections;
+        result.rearGripPattern = root.dartModel.normalizeRearGripPattern(raw.rearGripPattern);
         result.gripRegions = root.dartModel.normalizeGripRegions(raw.gripRegions,result.barrelLength);
         result.flightArtwork = root.dartModel.validFlightArtwork(raw.flightArtwork) ? raw.flightArtwork : null;
+        if (raw.flightArtworkFaces && root.dartModel.validFlightArtworkFaces(raw.flightArtworkFaces)) {
+            result.flightArtworkFaces = raw.flightArtworkFaces;
+        }
         return result;
     }
     function isValidAiDartAppearance(input) {
@@ -648,7 +790,30 @@
         const hasSections = Object.prototype.hasOwnProperty.call(input, 'gripSections');
         const hasDiameter = Object.prototype.hasOwnProperty.call(input, 'barrelDiameter');
         const hasRegions = Object.prototype.hasOwnProperty.call(input, 'gripRegions');
-        if (Object.keys(input).length !== fields.length + 1 + Number(hasSections) + Number(hasDiameter) + Number(hasRegions)) return false;
+        const hasPaint = Object.prototype.hasOwnProperty.call(input, 'barrelPaint');
+        const hasTipGripFull = Object.hasOwn(input, 'tipGripFull');
+        const hasTipFinish = Object.hasOwn(input, 'tipFinish');
+        const hasTipJoint = Object.hasOwn(input, 'tipJoint');
+        const hasShaftInscription = Object.hasOwn(input, 'shaftInscription');
+        const hasRecesses = Object.hasOwn(input, 'barrelRecesses');
+        const hasRearGrip = Object.hasOwn(input, 'rearGripPattern');
+        const hasBarrelNose = Object.hasOwn(input, 'barrelNose');
+        const hasArtworkFaces = Object.hasOwn(input, 'flightArtworkFaces');
+        const partColorFields = integratedPartColors.filter(field => Object.hasOwn(input, field));
+        if (Object.keys(input).length !== fields.length + 1 + Number(hasSections) + Number(hasDiameter)
+            + Number(hasRegions) + Number(hasPaint) + Number(hasTipGripFull) + Number(hasShaftInscription)
+            + Number(hasRecesses) + Number(hasRearGrip) + Number(hasTipFinish) + Number(hasBarrelNose)
+            + Number(hasArtworkFaces) + Number(hasTipJoint) + partColorFields.length) return false;
+        if (hasArtworkFaces && !root.dartModel.validFlightArtworkFaces(input.flightArtworkFaces)) return false;
+        if (partColorFields.some(field => input[field] !== normal[field])) return false;
+        if (hasBarrelNose && input.barrelNose !== normal.barrelNose) return false;
+        if (hasTipFinish && input.tipFinish !== normal.tipFinish) return false;
+        if (hasTipJoint && input.tipJoint !== normal.tipJoint) return false;
+        if (hasRearGrip && input.rearGripPattern !== normal.rearGripPattern) return false;
+        if (hasRecesses && !root.dartModel.validBarrelRecesses(input.barrelRecesses, normal.barrelLength)) return false;
+        if (hasShaftInscription && input.shaftInscription !== normal.shaftInscription) return false;
+        if (hasTipGripFull && typeof input.tipGripFull !== 'boolean') return false;
+        if (hasPaint && !root.dartModel.validBarrelPaint(input.barrelPaint)) return false;
         if (hasRegions && !root.dartModel.validGripRegions(input.gripRegions,normal.barrelLength)) return false;
         if (hasDiameter && input.barrelDiameter !== normal.barrelDiameter) return false;
         if (hasSections && (!Array.isArray(input.gripSections) || input.gripSections.length !== 9
@@ -676,17 +841,31 @@
             }
             if (isColor) state.customColors[category] = appearance[category];
         }
+        for (const field of integratedPartColors) {
+            if (appearance[field]) state.customColors[field] = appearance[field];
+            else delete state.customColors[field];
+        }
         state.selected.gripZones = { ...appearance.gripZones };
         state.selected.gripSections = [...appearance.gripSections];
         state.selected.gripRegions = appearance.gripRegions;
-        for (const pattern of [...Object.values(appearance.gripZones), ...appearance.gripSections,
+        state.selected.rearGripPattern = appearance.rearGripPattern;
+        for (const pattern of [...Object.values(appearance.gripZones), ...appearance.gripSections, appearance.rearGripPattern,
             ...(appearance.gripRegions || []).map(region => region.pattern)]) {
             if (!state.owned.barrelPattern.includes(pattern)) state.owned.barrelPattern.push(pattern);
         }
         state.selected.weightGrams = appearance.weightGrams;
         state.selected.barrelLength = appearance.barrelLength;
         state.selected.barrelDiameter = appearance.barrelDiameter;
+        state.selected.barrelNose = appearance.barrelNose;
+        state.selected.barrelPaint = appearance.barrelPaint;
+        state.selected.barrelRecesses = appearance.barrelRecesses;
+        state.selected.tipLength = String(appearance.tipLength);
+        state.selected.tipGripFull = appearance.tipGripFull;
+        state.selected.tipFinish = appearance.tipFinish;
+        state.selected.tipJoint = appearance.tipJoint;
+        state.selected.shaftInscription = appearance.shaftInscription;
         state.flightArtwork = appearance.flightArtwork;
+        state.flightArtworkFaces = appearance.flightArtworkFaces || null;
         state.flightArtworkName = '';
         // The career uses its editable, owned kit rather than the AI override.
         delete candidate.aiDartAppearance;
@@ -728,39 +907,11 @@
         if (input?.files) input.value = '';
         if (typeof player === 'undefined' || !file) return false;
         const owner = player;
-        if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
-            if (typeof alert === 'function') alert(tr('artworkInvalid'));
-            return false;
-        }
-        let url;
         try {
-            url = URL.createObjectURL(file);
-            const image = await new Promise((resolve, reject) => {
-                const loaded = new Image();
-                loaded.onload = () => resolve(loaded);
-                loaded.onerror = reject;
-                loaded.src = url;
-            });
-            if (!image.naturalWidth || !image.naturalHeight || image.naturalWidth > 8192 || image.naturalHeight > 8192)
-                throw new Error('Invalid artwork dimensions');
-            let canvas;
-            if (root.flightArtworkEditor) {
-                canvas = await root.flightArtworkEditor.open(image, {
-                    shape: normalizeDartCustomization(owner).selected.flightShape, filename: file.name
-                });
-                if (!canvas || player !== owner) return false;
-            } else {
-                canvas = document.createElement('canvas');
-                canvas.width = canvas.height = 256;
-                const side = Math.min(image.naturalWidth, image.naturalHeight);
-                canvas.getContext('2d').drawImage(image, (image.naturalWidth - side) / 2,
-                    (image.naturalHeight - side) / 2, side, side, 0, 0, 256, 256);
-            }
-            const artwork = canvas.toDataURL('image/png');
-            if (!root.dartModel?.validFlightArtwork(artwork)) throw new Error('Artwork exceeds save limit');
-            root.dartModel.registerFlightArtwork(artwork, canvas);
+            const artwork = await root.flightArtworkEditor.importFile(file, getDartLoadoutForPlayer(owner), () => player === owner);
+            if (!artwork || player !== owner) return false;
             const state = normalizeDartCustomization(owner);
-            state.flightArtwork = artwork;
+            Object.assign(state, artwork);
             state.flightArtworkName = String(file.name || '').slice(0, 60);
             if (typeof saveGame === 'function') saveGame(true);
             if (typeof showShopScreen === 'function') showShopScreen();
@@ -770,16 +921,15 @@
         } catch (_error) {
             if (typeof alert === 'function') alert(tr('artworkInvalid'));
             return false;
-        } finally {
-            if (url) URL.revokeObjectURL(url);
         }
     }
 
     function removeDartFlightArtwork() {
         if (typeof player === 'undefined') return false;
         const state = normalizeDartCustomization(player);
-        if (!state.flightArtwork) return false;
+        if (!state.flightArtwork && !state.flightArtworkFaces) return false;
         state.flightArtwork = null;
+        state.flightArtworkFaces = null;
         state.flightArtworkName = '';
         if (typeof saveGame === 'function') saveGame(true);
         if (typeof showShopScreen === 'function') showShopScreen();
@@ -801,6 +951,15 @@
 
     function isDartOptionCompatible(category, id, selections) {
         return category !== 'shaftLength' || root.dartModel.shaftLengths(selections.flightSystem).includes(Number(id));
+    }
+
+    function isDartSystemFieldVisible(field, flightSystem) {
+        const integrated = flightSystem !== 'separate';
+        const hasLockingRing = Boolean(root.dartModel.flightSystemProfile(flightSystem).lockingRing);
+        if (field === 'lockingRingColor') return hasLockingRing;
+        if (field === 'integratedColor' && hasLockingRing) return false;
+        if (field === 'integratedColor' || integratedPartColors.includes(field)) return integrated;
+        return !integrated || !['shaftStyle', 'shaftColor', 'flightColor'].includes(field);
     }
 
     function equipDartCustomization(category, id) {
@@ -862,7 +1021,7 @@
     }
 
     function setDartDimension(kind, value) {
-        if (typeof player === 'undefined' || !['weightGrams', 'barrelLength', 'barrelDiameter'].includes(kind)) return false;
+        if (typeof player === 'undefined' || !['weightGrams', 'barrelLength', 'barrelDiameter', 'tipLength'].includes(kind)) return false;
         if (kind === 'barrelDiameter') {
             const diameter = root.dartModel.normalizeBarrelDiameter(value);
             if (value !== null && diameter === null) return false;
@@ -872,18 +1031,77 @@
             if (typeof saveGame === 'function') saveGame(true);
             return true;
         }
-        const number = Number(value), minimum = kind === 'weightGrams' ? 12 : 35, maximum = kind === 'weightGrams' ? 40 : 55;
-        if (!Number.isInteger(number) || number < minimum || number > maximum) return false;
+        const number = kind === 'tipLength' ? root.dartModel.normalizeTipLength(value)
+            : kind === 'barrelLength' ? root.dartModel.normalizeBarrelLength(value) : Number(value);
+        if (!Number.isInteger(number) || (kind === 'weightGrams' && (number < 12 || number > 40))) return false;
+        const selection = kind === 'tipLength' ? String(number) : number;
         const state = normalizeDartCustomization(player);
-        if (state.selected[kind] === number) return true;
-        if (kind === 'barrelLength') state.selected.gripRegions = root.dartModel.rescaleGripRegions(
-            state.selected.gripRegions,state.selected.barrelLength,number);
-        state.selected[kind] = number;
+        if (state.selected[kind] === selection) return true;
+        if (kind === 'barrelLength') {
+            state.selected.gripRegions = root.dartModel.rescaleGripRegions(state.selected.gripRegions, state.selected.barrelLength, number);
+            state.selected.barrelRecesses = root.dartModel.rescaleBarrelRecesses(state.selected.barrelRecesses, state.selected.barrelLength, number);
+        }
+        state.selected[kind] = selection;
         previewSelection = null;
         notifyChange(kind);
-        if (kind === 'barrelLength' && Array.isArray(state.selected.gripRegions) && typeof showShopScreen === 'function') showShopScreen();
+        if (kind === 'barrelLength' && (Array.isArray(state.selected.gripRegions) || state.selected.barrelRecesses.length)
+            && typeof showShopScreen === 'function') showShopScreen();
         else refreshPreview();
         if (typeof saveGame === 'function') saveGame(true);
+        return true;
+    }
+
+    function setDartTipGripFull(enabled) {
+        if (typeof player === 'undefined' || !player || typeof enabled !== 'boolean') return false;
+        const state = normalizeDartCustomization(player);
+        state.selected.tipGripFull = enabled;
+        previewSelection = null;
+        notifyChange('tipGripFull');
+        refreshPreview();
+        if (typeof saveGame === 'function') saveGame(true);
+        return true;
+    }
+    function setDartTipFinish(value) {
+        if (typeof player === 'undefined' || !player || !root.dartModel.tipFinishes.includes(value)) return false;
+        const state = normalizeDartCustomization(player);
+        if (state.selected.tipFinish === value) return true;
+        state.selected.tipFinish = value;
+        notifyChange('tipFinish');
+        refreshPreview();
+        if (typeof saveGame === 'function') saveGame(true);
+        return true;
+    }
+    function setDartTipJoint(value) {
+        if (typeof player === 'undefined' || !player || !root.dartModel.tipJoints.includes(value)) return false;
+        const state = normalizeDartCustomization(player);
+        if (state.selected.tipJoint === value) return true;
+        state.selected.tipJoint = value;
+        notifyChange('tipJoint');
+        refreshPreview();
+        if (typeof saveGame === 'function') saveGame(true);
+        return true;
+    }
+    function setDartBarrelNose(value) {
+        if (typeof player === 'undefined' || !player || !root.dartModel.barrelNoses.includes(value)) return false;
+        const state = normalizeDartCustomization(player);
+        if (state.selected.barrelNose === value) return true;
+        state.selected.barrelNose = value;
+        notifyChange('barrelNose');
+        refreshPreview();
+        if (typeof saveGame === 'function') saveGame(true);
+        return true;
+    }
+
+    function setDartShaftInscription(value) {
+        if (typeof player === 'undefined' || !player || typeof value !== 'string') return false;
+        const state = normalizeDartCustomization(player);
+        const inscription = root.dartModel.normalizeShaftInscription(value);
+        if (state.selected.shaftInscription !== inscription) {
+            state.selected.shaftInscription = inscription;
+            notifyChange('shaftInscription');
+            refreshPreview();
+            if (typeof saveGame === 'function') saveGame(true);
+        }
         return true;
     }
 
@@ -908,16 +1126,40 @@
         return true;
     }
 
+    function setDartBarrelPaint(input) {
+        if (typeof player === 'undefined' || !player || !root.dartModel.validBarrelPaint(input)) return false;
+        const state = normalizeDartCustomization(player);
+        state.selected.barrelPaint = root.dartModel.normalizeBarrelPaint(input);
+        previewSelection = null;
+        notifyChange('barrelPaint');
+        refreshPreview();
+        if (typeof saveGame === 'function') saveGame(true);
+        return true;
+    }
+    function setDartBarrelRecesses(input, redraw = true) {
+        if (typeof player === 'undefined' || !player) return false;
+        const state = normalizeDartCustomization(player);
+        if (!root.dartModel.validBarrelRecesses(input, state.selected.barrelLength)) return false;
+        state.selected.barrelRecesses = root.dartModel.normalizeBarrelRecesses(input, state.selected.barrelLength);
+        notifyChange('barrelRecesses');
+        if (redraw && typeof showShopScreen === 'function') showShopScreen();
+        else refreshPreview();
+        if (typeof saveGame === 'function') saveGame(true);
+        return true;
+    }
+
     function setDartGripZone(zone, id, control = null) {
         const zones = ['front', 'middle', 'rear'];
         const fine = Number.isInteger(zone);
-        if (typeof player === 'undefined' || !(fine ? zone >= 0 && zone < 9 : zones.includes(zone))) return false;
+        const shoulder = zone === 'shoulder';
+        if (typeof player === 'undefined' || !(shoulder || (fine ? zone >= 0 && zone < 9 : zones.includes(zone)))) return false;
         const state = normalizeDartCustomization(player);
         const product = catalogue.barrelPattern.find(entry => entry.id === id);
-        const selectedGrip = fine ? state.selected.gripSections[zone] : state.selected.gripZones[zone];
+        const selectedGrip = shoulder ? state.selected.rearGripPattern
+            : fine ? state.selected.gripSections[zone] : state.selected.gripZones[zone];
         const restoreSelection = () => { if (control) control.value = selectedGrip; };
         if (!product) { restoreSelection(); return false; }
-        if (selectedGrip === id && state.selected.gripRegions === null) return true;
+        if (selectedGrip === id && (shoulder || state.selected.gripRegions === null)) return true;
         const needsPurchase = !state.owned.barrelPattern.includes(id);
         if (needsPurchase) {
             const budget = Math.max(0, Number(player.budget) || 0);
@@ -935,27 +1177,34 @@
             state.owned.barrelPattern.push(id);
             if (typeof updateHub === 'function') updateHub();
         }
-        state.selected.gripRegions = null;
-        if (fine) {
+        if (shoulder) {
+            state.selected.rearGripPattern = id;
+        } else if (fine) {
+            state.selected.gripRegions = null;
             state.selected.gripSections[zone] = id;
             const group = Math.floor(zone / 3);
             state.selected.gripZones[zones[group]] = state.selected.gripSections[group * 3 + 1];
         } else {
+            state.selected.gripRegions = null;
             state.selected.gripZones[zone] = id;
             const start = zones.indexOf(zone) * 3;
             state.selected.gripSections.fill(id, start, start + 3);
         }
         previewSelection = null;
-        notifyChange('gripZones');
+        notifyChange(shoulder ? 'rearGripPattern' : 'gripZones');
         refreshPreview();
         if (needsPurchase && typeof showShopScreen === 'function') showShopScreen();
-        if (typeof document !== 'undefined') document.querySelectorAll('[data-category="barrelPattern"]').forEach(option => {
+        if (!shoulder && typeof document !== 'undefined') document.querySelectorAll('[data-category="barrelPattern"]').forEach(option => {
             const selected = state.selected.gripSections.every(grip => grip === option.dataset.item);
             option.classList.toggle('selected', selected);
             const button = option.querySelector('button:not(.dart-try-button)');
             if (button) {
+                const product = findItem('barrelPattern', option.dataset.item);
+                const owned = state.owned.barrelPattern.includes(product.id);
+                const label = selected ? tr('selected') : owned ? tr('owned') : `${tr('buy')} £${product.price.toLocaleString('en-GB')}`;
                 button.disabled = selected;
-                button.textContent = selected ? tr('selected') : tr('owned');
+                button.textContent = label;
+                button.setAttribute('aria-label', `${label}: ${tr('barrelPattern')} - ${nameOf(product)}`);
             }
         });
         if (typeof saveGame === 'function') saveGame(true);
@@ -963,24 +1212,116 @@
     }
 
 
+    function referenceGripImage(a, from = 0, to = a.barrelLength, halfHeight = 5) {
+        const key = JSON.stringify([a.barrelShape, a.barrelNose, a.barrelLength, a.barrelDiameter, a.barrelRecesses,
+            a.gripSections, a.gripRegions, a.rearGripPattern, a.barrelColor, a.barrelAccentColor, a.barrelAccentStyle,
+            a.barrelPaint, from, to, halfHeight]);
+        if (referenceGripImageCache.has(key)) return referenceGripImageCache.get(key);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil((to - from) * 8);
+        canvas.height = Math.ceil(halfHeight * 12);
+        root.dartModel.drawBarrelGripSurface(canvas.getContext('2d'), a, from, to, halfHeight);
+        const image = canvas.toDataURL();
+        referenceGripImageCache.set(key, image);
+        if (referenceGripImageCache.size > 24) referenceGripImageCache.delete(referenceGripImageCache.keys().next().value);
+        return image;
+    }
+
+    function radialOutline(from, to, radius) {
+        const segments = Math.ceil((to - from) / .15);
+        const edge = Array.from({ length: segments + 1 }, (_, index) => {
+            const z = from + (to - from) * index / segments;
+            return [z, radius(z)];
+        });
+        return edge.map(([z, r]) => `${z},${-r}`)
+            .concat(edge.reverse().map(([z, r]) => `${z},${r}`)).join(' ');
+    }
+
+    function tipJointPreviewMarkup(loadout) {
+        const a = root.dartModel.normalize(loadout);
+        const tip = radialOutline(-9, 0, z => root.dartModel.tipRadiusAt(a, a.tipLength + z));
+        const barrel = radialOutline(0, 5, z => root.dartModel.barrelBodyRadiusAt(a, z));
+        return `<svg viewBox="-9 -4 14 8" role="img" aria-label="${escapeHtml(tr('tipJoint'))}">
+            <defs><linearGradient id="tip-joint-sheen" x2="0" y2="100%">
+                <stop offset="0" stop-color="#000" stop-opacity=".48"/>
+                <stop offset=".34" stop-color="#fff" stop-opacity=".62"/>
+                <stop offset=".53" stop-color="#fff" stop-opacity=".08"/>
+                <stop offset="1" stop-color="#000" stop-opacity=".48"/>
+            </linearGradient></defs>
+            <polygon points="${tip}" fill="${a.tipColor}"/>
+            <polygon points="${barrel}" fill="${a.barrelColor}"/>
+            <polygon points="${tip}" fill="url(#tip-joint-sheen)"/>
+            <polygon points="${barrel}" fill="url(#tip-joint-sheen)"/>
+        </svg>`;
+    }
+
     function previewMarkup(loadout, idPrefix = 'kit') {
         const prefix = /^[a-z][\w-]*$/i.test(idPrefix) ? idPrefix : 'kit';
         const a = root.dartModel.normalize(loadout), d = root.dartModel.dimensions(a);
-        const integrated = a.flightSystem !== 'separate', clear = a.flightSystem === 'integrated-clear' || a.flightSystem === 'integrated-frosted';
-        const r = root.dartModel.radiusAt, cut = root.dartModel.gripCutAt;
+        const profile = root.dartModel.flightSystemProfile(a.flightSystem);
+        const integrated = a.flightSystem !== 'separate', clear = (profile.wingOpacity ?? 1) < 1;
+        const clearShaft = root.dartModel.hasClearSeparateShaft(a);
+        const shaftZ = a.tipLength + a.barrelLength;
+        const twoColors = integrated && a.shaftColor !== a.flightColor;
+        const shaftEnd = twoColors ? '' : ` L${integrated ? d.totalLength : shaftZ + a.shaftLength} -.6 V.6`;
+        const stem = profile.stem ? root.dartModel.integratedStemProfile(a) : null;
+        const lockingRing = profile.lockingRing;
+        const stemPath = (points, origin = shaftZ) => `M${points.map(([z, radius]) => `${origin + z} ${-radius}`)
+            .concat([...points].reverse().map(([z, radius]) => `${origin + z} ${radius}`)).join(' L')} Z`;
+        const shaftOutline = lockingRing ? stemPath(root.dartModel.cupLockShaftProfile(a.shaftLength))
+            : stem ? stemPath(stem.front)
+            : `M${shaftZ} -2.4 L${d.flightStart} -1.2${shaftEnd} L${d.flightStart} 1.2 L${shaftZ} 2.4 Z`;
+        const ringOutline = lockingRing ? stemPath(lockingRing.outline, d.flightStart + lockingRing.offset) : '';
+        const support = profile.stem?.flightSupport ?? profile.stem?.support;
+        const supportAtFlight = Boolean(profile.stem?.flightSupport);
+        const supportPair = support && [-1, 1].map(side => {
+            const origin = supportAtFlight ? d.flightStart : shaftZ;
+            const points = support.map(([z, radius]) => `${origin + z},${radius * side}`).join(' ');
+            return `<polygon points="${points}"/>`;
+        }).join('');
+        const r = root.dartModel.barrelBodyRadiusAt, cut = root.dartModel.gripCutAt;
+        const gripSurface = root.dartModel.hasReferenceGrip(a) ? referenceGripImage(a) : '';
+        const edgeAngle = gripSurface ? Math.PI / 2 : 0;
         const barrel = [];
-        for (let z = 0; z <= a.barrelLength + .001; z += .2) barrel.push([a.tipLength + z, -(r(a.barrelShape, z, a.barrelLength, a.barrelDiameter) - cut(a, z))]);
-        for (let z = a.barrelLength; z >= -.001; z -= .2) barrel.push([a.tipLength + z, r(a.barrelShape, z, a.barrelLength, a.barrelDiameter) - cut(a, z)]);
+        for (let z = 0; z <= a.barrelLength + .001; z += .2) barrel.push([a.tipLength + z, -(r(a, z) - cut(a, z, -edgeAngle))]);
+        for (let z = a.barrelLength; z >= -.001; z -= .2) barrel.push([a.tipLength + z, r(a, z) - cut(a, z, edgeAngle)]);
         const outline = barrel.map(p => p.join(',')).join(' ');
-        const point = [];
-        for (let z = 0; z < a.tipLength; z += .15) point.push([z, -root.dartModel.tipRadiusAt(a, z)]);
-        point.push([a.tipLength, -1.2], [a.tipLength, 1.2]);
-        for (let z = a.tipLength; z >= 0; z -= .15) point.push([z, root.dartModel.tipRadiusAt(a, z)]);
+        const pointOutline = radialOutline(0, a.tipLength, z => root.dartModel.tipRadiusAt(a, z));
+        const splitTip = a.tipFinish !== 'standard', tipHalf = a.tipLength / 2;
+        const matteStart = a.tipFinish === 'matte-front' ? 0 : tipHalf;
+        const polishedStart = tipHalf - matteStart;
         const flight = root.dartModel.outlines[a.flightShape];
         const wing = flight.map(([x,z]) => `${d.flightStart + z},${-x}`).concat([...flight].reverse().map(([x,z]) => `${d.flightStart + z},${x}`)).join(' ');
         const print = document.createElement('canvas'); print.width = print.height = 128;
-        root.dartModel.drawFlight(print.getContext('2d'), a, 128);
+        const ctx = print.getContext('2d');
+        const faceIndex = root.dartModel.getFlightArtworkPreviewPair(a) * 2;
+        const firstArtwork = root.dartModel.getFlightArtworkFace(a, faceIndex);
+        const secondArtwork = root.dartModel.getFlightArtworkFace(a, faceIndex + 1);
+        root.dartModel.drawFlight(ctx, a, 128, firstArtwork);
         const flightPrint = print.toDataURL();
+        let oppositePrint = flightPrint;
+        if (firstArtwork !== secondArtwork) {
+            root.dartModel.drawFlight(ctx, a, 128, secondArtwork);
+            oppositePrint = print.toDataURL();
+        }
+        let shaftText = '';
+        if (a.shaftInscription) {
+            const { start, end, ink } = root.dartModel.shaftInscriptionLayout(a);
+            const width = root.dartModel.measureShaftInscription(ctx, a.shaftInscription, end - start);
+            const stroke = clearShaft ? ` stroke="${ink === '#ffffff' ? '#101010' : '#ffffff'}" stroke-width=".14" paint-order="stroke"` : '';
+            shaftText = `<text class="dart-shaft-inscription" x="${shaftZ + (start + end) / 2}" y="0"
+                dominant-baseline="central" text-anchor="middle" fill="${ink}" font-family="Arial, sans-serif" font-weight="700"
+                font-size="${root.dartModel.shaftInscriptionFontSize}" textLength="${width}" lengthAdjust="spacingAndGlyphs"${stroke}>${escapeHtml(a.shaftInscription)}</text>`;
+        }
+        const groovesOnly = (a.barrelPaint?.mode ?? a.barrelAccentStyle) === 'grooves';
+        const gripEnd = a.rearGripPattern === 'smooth' ? a.barrelLength - 4 : a.barrelLength;
+        let paintRanges = a.barrelPaint ? root.dartModel.barrelPaintRanges(a) : [[5, gripEnd]];
+        if (!a.barrelPaint && a.barrelAccentStyle === 'split') paintRanges = [[0, a.barrelLength / 2]];
+        if (!a.barrelPaint && a.barrelAccentStyle === 'bands')
+            paintRanges = [.2, .7].map(start => [a.barrelLength * start, a.barrelLength * (start + .1)]);
+        const accentSpans = groovesOnly ? paintRanges.flatMap(([start, end]) =>
+            Array.from({ length: Math.ceil((end - start) * 5) }, (_, index) => start + index * .2)
+                .filter(z => cut(a, z) > .16).map(z => [z, Math.min(end, z + .2)])) : paintRanges;
         return `<svg class="dart-preview-fallback" viewBox="-5 -26 ${d.totalLength + 10} 52" role="img" aria-label="${escapeHtml(tr('fallback'))}">
             <defs>
                 <linearGradient id="${prefix}-metal" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
@@ -990,23 +1331,54 @@
                 </linearGradient>
                 <clipPath id="${prefix}-barrel"><polygon points="${outline}"/></clipPath>
                 <clipPath id="${prefix}-flight"><polygon points="${wing}"/></clipPath>
+                ${clearShaft ? `<linearGradient id="${prefix}-shaft-highlight" x2="0" y2="100%">
+                    <stop offset="0" stop-color="#f0fbff" stop-opacity=".48"/><stop offset=".24" stop-color="#f0fbff" stop-opacity=".09"/>
+                    <stop offset=".76" stop-color="#f0fbff" stop-opacity="0"/><stop offset="1" stop-color="#f0fbff" stop-opacity=".29"/>
+                </linearGradient>` : ''}
+                ${splitTip ? `<clipPath id="${prefix}-point"><polygon points="${pointOutline}"/></clipPath>
+                    <linearGradient id="${prefix}-tip-gloss" x2="0" y2="100%">
+                        <stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset=".34" stop-color="#fff" stop-opacity=".72"/>
+                        <stop offset=".54" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".47"/>
+                    </linearGradient>
+                    <linearGradient id="${prefix}-tip-matte" x2="0" y2="100%">
+                        <stop offset="0" stop-color="#fff" stop-opacity=".19"/><stop offset=".48" stop-color="#a8acb1" stop-opacity=".13"/>
+                        <stop offset="1" stop-color="#000" stop-opacity=".23"/>
+                    </linearGradient>` : ''}
             </defs>
-            <polygon points="${point.map(p => p.join(',')).join(' ')}" fill="${a.tipColor}"/>
+            <polygon points="${pointOutline}" fill="${a.tipColor}"/>
+            ${splitTip ? `<g clip-path="url(#${prefix}-point)">
+                <rect data-tip-matte x="${matteStart}" y="-1.4" width="${tipHalf}" height="2.8" fill="url(#${prefix}-tip-matte)"/>
+                <rect x="${polishedStart}" y="-1.4" width="${tipHalf}" height="2.8" fill="url(#${prefix}-tip-gloss)"/>
+            </g>` : ''}
             <polygon points="${outline}" fill="${a.barrelColor}"/>
-            <g clip-path="url(#${prefix}-barrel)" fill="${a.barrelAccentColor}">
-                ${a.barrelAccentStyle === 'split' ? `<rect x="${a.tipLength}" y="-5" width="${a.barrelLength / 2}" height="10"/>`
-                    : a.barrelAccentStyle === 'bands' ? [a.barrelLength * .2, a.barrelLength * .7].map(z => `<rect x="${a.tipLength + z}" y="-5" width="${a.barrelLength * .1}" height="10"/>`).join('')
-                        : Array.from({length: Math.ceil((a.barrelLength - 9) * 5)}, (_,i) => i*.2+5).filter(z => cut(a,z) > .16).map(z => `<rect x="${a.tipLength+z}" y="-5" width=".2" height="10"/>`).join('')}
+            ${gripSurface ? `<image data-barrel-grip-surface href="${gripSurface}" x="${a.tipLength}" y="-5"
+                width="${a.barrelLength}" height="10" preserveAspectRatio="none" clip-path="url(#${prefix}-barrel)"/>`
+                : `<g clip-path="url(#${prefix}-barrel)" fill="${a.barrelAccentColor}">
+                ${accentSpans.map(([start, end]) => `<rect x="${a.tipLength + start}" y="-5" width="${end - start}" height="10"/>`).join('')}
             </g>
-            <polygon points="${outline}" fill="url(#${prefix}-metal)"/>
-            <path d="M${a.tipLength+a.barrelLength} -2.4 L${d.flightStart} -1.2 L${integrated ? d.totalLength : a.tipLength+a.barrelLength+a.shaftLength} -.6 V.6 L${d.flightStart} 1.2 L${a.tipLength+a.barrelLength} 2.4 Z" fill="${a.shaftColor}" opacity="${clear ? .68 : 1}"/>
-            <g clip-path="url(#${prefix}-flight)">
-                <image href="${flightPrint}" width="256" height="256" transform="matrix(0 ${-17.5/256} ${-42/256} 0 ${d.flightStart+42} 0)"/>
-                <image href="${flightPrint}" width="256" height="256" transform="matrix(0 ${17.5/256} ${-42/256} 0 ${d.flightStart+42} 0)"/>
+            <polygon points="${outline}" fill="url(#${prefix}-metal)"/>`}
+            <path data-dart-shaft-body d="${shaftOutline}" fill="${a.shaftColor}"
+                opacity="${clearShaft ? root.dartModel.clearShaftOpacity : profile.stemOpacity ?? 1}"/>
+            ${twoColors && !stem && !lockingRing ? `<path data-dart-flight-spine d="M${d.flightStart} -1.2 L${d.totalLength} -.6 V.6 L${d.flightStart} 1.2 Z"
+                fill="${a.flightColor}" opacity="${profile.stemOpacity ?? 1}"/>` : ''}
+            ${clearShaft ? `<path d="${shaftOutline}" fill="url(#${prefix}-shaft-highlight)" stroke="#d6e8f2" stroke-opacity=".52" stroke-width=".16"/>` : ''}
+            ${shaftText}
+            <g transform="scale(1 ${profile.width ?? 1})">
+                <g clip-path="url(#${prefix}-flight)">
+                    <image href="${flightPrint}" width="256" height="256" transform="matrix(0 ${-17.5/256} ${-42/256} 0 ${d.flightStart+42} 0)"/>
+                    <image href="${oppositePrint}" width="256" height="256" transform="matrix(0 ${17.5/256} ${-42/256} 0 ${d.flightStart+42} 0)"/>
+                </g>
+                <polygon points="${wing}" fill="${a.flightColor}" transform="scale(1 .24)" stroke="${integrated ? a.flightColor : a.flightAccentColor}" stroke-width=".2" opacity="${clear ? .38 : 1}"/>
+                ${profile.rim ? `<polygon points="${wing}" fill="none" stroke="${clear ? a.flightColor : '#a9bac5'}" stroke-width=".3" opacity="${clear ? .7 : profile.rim}"/>` : ''}
             </g>
-            <polygon points="${wing}" fill="${a.flightColor}" transform="scale(1 .24)" stroke="${integrated ? a.flightColor : a.flightAccentColor}" stroke-width=".2" opacity="${clear ? .38 : 1}"/>
-            ${clear ? `<polygon points="${wing}" fill="none" stroke="${a.flightColor}" stroke-width=".3" opacity=".7"/>` : ''}
-            <path d="M${d.flightStart} 0 H${d.totalLength}" stroke="${a.shaftColor}" stroke-width=".5"/>
+            ${supportPair ? `<g fill="${supportAtFlight ? a.flightColor : a.shaftColor}" opacity="${profile.stemOpacity ?? 1}">${supportPair}</g>` : ''}
+            ${lockingRing ? `
+                <path d="${stemPath([[.6, 1.54], [3.6, 1.42], [5.7, 1.04]], d.flightStart)}" fill="${a.shaftColor}"/>
+                <path d="M${d.flightStart + 9} 0 H${d.totalLength}" stroke="${a.flightColor}" stroke-width="1"/>
+                <path data-dart-locking-ring d="${ringOutline}" fill="${root.dartModel.flightSystemPartColor(a, 'lockingRingColor')}"/>
+                <path d="${ringOutline}" fill="url(#${prefix}-metal)"/>`
+                : stem ? `<path data-dart-flight-spine d="${stemPath(stem.back)}" fill="${a.flightColor}" opacity="${profile.stemOpacity ?? 1}"/>`
+                    : `<path d="M${d.flightStart} 0 H${d.totalLength}" stroke="${integrated ? a.flightColor : a.shaftColor}" stroke-width=".5"/>`}
         </svg>`;
     }
 
@@ -1027,18 +1399,35 @@
             selections.gripRegions = null;
         }
         const loadout = buildLoadout(selections, 'career', player, previewSelection || {});
+        const tipJoint = document.getElementById('career-tip-joint');
+        if (tipJoint) tipJoint.value = state.selected.tipJoint;
+        const jointPreview = document.getElementById('career-tip-joint-preview');
+        if (jointPreview) jointPreview.innerHTML = tipJointPreviewMarkup(loadout);
+        const tipLength = document.getElementById('career-tip-length');
+        if (tipLength) {
+            tipLength.value = loadout.tipLength;
+            tipLength.nextElementSibling.textContent = loadout.tipLength + ' mm';
+        }
         const diameter = root.dartModel.dimensions(loadout).barrelRadius * 2;
         document.querySelectorAll('[data-barrel-diameter]').forEach(input => {
             input.value = diameter;input.nextElementSibling.textContent = diameter.toFixed(1) + ' mm';
         });
         document.querySelectorAll('[data-reset-barrel-diameter]').forEach(button => { button.disabled = state.selected.barrelDiameter === null; });
+        document.querySelectorAll('[data-recess-editor="career"]').forEach(editor => {
+            editor.dataset.barrelLength = state.selected.barrelLength;
+        });
         const integrated = loadout.flightSystem !== 'separate';
         document.querySelectorAll('[data-dart-category]').forEach(section => {
             const category = section.dataset.dartCategory;
-            section.hidden = category === 'barrelPattern' && Array.isArray(loadout.gripRegions) ? true : category === 'integratedColor' ? !integrated
-                : integrated && ['shaftStyle', 'shaftColor', 'flightColor'].includes(category);
+            section.hidden = (category === 'barrelPattern' && Array.isArray(loadout.gripRegions))
+                || !isDartSystemFieldVisible(category, loadout.flightSystem);
         });
-        document.querySelectorAll('[data-integrated-hint]').forEach(hint => { hint.hidden = !integrated; });
+        const hasLockingRing = Boolean(root.dartModel.flightSystemProfile(loadout.flightSystem).lockingRing);
+        document.querySelectorAll('[data-integrated-hint]').forEach(hint => {
+            hint.hidden = !integrated;
+            hint.textContent = tr(hasLockingRing ? 'cupLockHint' : 'integratedHint');
+        });
+        document.querySelectorAll('[data-barrel-paint-presets]').forEach(presets => { presets.hidden = !!state.selected.barrelPaint; });
         host.innerHTML = previewMarkup(loadout);
         const tried = previewSelection ? Object.entries(previewSelection).map(([category,id]) => nameOf(findItem(category,id))).join(' · ') : '';
         document.getElementById('dart-preview-status').textContent = tried ? tr('trying').replace('{item}', tried) : tr('preview');
@@ -1065,11 +1454,14 @@
         });
         document.querySelectorAll('[data-custom-color]').forEach(input => {
             const field = input.dataset.customColor;
-            input.value = loadout[field];
-            input.nextElementSibling.textContent = loadout[field].toUpperCase();
+            const color = root.dartModel.flightSystemPartColor(loadout, field);
+            input.value = color;
+            input.nextElementSibling.textContent = color.toUpperCase();
         });
         document.querySelectorAll('[data-custom-color-reset]').forEach(button => {
-            button.disabled = !state.customColors[button.dataset.customColorReset];
+            const field = button.dataset.customColorReset;
+            button.disabled = !state.customColors[field];
+            if (integratedPartColors.includes(field)) button.textContent = tr(hasLockingRing ? 'systemColorReset' : 'integratedColorReset');
         });
         root.dartPreview?.mount(host, loadout, tr('rotate'));
     }
@@ -1092,14 +1484,66 @@
             button.setAttribute('aria-pressed', String(button.dataset.dartTab === part));
         });
     }
+    function dartTipLengthInputMarkup(value, attributes) {
+        const { min, max, step } = root.dartModel.tipLengthRange;
+        return `<span class="dart-dimension-input dart-tip-length-value"><input type="range" min="${min}" max="${max}" step="${step}" value="${value}"
+            oninput="this.nextElementSibling.textContent=this.value+' mm'" ${attributes}/><output>${value} mm</output></span>`;
+    }
+    function dartTipGripControlMarkup(enabled, attributes) {
+        return `<label class="dart-point-grip"><input type="checkbox" ${enabled ? 'checked' : ''} ${attributes}/>
+            <span>${escapeHtml(tr('tipGripFull'))}</span></label>`;
+    }
+    function dartTipFinishControlMarkup(value, attributes) {
+        const labels = ['tipFinishStandard', 'tipFinishFront', 'tipFinishRear'];
+        return `<label class="dart-tip-finish"><span>${escapeHtml(tr('tipFinish'))}</span>
+            <select data-tip-finish ${attributes}>${root.dartModel.tipFinishes.map((finish, index) =>
+                `<option value="${finish}" ${value === finish ? 'selected' : ''}>${escapeHtml(tr(labels[index]))}</option>`).join('')}</select>
+        </label>`;
+    }
+    function dartTipJointControlMarkup(value, attributes) {
+        const labels = ['tipFinishStandard', 'tipJointFlush', 'tipJointTapered', 'tipJointCollared'];
+        return `<label class="dart-tip-joint"><span>${escapeHtml(tr('tipJoint'))}</span>
+            <select data-tip-joint ${attributes}>${root.dartModel.tipJoints.map((joint, index) =>
+                `<option value="${joint}" ${value === joint ? 'selected' : ''}>${escapeHtml(tr(labels[index]))}</option>`).join('')}</select>
+        </label>`;
+    }
+    function dartBarrelNoseControlMarkup(value, attributes) {
+        const labels = { profile: 'noseProfile', rounded: 'noseRounded', tapered: 'noseTapered', chamfered: 'noseChamfered' };
+        return `<label class="dart-barrel-nose"><span>${escapeHtml(tr('barrelNose'))}</span>
+            <select data-barrel-nose ${attributes}>${root.dartModel.barrelNoses.map(nose =>
+                `<option value="${nose}" ${value === nose ? 'selected' : ''}>${escapeHtml(tr(labels[nose]))}</option>`).join('')}</select>
+        </label>`;
+    }
+    function dartRearGripControlMarkup(value, attributes, owned = null) {
+        return `<label class="dart-rear-grip"><span>${escapeHtml(tr('rearGripPattern'))}</span>
+            <select data-rear-grip ${attributes}>${catalogue.barrelPattern.map(entry => {
+                const price = owned && !owned.includes(entry.id) ? ` · £${entry.price.toLocaleString('en-GB')}` : '';
+                return `<option value="${entry.id}" ${value === entry.id ? 'selected' : ''}>${escapeHtml(nameOf(entry))}${price}</option>`;
+            }).join('')}</select>
+        </label>`;
+    }
+    function dartShaftInscriptionInputMarkup(value, attributes) {
+        return `<label class="dart-shaft-inscription-field"><span>${escapeHtml(tr('shaftInscription'))}</span>
+            <input type="text" maxlength="${root.dartModel.shaftInscriptionLimit}" value="${escapeHtml(value)}"
+                placeholder="${escapeHtml(tr('shaftInscriptionPlaceholder'))}" autocomplete="off"
+                onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();this.blur()}" ${attributes}/>
+            </label>`;
+    }
     function optionSymbol(category, product) {
         if (product.color) return `<i class="dart-option-swatch" style="--swatch:${product.color}" aria-hidden="true"></i>`;
+        if (category === 'shaftStyle' && product.id === 'clear')
+            return '<i class="dart-option-swatch" style="--swatch:#bfe1ef40" aria-hidden="true"></i>';
         if (category === 'flightPattern') {
             const canvas = document.createElement('canvas'); canvas.width = canvas.height = 64;
             root.dartModel.drawFlight(canvas.getContext('2d'), { flightColor: '#254b70', flightAccentColor: '#e5bb54', flightPattern: product.id }, 64);
             return `<img class="dart-option-symbol dart-print-sample" src="${canvas.toDataURL()}" alt=""/>`;
         }
         if (category === 'barrelPattern') {
+            if (root.dartModel.referenceGripPatterns.includes(product.id)) {
+                const sample = root.dartModel.normalize({ gripRegions: [{ start: 5, end: 24, pattern: product.id }],
+                    barrelColor: '#c7ced5', barrelAccentColor: '#334553' });
+                return `<img class="dart-option-symbol dart-print-sample" src="${referenceGripImage(sample, 6, 22, 2.8)}" alt=""/>`;
+            }
             if (product.id === 'pixel') return `<svg class="dart-option-symbol" viewBox="0 0 36 16" aria-hidden="true"><rect width="36" height="16" rx="2" fill="#becad4"/><g fill="none" stroke="#374956" stroke-width=".9">${[1, 9].map(y => `<path d="M0 ${y} H36 M0 ${y+1.7} H36"/>${[3, 10, 17, 24, 31].map(x => `<path d="M${x} ${y+2} v3 a1.7 1.7 0 0 0 3.4 0 v-3"/>`).join('')}`).join('')}</g></svg>`;
             let path = '';
             for (let x = 0; x <= 36; x += .25) path += `${x ? 'L' : 'M'}${x} ${3 + root.dartModel.cutAt(product.id, x+6, .7)*9} `;
@@ -1123,6 +1567,7 @@
         const host = typeof container === 'string' ? document.getElementById(container) : container;
         if (!host) return false;
         const state = normalizeDartCustomization(player);
+        const barrelLengthRange = root.dartModel.barrelLengthRange;
         let html = `<section class="dart-customizer" id="dart-customizer">
             <header class="dart-customizer-header"><h4>${escapeHtml(tr('title'))}</h4><p>${escapeHtml(tr('subtitle'))}</p></header>
             ${dartKitSlotsMarkup()}
@@ -1146,13 +1591,22 @@
                     <nav class="dart-part-tabs" aria-label="${escapeHtml(tr('title'))}">${Object.keys(parts).map(part => `<button type="button" data-dart-tab="${part}" aria-pressed="${activePart === part}" onclick="selectDartCustomizationPart('${part}')">${escapeHtml(tr(part))}</button>`).join('')}</nav>`;
         Object.entries(parts).forEach(([part, categories]) => {
             html += `<div class="dart-customizer-categories" data-dart-part="${part}" ${activePart === part ? '' : 'hidden'}>`;
+            if (part === 'shaft') html += dartShaftInscriptionInputMarkup(state.selected.shaftInscription,
+                'id="career-shaft-inscription" onchange="setDartShaftInscription(this.value);this.value=dartModel.normalizeShaftInscription(this.value)"');
+            if (part === 'point') html += `<label class="dart-dimension dart-point-length" for="career-tip-length">
+                ${escapeHtml(tr('tipLength'))}
+                ${dartTipLengthInputMarkup(state.selected.tipLength, 'id="career-tip-length" onchange="setDartDimension(\'tipLength\', this.value)"')}
+                </label>${dartTipJointControlMarkup(state.selected.tipJoint, 'id="career-tip-joint" onchange="setDartTipJoint(this.value)"')}
+                <div id="career-tip-joint-preview" class="dart-tip-joint-preview"></div>
+                ${dartTipFinishControlMarkup(state.selected.tipFinish, 'onchange="setDartTipFinish(this.value)"')}`;
             if (part === 'barrel') html += `<section class="dart-barrel-controls">
                 <label class="dart-dimension">${escapeHtml(tr('weightLabel'))}<span class="dart-dimension-input">
                     <input type="range" min="12" max="40" step="1" value="${state.selected.weightGrams}" aria-label="${escapeHtml(tr('weightLabel'))}"
                         oninput="this.nextElementSibling.textContent=this.value+' g'" onchange="setDartDimension('weightGrams',this.value)"/>
                     <output>${state.selected.weightGrams} g</output></span></label>
                 <label class="dart-dimension">${escapeHtml(tr('lengthLabel'))}<span class="dart-dimension-input">
-                    <input type="range" min="35" max="55" step="1" value="${state.selected.barrelLength}" aria-label="${escapeHtml(tr('lengthLabel'))}"
+                    <input type="range" min="${barrelLengthRange.min}" max="${barrelLengthRange.max}" step="${barrelLengthRange.step}"
+                        value="${state.selected.barrelLength}" aria-label="${escapeHtml(tr('lengthLabel'))}"
                         oninput="this.nextElementSibling.textContent=this.value+' mm'" onchange="setDartDimension('barrelLength',this.value)"/>
                     <output>${state.selected.barrelLength} mm</output></span></label>
                 <div class="dart-diameter-control"><label class="dart-dimension">${escapeHtml(tr('diameterLabel'))}<span class="dart-dimension-input">
@@ -1160,6 +1614,8 @@
                         oninput="this.nextElementSibling.textContent=Number(this.value).toFixed(1)+' mm'" onchange="setDartDimension('barrelDiameter',this.value)"/>
                     <output>${(state.selected.barrelDiameter ?? root.dartModel.defaultBarrelDiameter(state.selected.barrelShape)).toFixed(1)} mm</output></span></label>
                     <button type="button" data-reset-barrel-diameter onclick="setDartDimension('barrelDiameter',null)" ${state.selected.barrelDiameter === null ? 'disabled' : ''}>${escapeHtml(tr('resetDiameter'))}</button></div>
+                ${dartBarrelNoseControlMarkup(state.selected.barrelNose, 'onchange="setDartBarrelNose(this.value)"')}
+                ${root.dartRecessEditor ? root.dartRecessEditor.markup('career', state.selected, 'setDartBarrelRecesses') : ''}
                 <div class="dart-grip-zones"><h5>${escapeHtml(tr('gripZonesTitle'))}</h5>
                     <p ${Array.isArray(state.selected.gripRegions) ? 'hidden' : ''}>${escapeHtml(tr('gripZonesHint'))}</p><div class="dart-grip-zone-fields dart-grip-fine-fields" ${Array.isArray(state.selected.gripRegions) ? 'hidden' : ''}>
                     ${Array.from({ length: 9 }, (_, index) => { const label = `${tr(['gripFront', 'gripMiddle', 'gripRear'][Math.floor(index / 3)])} ${index % 3 + 1}`;
@@ -1168,28 +1624,40 @@
                         ${catalogue.barrelPattern.map(entry =>
                             `<option value="${entry.id}" data-owned="${state.owned.barrelPattern.includes(entry.id)}" ${state.selected.gripSections[index] === entry.id ? 'selected' : ''}>${escapeHtml(nameOf(entry))}${state.owned.barrelPattern.includes(entry.id) ? '' : ` · £${entry.price.toLocaleString('en-GB')}`}</option>`).join('')}
                         </select></label>`; }).join('')}
-                    </div>${root.dartGripEditor ? root.dartGripEditor.markup('career',state.selected,state.owned.barrelPattern) : ''}</div></section>`;
+                    </div>${dartRearGripControlMarkup(state.selected.rearGripPattern,
+                        'onchange="setDartRearGrip(this.value,this)"', state.owned.barrelPattern)}
+                    ${root.dartGripEditor ? root.dartGripEditor.markup('career',state.selected,state.owned.barrelPattern) : ''}</div></section>`;
             if (part === 'shaft' || part === 'flights') html += `<p class="dart-integrated-hint" data-integrated-hint hidden>${escapeHtml(tr('integratedHint'))}</p>`;
+            const artworkThumbnail = state.flightArtworkFaces?.images[0] || state.flightArtwork;
             if (part === 'flights') html += `<section class="dart-artwork"><h5>${escapeHtml(tr('artworkTitle'))}</h5>
                 <p>${escapeHtml(tr('artworkHint'))}</p><div class="dart-artwork-actions">
-                ${state.flightArtwork ? `<img src="${state.flightArtwork}" alt="" class="dart-artwork-thumb"/><span class="dart-artwork-name">${escapeHtml(state.flightArtworkName)}</span>` : ''}
-                <label class="dart-artwork-upload">${escapeHtml(tr(state.flightArtwork ? 'artworkChange' : 'artworkAdd'))}
+                ${artworkThumbnail ? `<img src="${artworkThumbnail}" alt="" class="dart-artwork-thumb"/><span class="dart-artwork-name">${escapeHtml(state.flightArtworkName)}</span>` : ''}
+                <label class="dart-artwork-upload">${escapeHtml(tr(artworkThumbnail ? 'artworkChange' : 'artworkAdd'))}
                     <input type="file" accept="image/png,image/jpeg,image/webp" onchange="uploadDartFlightArtwork(this)"/></label>
-                ${state.flightArtwork ? `<button type="button" onclick="removeDartFlightArtwork()">${escapeHtml(tr('artworkRemove'))}</button>` : ''}
+                ${artworkThumbnail ? `<button type="button" onclick="removeDartFlightArtwork()">${escapeHtml(tr('artworkRemove'))}</button>` : ''}
                 ${root.flightArtworkEditor ? root.flightArtworkEditor.controlsMarkup(state.selected.flightShape) : ''}
                 </div></section>`;
             categories.forEach(category => {
                 html += `<section class="dart-customizer-category" data-dart-category="${category}"><h5>${escapeHtml(tr(category))}</h5>`;
+                if (category === 'tipStyle' && root.dartModel.tipStylesWithFullGrip.includes(state.selected.tipStyle))
+                    html += dartTipGripControlMarkup(state.selected.tipGripFull, 'onchange="setDartTipGripFull(this.checked)"');
                 if (customColorFields.includes(category)) html += `<div class="dart-color-picker">
                     <label for="dart-color-${category}">${escapeHtml(tr('customColor'))}</label>
                     <div class="dart-color-picker-row"><input type="color" id="dart-color-${category}" data-custom-color="${category}"
-                        value="${state.customColors[category] || findItem(category, state.selected[category]).color}"
+                        value="${state.customColors[category] ?? (integratedPartColors.includes(category)
+                            ? root.dartModel.flightSystemPartColor({ flightSystem: state.selected.flightSystem,
+                                integratedColor: state.customColors.integratedColor ?? findItem('integratedColor', state.selected.integratedColor).color }, category)
+                            : findItem(category, state.selected[category]).color)}"
                         aria-label="${escapeHtml(tr(category))}: ${escapeHtml(tr('customColor'))}"
                         oninput="setDartCustomColor('${category}',this.value,false)" onchange="setDartCustomColor('${category}',this.value)"/>
                         <output for="dart-color-${category}"></output>
-                        <button type="button" data-custom-color-reset="${category}" onclick="setDartCustomColor('${category}',null)">${escapeHtml(tr('catalogueColor'))}</button>
+                        <button type="button" data-custom-color-reset="${category}" onclick="setDartCustomColor('${category}',null)">${escapeHtml(tr(integratedPartColors.includes(category) ? 'integratedColorReset' : 'catalogueColor'))}</button>
                     </div></div>`;
-                html += '<div class="dart-customizer-options">';
+                if (!catalogue[category]) { html += '</section>'; return; }
+                if (category === 'barrelAccentStyle' && root.dartPaintEditor)
+                    html += root.dartPaintEditor.markup('career', state.selected.barrelPaint, 'setDartBarrelPaint');
+                html += `<div class="dart-customizer-options" ${category === 'barrelAccentStyle'
+                    ? `data-barrel-paint-presets ${state.selected.barrelPaint ? 'hidden' : ''}` : ''}>`;
                 catalogue[category].forEach(product => {
                     const selectedId = category === 'shaftLength' && !isDartOptionCompatible(category, state.selected[category], state.selected)
                         ? defaults.shaftLength : state.selected[category];
@@ -1233,6 +1701,7 @@
     root.clearDartKitSlot = clearDartKitSlot;
     root.normalizeAiDartAppearance = normalizeAiDartAppearance;
     root.isValidAiDartAppearance = isValidAiDartAppearance;
+    root.isDartSystemFieldVisible = isDartSystemFieldVisible;
     root.dartCustomizationPreviewMarkup = previewMarkup;
     root.normalizeDartCustomization = normalizeDartCustomization;
     root.applyCareerDartAppearance = applyCareerDartAppearance;
@@ -1251,7 +1720,22 @@
     root.setDartDimension = setDartDimension;
     root.setDartCustomColor = setDartCustomColor;
     root.setDartGripZone = setDartGripZone;
+    root.dartRearGripControlMarkup = dartRearGripControlMarkup;
+    root.setDartRearGrip = (id, control = null) => setDartGripZone('shoulder', id, control);
     root.setDartGripRegions = setDartGripRegions;
+    root.setDartBarrelPaint = setDartBarrelPaint;
+    root.setDartBarrelRecesses = setDartBarrelRecesses;
+    root.dartTipLengthInputMarkup = dartTipLengthInputMarkup;
+    root.dartTipGripControlMarkup = dartTipGripControlMarkup;
+    root.dartTipFinishControlMarkup = dartTipFinishControlMarkup;
+    root.setDartTipFinish = setDartTipFinish;
+    root.dartTipJointControlMarkup = dartTipJointControlMarkup;
+    root.setDartTipJoint = setDartTipJoint;
+    root.dartBarrelNoseControlMarkup = dartBarrelNoseControlMarkup;
+    root.setDartBarrelNose = setDartBarrelNose;
+    root.setDartTipGripFull = setDartTipGripFull;
+    root.dartShaftInscriptionInputMarkup = dartShaftInscriptionInputMarkup;
+    root.setDartShaftInscription = setDartShaftInscription;
     root.setDartGripSection = (index, id, control = null) => setDartGripZone(index, id, control);
     root.uploadDartFlightArtwork = uploadDartFlightArtwork;
     root.removeDartFlightArtwork = removeDartFlightArtwork;

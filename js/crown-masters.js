@@ -6,8 +6,18 @@ const CROWN_MASTERS_FIELD_SIZE = 32;
 const CROWN_MASTERS_AUTOMATIC_PLACES = 24;
 const CROWN_MASTERS_QUALIFYING_PLACES = 8;
 const CROWN_MASTERS_SECONDARY_TOUR_PLACES = 8;
-const CROWN_MASTERS_QUALIFICATION_VERSION = 1;
+const CROWN_MASTERS_QUALIFICATION_VERSION = 2;
 const CROWN_MASTERS_DRAW_VERSION = 2;
+const CROWN_MASTERS_PRELIMINARY_SEED_ORDER = Object.freeze([
+    1, 32, 16, 17, 8, 25, 9, 24, 4, 29, 13, 20, 5, 28, 12, 21,
+    2, 31, 15, 18, 7, 26, 10, 23, 3, 30, 14, 19, 6, 27, 11, 22
+]);
+const CROWN_MASTERS_GROUP_TEXT = {
+    pl: { groups: 'Faza grupowa', group: 'Grupa', points: 'Pkt', sets: 'Sety', play: 'Rozegraj mecz grupowy', simulate: 'Symuluj mecze AI' },
+    en: { groups: 'Group stage', group: 'Group', points: 'Pts', sets: 'Sets', play: 'Play group match', simulate: 'Simulate AI matches' },
+    de: { groups: 'Gruppenphase', group: 'Gruppe', points: 'Pkt.', sets: 'Sätze', play: 'Gruppenspiel spielen', simulate: 'KI-Spiele simulieren' },
+    nl: { groups: 'Groepsfase', group: 'Groep', points: 'Ptn', sets: 'Sets', play: 'Speel groepswedstrijd', simulate: 'Simuleer AI-wedstrijden' }
+};
 const CROWN_MASTERS_TEXT = Object.freeze({
     pl: Object.freeze({ qualified: 'Awansujesz do turnieju {name}!', automatic: 'Masz już bezpośredni awans do turnieju {name}.', complete: 'Kwalifikacje do turnieju {name} zostały zakończone.' }),
     en: Object.freeze({ qualified: 'You qualify for {name}!', automatic: 'You have already qualified directly for {name}.', complete: 'The qualifier for {name} is complete.' }),
@@ -93,15 +103,6 @@ function compareCrownMastersPreseason(first, second) {
         || String(first?.name || '').localeCompare(String(second?.name || ''), 'pl');
 }
 
-function getCrownMastersPreviousTourLeaders(candidates, moneyProperty, yearProperty, previousYear) {
-    return getCrownMastersCandidates(candidates)
-        .filter(candidate => candidate.hasTourCard !== true
-            && Number(candidate?.[yearProperty]) === previousYear
-            && (Number(candidate?.[moneyProperty]) || 0) > 0)
-        .sort((first, second) => (Number(second?.[moneyProperty]) || 0) - (Number(first?.[moneyProperty]) || 0)
-            || compareCrownMastersPreseason(first, second));
-}
-
 function getCrownMastersMainTournament(tournamentOrName) {
     const tournament = getCrownMastersCalendarTournament(tournamentOrName);
     if (isCrownMastersTournament(tournament)) return tournament;
@@ -145,17 +146,22 @@ function buildCrownMastersQualificationState(candidates, referenceDate) {
     const all = getCrownMastersCandidates(candidates);
     const date = referenceDate instanceof Date ? referenceDate : new Date(referenceDate || Date.now());
     const safeDate = Number.isNaN(date.getTime()) ? new Date(2026, 0, 28) : date;
-    const cardHolders = all.filter(candidate => candidate.hasTourCard === true).sort(compareCrownMastersOom);
-    const automatic = cardHolders.slice(0, CROWN_MASTERS_AUTOMATIC_PLACES);
-    const automaticKeys = new Set(automatic.map(getCrownMastersPlayerKey));
-
     const previousYear = safeDate.getFullYear() - 1;
-    const challengeRanked = getCrownMastersPreviousTourLeaders(
-        all, 'previousChallengeTourPrizeMoney', 'previousChallengeTourYear', previousYear
-    );
-    const challengeFallback = (typeof getChallengeTourEligiblePlayers === 'function'
-        ? getChallengeTourEligiblePlayers(all)
-        : all.filter(candidate => candidate.hasTourCard !== true)).sort(compareCrownMastersPreseason);
+    const ranked = [...all].sort(compareCrownMastersOom);
+    const finalOom = typeof player === 'undefined' ? null : player?.pdcTourCardSeasons?.[previousYear]?.snapshot?.top64;
+    const automatic = getCrownMastersCandidates([...resolveCrownMastersPlayerKeys(finalOom, all), ...ranked])
+        .slice(0, CROWN_MASTERS_AUTOMATIC_PLACES);
+    const cardHolders = ranked.filter(candidate => candidate.hasTourCard === true);
+    const automaticKeys = new Set(automatic.map(getCrownMastersPlayerKey));
+    const challengeRanked = getPdcPreviousSecondaryTourRanking(all, 'challengeTour', previousYear)
+        .filter(candidate => !candidate.hasTourCard);
+    const developmentRanked = getPdcPreviousSecondaryTourRanking(all, 'developmentTour', previousYear)
+        .filter(candidate => !candidate.hasTourCard);
+    // The opening career season has no playable 2025 tours to archive.
+    const challengeFallback = previousYear === 2025 && !challengeRanked.length && typeof getChallengeTourEligiblePlayers === 'function'
+        ? getChallengeTourEligiblePlayers(all).sort(compareCrownMastersPreseason) : [];
+    const developmentFallback = previousYear === 2025 && !developmentRanked.length && typeof getDevelopmentTourEligiblePlayers === 'function'
+        ? getDevelopmentTourEligiblePlayers(all, safeDate).filter(candidate => !candidate.hasTourCard).sort(compareCrownMastersPreseason) : [];
     const challengeLeaders = completeCrownMastersSecondaryTourLeaders(
         challengeRanked,
         challengeFallback,
@@ -163,16 +169,20 @@ function buildCrownMastersQualificationState(candidates, referenceDate) {
     );
 
     const usedForDevelopment = new Set([...automaticKeys, ...challengeLeaders.map(getCrownMastersPlayerKey)]);
-    const developmentRanked = getCrownMastersPreviousTourLeaders(
-        all, 'previousDevelopmentTourPrizeMoney', 'previousDevelopmentTourYear', previousYear
-    );
-    const developmentFallback = (typeof getDevelopmentTourEligiblePlayers === 'function'
-        ? getDevelopmentTourEligiblePlayers(all, safeDate)
-        : all).filter(candidate => candidate.hasTourCard !== true).sort(compareCrownMastersPreseason);
     const developmentLeaders = completeCrownMastersSecondaryTourLeaders(
         developmentRanked,
         developmentFallback,
         usedForDevelopment
+    );
+    const womensArchive = typeof womensSeriesSeason === 'function' ? womensSeriesSeason(previousYear, false) : null;
+    const womensRanking = Array.isArray(womensArchive?.finalRanking) && womensArchive.closed
+        ? resolveCrownMastersPlayerKeys(womensArchive.finalRanking.map(row => row.id), all)
+        : typeof getWomensSeriesOrderOfMerit === 'function'
+        ? getWomensSeriesOrderOfMerit(all, { year: previousYear, includeZero: false })
+        : [];
+    const womensLeaders = completeCrownMastersSecondaryTourLeaders(
+        womensRanking.filter(candidate => !candidate.hasTourCard), [],
+        new Set([...usedForDevelopment, ...developmentLeaders.map(getCrownMastersPlayerKey)])
     );
 
     const qualifierPlayers = [];
@@ -183,9 +193,10 @@ function buildCrownMastersQualificationState(candidates, referenceDate) {
         qualifierKeys.add(key);
         qualifierPlayers.push(candidate);
     };
-    cardHolders.slice(CROWN_MASTERS_AUTOMATIC_PLACES).forEach(addQualifier);
+    cardHolders.forEach(addQualifier);
     challengeLeaders.forEach(addQualifier);
     developmentLeaders.forEach(addQualifier);
+    womensLeaders.forEach(addQualifier);
 
     return {
         version: CROWN_MASTERS_QUALIFICATION_VERSION,
@@ -194,10 +205,20 @@ function buildCrownMastersQualificationState(candidates, referenceDate) {
         automaticPlayerIds: automatic.map(getCrownMastersPlayerKey),
         challengeTourPlayerIds: challengeLeaders.map(getCrownMastersPlayerKey),
         developmentTourPlayerIds: developmentLeaders.map(getCrownMastersPlayerKey),
+        womensSeriesPlayerIds: womensLeaders.map(getCrownMastersPlayerKey),
         qualifierPlayerIds: qualifierPlayers.map(getCrownMastersPlayerKey),
         qualifiedPlayerIds: [],
         completed: false
     };
+}
+
+function canUseCrownMastersQualification(state, main, year) {
+    if (state?.year !== year || !Array.isArray(state.automaticPlayerIds) || !Array.isArray(state.qualifierPlayerIds)) return false;
+    if (state.version === CROWN_MASTERS_QUALIFICATION_VERSION) return true;
+    const qualifier = getCrownMastersQualifierTournament(main);
+    return state.version === 1 && (main.completed || state.completed || qualifier?.completed
+        || (typeof activeTournament !== 'undefined' && (activeTournament === main || activeTournament === qualifier)
+            && typeof tournamentBracket !== 'undefined' && tournamentBracket?.length > 1));
 }
 
 function ensureCrownMastersQualificationState(tournamentOrName, candidates, referenceDate = (typeof currentDate !== 'undefined' ? currentDate : null)) {
@@ -206,8 +227,7 @@ function ensureCrownMastersQualificationState(tournamentOrName, candidates, refe
     const date = referenceDate instanceof Date ? referenceDate : new Date(referenceDate || Date.now());
     const year = Number.isNaN(date.getTime()) ? 2026 : date.getFullYear();
     const existing = mainTournament.crownMastersQualification;
-    if (existing?.version === CROWN_MASTERS_QUALIFICATION_VERSION && existing.year === year
-        && Array.isArray(existing.automaticPlayerIds) && Array.isArray(existing.qualifierPlayerIds)) {
+    if (canUseCrownMastersQualification(existing, mainTournament, year)) {
         if (!Array.isArray(existing.qualifiedPlayerIds)) existing.qualifiedPlayerIds = [];
         return existing;
     }
@@ -222,7 +242,7 @@ function previewCrownMastersQualification(tournamentOrName, candidates, referenc
     const date = referenceDate instanceof Date ? referenceDate : new Date(referenceDate || Date.now());
     const year = Number.isNaN(date.getTime()) ? 2026 : date.getFullYear();
     const saved = mainTournament.crownMastersQualification;
-    if (saved?.version === CROWN_MASTERS_QUALIFICATION_VERSION && saved.year === year) return saved;
+    if (canUseCrownMastersQualification(saved, mainTournament, year)) return saved;
     return buildCrownMastersQualificationState(candidates, date);
 }
 
@@ -241,12 +261,6 @@ function isCareerPlayerEligibleForCrownMastersQualifier(qualifierTournament, can
     return Boolean(state?.qualifierPlayerIds?.includes(getCrownMastersPlayerKey(candidate)));
 }
 
-function getCrownMastersQualifierOpeningRound(participantCount) {
-    let size = 16;
-    while (size < Math.max(Number(participantCount) || 0, CROWN_MASTERS_QUALIFYING_PLACES * 2)) size *= 2;
-    return size;
-}
-
 function createCrownMastersBye() {
     return { name: '(BYE)', isBye: true, country: 'Brak', ovr: 0, overall: 0 };
 }
@@ -260,16 +274,189 @@ function shuffleCrownMastersPlayers(players, random = Math.random) {
     return result;
 }
 
-function buildCrownMastersQualifierDraw(participants, random = Math.random) {
-    const entrants = shuffleCrownMastersPlayers(getCrownMastersCandidates(participants), random);
-    const bracketSize = getCrownMastersQualifierOpeningRound(entrants.length);
-    const byeCount = Math.max(0, bracketSize - entrants.length);
-    const draw = [];
-    let index = 0;
-    for (; index < byeCount && index < entrants.length; index++) draw.push(entrants[index], createCrownMastersBye());
-    for (; index < entrants.length; index += 2) draw.push(entrants[index], entrants[index + 1] || createCrownMastersBye());
-    while (draw.length < bracketSize) draw.push(createCrownMastersBye());
-    return draw;
+function createCrownMastersGroups(participants, year, random = Math.random) {
+    const entrants = getCrownMastersCandidates(participants).filter(isCrownMastersCandidateAvailable).sort(compareCrownMastersOom);
+    const exempt = Math.min(32, Math.max(0, entrants.length - 32));
+    const directSeedIds = entrants.slice(0, exempt).map(getCrownMastersPlayerKey);
+    const groupSeeds = entrants.slice(exempt, exempt + 32);
+    const groups = Array.from({ length: 32 }, (_, index) => ({
+        members: groupSeeds[index] ? [getCrownMastersPlayerKey(groupSeeds[index])] : []
+    }));
+    shuffleCrownMastersPlayers(entrants.slice(exempt + 32), random).forEach((candidate, index) => {
+        groups[index % 32].members.push(getCrownMastersPlayerKey(candidate));
+    });
+    for (const group of groups) group.matches = createRoundRobinMatches(group.members.length);
+    return { year, phase: 'groups', directSeedIds, groups };
+}
+
+function getCrownMastersGroupStage(tournament = activeTournament) {
+    const stage = tournament?.crownMastersGroupStage;
+    return stage?.phase === 'groups' && stage.year === currentDate.getFullYear() ? stage : null;
+}
+
+function getCrownMastersGroupStandings(group) {
+    const rows = getRoundRobinStandings(group);
+    const difference = row => row.legsWon - row.legsLost;
+    const compare = (a, b) => b.points - a.points || difference(b) - difference(a) || b.legsWon - a.legsWon;
+    rows.sort(compare);
+    for (let i = 0; i < rows.length;) {
+        let end = i + 1;
+        while (end < rows.length && compare(rows[i], rows[end]) === 0) end++;
+        const tied = rows.slice(i, end);
+        const indices = tied.map(row => row.memberIndex);
+        const headToHead = tied.length === 2 && group.matches.find(match => match.played
+            && indices.includes(match.p1Index) && indices.includes(match.p2Index));
+        if (headToHead) tied.sort((a, b) => Number(b.memberIndex === headToHead.winnerIndex) - Number(a.memberIndex === headToHead.winnerIndex));
+        else tied.sort((a, b) => b.scored / Math.max(1, b.darts) - a.scored / Math.max(1, a.darts)
+            || a.memberIndex - b.memberIndex);
+        rows.splice(i, tied.length, ...tied);
+        i = end;
+    }
+    return rows;
+}
+
+function getCrownMastersGroupPlayers(stage) {
+    const players = new Map(getCrownMastersCandidates().map(candidate => [getCrownMastersPlayerKey(candidate), candidate]));
+    if (stage.withdrawnCareer) players.delete(getCrownMastersPlayerKey(player));
+    return players;
+}
+
+function getPendingCrownMastersGroupMatch(stage, players) {
+    const careerKey = getCrownMastersPlayerKey(player);
+    if (stage.withdrawnCareer || !isCrownMastersCandidateAvailable(player)) return null;
+    for (const [groupIndex, group] of stage.groups.entries()) {
+        const ownIndex = group.members.indexOf(careerKey);
+        if (ownIndex < 0) continue;
+        const matchIndex = group.matches.findIndex(match => !match.played
+            && (match.p1Index === ownIndex || match.p2Index === ownIndex));
+        if (matchIndex < 0) continue;
+        const match = group.matches[matchIndex];
+        const careerFirst = match.p1Index === ownIndex;
+        return { groupIndex, matchIndex, careerFirst, opponent: players.get(group.members[careerFirst ? match.p2Index : match.p1Index]) };
+    }
+    return null;
+}
+
+function* prepareCrownMastersKnockout(includeCareer = false) {
+    const stage = getCrownMastersGroupStage();
+    if (!stage) return false;
+    const players = getCrownMastersGroupPlayers(stage);
+    const format = getCrownMastersMatchFormat(activeTournament, 64);
+    for (const group of stage.groups) {
+        for (const [index, match] of group.matches.entries()) {
+            if (match.played) continue;
+            const p1 = players.get(group.members[match.p1Index]);
+            const p2 = players.get(group.members[match.p2Index]);
+            if (!includeCareer && isCrownMastersCandidateAvailable(player)
+                && ((p1 && isCurrentPlayer(p1)) || (p2 && isCurrentPlayer(p2)))) continue;
+            const result = simulateAImatch(p1, p2, format);
+            recordRoundRobinMatch(group, index, result.winner === p1, result.p1Score, result.p2Score, result);
+            yield;
+        }
+    }
+    if (stage.groups.some(group => group.matches.some(match => !match.played))) return false;
+
+    const available = key => {
+        const candidate = players.get(key);
+        return isCrownMastersCandidateAvailable(candidate) ? candidate : createCrownMastersBye();
+    };
+    const winners = stage.groups.map(group => getCrownMastersGroupStandings(group)
+        .map(row => group.members[row.memberIndex]).find(key => isCrownMastersCandidateAvailable(players.get(key))));
+    stage.groupWinnerIds = winners.map(key => key || null);
+    tournamentBracket = CROWN_MASTERS_PRELIMINARY_SEED_ORDER.flatMap(seed => [
+        available(stage.directSeedIds[seed - 1]), available(winners[32 - seed])
+    ]);
+    tournamentRound = tournamentBracket.length;
+    stage.phase = 'knockout';
+    return true;
+}
+
+function showCrownMastersGroups() {
+    const stage = getCrownMastersGroupStage();
+    if (!stage) return false;
+    const modal = document.getElementById('crown-masters-groups');
+    const players = getCrownMastersGroupPlayers(stage);
+    const pending = getPendingCrownMastersGroupMatch(stage, players);
+    const text = CROWN_MASTERS_GROUP_TEXT[typeof currentLang === 'string' ? currentLang : 'en'] || CROWN_MASTERS_GROUP_TEXT.en;
+    const groups = stage.groups.map((group, index) => {
+        if (!group.members.length) return '';
+        const rows = getCrownMastersGroupStandings(group).map(row => {
+            const name = players.get(group.members[row.memberIndex])?.name || '—';
+            return `<tr><td>${escapeHtml(name)}</td><td>${row.points}</td><td>${row.legsWon}:${row.legsLost}</td></tr>`;
+        }).join('');
+        return `<details${pending?.groupIndex === index ? ' open' : ''}><summary>${text.group} ${index + 1}</summary>
+            <table aria-label="${text.group} ${index + 1}"><thead><tr><td></td><th scope="col">${text.points}</th><th scope="col">${text.sets}</th></tr></thead><tbody>${rows}</tbody></table>
+        </details>`;
+    }).join('');
+    modal.querySelector('h2').textContent = `${activeTournament.name} · ${text.groups}`;
+    modal.querySelector('[data-crown-groups]').innerHTML = groups;
+    const play = modal.querySelector('[data-crown-play]');
+    play.hidden = !pending;
+    play.textContent = text.play;
+    modal.querySelector('[data-crown-simulate]').textContent = text.simulate;
+    modal.style.display = 'flex';
+    return true;
+}
+
+async function simulateCrownMastersGroups() {
+    if (!getCrownMastersGroupStage()) return false;
+    const result = await runTournamentSimulation(async () => {
+        const advanced = await runTournamentSimulationSteps(prepareCrownMastersKnockout(), t('t-simulation-groups'), 0);
+        if (advanced) {
+            document.getElementById('crown-masters-groups').style.display = 'none';
+            showBracket();
+        } else showCrownMastersGroups();
+        return true;
+    }, { onRestored: showCrownMastersGroups });
+    if (result) saveGame(true);
+    return result;
+}
+
+function startCrownMastersGroupMatch() {
+    if (currentMatch || isTournamentSimulationBusy()) return false;
+    const stage = getCrownMastersGroupStage();
+    const pending = stage && getPendingCrownMastersGroupMatch(stage, getCrownMastersGroupPlayers(stage));
+    if (!pending) return false;
+    if (!isCrownMastersCandidateAvailable(pending.opponent)) {
+        recordRoundRobinMatch(stage.groups[pending.groupIndex], pending.matchIndex, pending.careerFirst,
+            pending.careerFirst ? 3 : 0, pending.careerFirst ? 0 : 3);
+        return simulateCrownMastersGroups();
+    }
+    if (typeof maybeBeginPreTournamentPressConference === 'function'
+        && maybeBeginPreTournamentPressConference(activeTournament, pending.opponent, startCrownMastersGroupMatch)) return true;
+    tournamentBracket = [player, pending.opponent];
+    tournamentRound = 64;
+    document.getElementById('crown-masters-groups').style.display = 'none';
+    startTournamentMatch();
+    if (currentMatch) {
+        const { groupIndex, matchIndex, careerFirst } = pending;
+        currentMatch.crownMastersGroupMatch = { groupIndex, matchIndex, careerFirst };
+    }
+    return Boolean(currentMatch);
+}
+
+function finishCrownMastersGroupMatch(playerWon, match) {
+    const stage = getCrownMastersGroupStage();
+    const { groupIndex, matchIndex, careerFirst } = match.crownMastersGroupMatch;
+    const firstScored = (match.stats?.p1AccumulatedScore || 0) + (501 - match.p1Score);
+    const secondScored = (match.stats?.p2AccumulatedScore || 0) + (501 - match.p2Score);
+    const stats = {
+        p1Scored: careerFirst ? firstScored : secondScored, p2Scored: careerFirst ? secondScored : firstScored,
+        p1Darts: careerFirst ? match.stats?.p1TotalDarts : match.stats?.p2TotalDarts,
+        p2Darts: careerFirst ? match.stats?.p2TotalDarts : match.stats?.p1TotalDarts
+    };
+    if (!stage || !recordRoundRobinMatch(stage.groups[groupIndex], matchIndex, careerFirst ? playerWon : !playerWon,
+        careerFirst ? match.p1Sets : match.p2Sets, careerFirst ? match.p2Sets : match.p1Sets, stats)) return false;
+    currentMatch = null;
+    tournamentBracket = [];
+    showScreen('screen-hub');
+    const remaining = prepareCrownMastersKnockout();
+    let step = remaining.next();
+    while (!step.done) step = remaining.next();
+    if (step.value) showBracket();
+    else showCrownMastersGroups();
+    saveGame(true);
+    return true;
 }
 
 function completeCrownMastersQualifier(qualifierTournament, qualifiedPlayers, candidates) {

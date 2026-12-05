@@ -4,6 +4,7 @@ const TV_DIRECTOR_SETTINGS_TEXT = {
     pl: {
         title: '🎬 Opcje reżysera', intro: 'Dostosuj liczbę powtórek i plansz statystycznych w trybie telewizyjnym.',
         replays: 'Powtórki', statistics: 'Statystyki podczas meczu',
+        scoreboardNames: 'Format nazw na tablicy TV', surname: 'Samo nazwisko', full: 'Imię i nazwisko',
         off: 'Wyłączone', rare: 'Rzadko', normal: 'Normalnie (domyślne)', often: 'Często',
         replayOff: 'Bez automatycznych powtórek.', replayRare: 'Co trzecia ważna akcja otrzyma powtórkę.',
         replayNormal: 'Powtórki zakończeń legów, 180, podejść 170–171 i odbić lotek.',
@@ -16,6 +17,7 @@ const TV_DIRECTOR_SETTINGS_TEXT = {
     en: {
         title: '🎬 Director options', intro: 'Adjust the number of replays and statistics cards in TV mode.',
         replays: 'Replays', statistics: 'In-match statistics',
+        scoreboardNames: 'Scoreboard names', surname: 'Surname only', full: 'Full name',
         off: 'Off', rare: 'Rarely', normal: 'Normal (default)', often: 'Often',
         replayOff: 'No automatic replays.', replayRare: 'Every third highlight gets a replay.',
         replayNormal: 'Replays of leg finishes, 180s, 170–171 visits and bounce-outs.',
@@ -28,6 +30,7 @@ const TV_DIRECTOR_SETTINGS_TEXT = {
     de: {
         title: '🎬 Regieoptionen', intro: 'Passe die Anzahl der Wiederholungen und Statistikkarten im TV-Modus an.',
         replays: 'Wiederholungen', statistics: 'Statistiken während des Spiels',
+        scoreboardNames: 'Namen auf der TV-Anzeige', surname: 'Nur Nachname', full: 'Vor- und Nachname',
         off: 'Aus', rare: 'Selten', normal: 'Normal (Standard)', often: 'Häufig',
         replayOff: 'Keine automatischen Wiederholungen.', replayRare: 'Jede dritte wichtige Aktion wird wiederholt.',
         replayNormal: 'Wiederholungen von Leg-Finishes, 180ern, Aufnahmen mit 170–171 und Bounce-outs.',
@@ -40,6 +43,7 @@ const TV_DIRECTOR_SETTINGS_TEXT = {
     nl: {
         title: '🎬 Regieopties', intro: 'Pas het aantal herhalingen en statistiekkaarten in de TV-modus aan.',
         replays: 'Herhalingen', statistics: 'Statistieken tijdens de wedstrijd',
+        scoreboardNames: 'Namen op het tv-scorebord', surname: 'Alleen achternaam', full: 'Voor- en achternaam',
         off: 'Uit', rare: 'Zelden', normal: 'Normaal (standaard)', often: 'Vaak',
         replayOff: 'Geen automatische herhalingen.', replayRare: 'Elke derde belangrijke actie krijgt een herhaling.',
         replayNormal: 'Herhalingen van legfinishes, 180s, beurten van 170–171 en bounce-outs.',
@@ -53,7 +57,11 @@ const TV_DIRECTOR_SETTINGS_TEXT = {
 
 function normalizeTVDirectorSettings(value) {
     const valid = mode => TV_DIRECTOR_SETTING_MODES.includes(mode) ? mode : 'normal';
-    return { replays: valid(value?.replays), statistics: valid(value?.statistics) };
+    return {
+        replays: valid(value?.replays),
+        statistics: valid(value?.statistics),
+        scoreboardNames: value?.scoreboardNames === 'full' ? 'full' : 'surname'
+    };
 }
 
 function readTVDirectorSettingsPreference() {
@@ -77,11 +85,12 @@ function refreshTVDirectorSettingsUI() {
         if (text[key]) element.textContent = text[key];
         if (element.tagName === 'SUMMARY') element.title = text[key];
     });
-    for (const key of ['replays', 'statistics']) {
+    for (const key of Object.keys(settings)) {
         document.querySelectorAll(`[data-tv-director-setting="${key}"]`).forEach(select => {
             select.value = settings[key];
             for (const option of select.options) option.textContent = text[option.value];
         });
+        if (key === 'scoreboardNames') continue;
         const prefix = key === 'replays' ? 'replay' : 'stats';
         const mode = settings[key];
         document.querySelectorAll(`[data-tv-director-description="${key}"]`).forEach(element => {
@@ -91,7 +100,9 @@ function refreshTVDirectorSettingsUI() {
 }
 
 function changeTVDirectorSetting(key, value) {
-    if (!['replays', 'statistics'].includes(key) || !TV_DIRECTOR_SETTING_MODES.includes(value)
+    const valid = key === 'scoreboardNames' ? value === 'surname' || value === 'full'
+        : (key === 'replays' || key === 'statistics') && TV_DIRECTOR_SETTING_MODES.includes(value);
+    if (!valid
         || (typeof isTournamentSimulationBusy === 'function' && isTournamentSimulationBusy())) {
         refreshTVDirectorSettingsUI();
         return false;
@@ -103,7 +114,10 @@ function changeTVDirectorSetting(key, value) {
     if (candidate?.name) candidate.tvDirectorSettings = { ...settings };
     try { localStorage.setItem(TV_DIRECTOR_SETTINGS_KEY, JSON.stringify(settings)); }
     catch (_error) { /* Settings still work when browser storage is unavailable. */ }
-    if (typeof window !== 'undefined') window.matchTVDirector?.onSettingsChange?.(settings, previous);
+    if (typeof window !== 'undefined') {
+        if (key === 'scoreboardNames') window.refreshMatchBroadcastScoreboard?.();
+        else window.matchTVDirector?.onSettingsChange?.(settings, previous);
+    }
     refreshTVDirectorSettingsUI();
     if (candidate?.name && typeof saveGame === 'function') saveGame(true, { immediate: true });
     return true;

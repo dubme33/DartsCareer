@@ -9,7 +9,8 @@ const AI_DART_EDITOR_TEXT = {
         front: 'Grip z przodu', middle: 'Grip na środku', rear: 'Grip z tyłu',
         tipLength: 'Długość grota', tipStyle: 'Wykończenie grota', tipColor: 'Kolor grota',
         shaftLength: 'Długość shafta', shaftStyle: 'Materiał shafta', shaftColor: 'Kolor shafta',
-        flightSystem: 'System piórka', integratedColor: 'Kolor zintegrowanego systemu',
+        flightSystem: 'System piórka', integratedColor: 'Kolor bazowy systemu',
+        integratedShaftColor: 'Kolor shafta', integratedFlightColor: 'Kolor piórka', lockingRingColor: 'Kolor pierścienia',
         flightShape: 'Kształt piórka', flightPattern: 'Nadruk', flightColor: 'Kolor piórka',
         flightAccentColor: 'Drugi kolor piórka', artwork: 'Dodaj grafikę piórka', removeArtwork: 'Usuń grafikę',
         reset: 'Przywróć oryginalny wygląd', resetView: 'Reset widoku', resetReady: 'Oryginalny wygląd zostanie przywrócony po zapisaniu zawodnika.',
@@ -25,7 +26,8 @@ const AI_DART_EDITOR_TEXT = {
         front: 'Front grip', middle: 'Middle grip', rear: 'Rear grip',
         tipLength: 'Point length', tipStyle: 'Point finish', tipColor: 'Point colour',
         shaftLength: 'Shaft length', shaftStyle: 'Shaft material', shaftColor: 'Shaft colour',
-        flightSystem: 'Flight system', integratedColor: 'Integrated-system colour',
+        flightSystem: 'Flight system', integratedColor: 'System base colour',
+        integratedShaftColor: 'Shaft colour', integratedFlightColor: 'Flight colour', lockingRingColor: 'Locking ring colour',
         flightShape: 'Flight shape', flightPattern: 'Flight print', flightColor: 'Flight colour',
         flightAccentColor: 'Flight accent colour', artwork: 'Add flight artwork', removeArtwork: 'Remove artwork',
         reset: 'Restore original appearance', resetView: 'Reset view', resetReady: 'The original appearance will return when you save this player.',
@@ -41,7 +43,8 @@ const AI_DART_EDITOR_TEXT = {
         front: 'Grip vorn', middle: 'Grip mittig', rear: 'Grip hinten',
         tipLength: 'Spitzenlänge', tipStyle: 'Spitzenoberfläche', tipColor: 'Spitzenfarbe',
         shaftLength: 'Schaftlänge', shaftStyle: 'Schaftmaterial', shaftColor: 'Schaftfarbe',
-        flightSystem: 'Flight-System', integratedColor: 'Farbe des integrierten Systems',
+        flightSystem: 'Flight-System', integratedColor: 'Grundfarbe des Systems',
+        integratedShaftColor: 'Schaftfarbe', integratedFlightColor: 'Flight-Farbe', lockingRingColor: 'Ringfarbe',
         flightShape: 'Flight-Form', flightPattern: 'Flight-Druck', flightColor: 'Flight-Farbe',
         flightAccentColor: 'Zweite Flight-Farbe', artwork: 'Flight-Motiv hinzufügen', removeArtwork: 'Motiv entfernen',
         reset: 'Originaldarstellung wiederherstellen', resetView: 'Ansicht zurücksetzen', resetReady: 'Die Originaldarstellung wird beim Speichern wiederhergestellt.',
@@ -57,7 +60,8 @@ const AI_DART_EDITOR_TEXT = {
         front: 'Grip voor', middle: 'Grip midden', rear: 'Grip achter',
         tipLength: 'Puntlengte', tipStyle: 'Puntafwerking', tipColor: 'Puntkleur',
         shaftLength: 'Shaftlengte', shaftStyle: 'Shaftmateriaal', shaftColor: 'Shaftkleur',
-        flightSystem: 'Flightsysteem', integratedColor: 'Kleur geïntegreerd systeem',
+        flightSystem: 'Flightsysteem', integratedColor: 'Basiskleur van het systeem',
+        integratedShaftColor: 'Shaftkleur', integratedFlightColor: 'Flightkleur', lockingRingColor: 'Kleur van de borgring',
         flightShape: 'Flightvorm', flightPattern: 'Flightopdruk', flightColor: 'Flightkleur',
         flightAccentColor: 'Tweede flightkleur', artwork: 'Flightafbeelding toevoegen', removeArtwork: 'Afbeelding verwijderen',
         reset: 'Oorspronkelijk uiterlijk herstellen', resetView: 'Weergave herstellen', resetReady: 'Het oorspronkelijke uiterlijk komt terug na opslaan.',
@@ -65,14 +69,14 @@ const AI_DART_EDITOR_TEXT = {
         editReady: 'Uiterlijk staat klaar. Sla de spelerswijzigingen op.', preview: 'Voorbeeld van AI-darts' }
 };
 const AI_DART_EDITOR_GROUPS = [
-    { title: 'barrel', fields: ['barrelShape', 'barrelPattern', 'barrelLength', 'barrelDiameter', 'weightGrams',
-        'barrelColor', 'barrelAccentColor', 'barrelAccentStyle', ...Array.from({ length: 9 }, (_, i) => `grip${i}`)] },
-    { title: 'point', fields: ['tipLength', 'tipStyle', 'tipColor'] },
-    { title: 'shaft', fields: ['flightSystem', 'shaftLength', 'shaftStyle', 'shaftColor', 'integratedColor'] },
-    { title: 'flights', fields: ['flightShape', 'flightPattern', 'flightColor', 'flightAccentColor'] }
+    { title: 'barrel', fields: ['barrelShape', 'barrelNose', 'barrelPattern', 'barrelLength', 'barrelDiameter', 'weightGrams',
+        'barrelColor', 'barrelAccentColor', 'barrelAccentStyle', 'rearGripPattern', ...Array.from({ length: 9 }, (_, i) => `grip${i}`)] },
+    { title: 'point', fields: ['tipLength', 'tipJoint', 'tipFinish', 'tipStyle', 'tipGripFull', 'tipColor'] },
+    { title: 'shaft', fields: ['shaftInscription', 'flightSystem', 'shaftLength', 'shaftStyle', 'shaftColor', 'integratedColor', 'integratedShaftColor', 'lockingRingColor'] },
+    { title: 'flights', fields: ['flightShape', 'flightPattern', 'flightColor', 'integratedFlightColor', 'flightAccentColor'] }
 ];
 const AI_DART_COLOR_FIELDS = new Set(['barrelColor', 'barrelAccentColor', 'shaftColor', 'integratedColor',
-    'tipColor', 'flightColor', 'flightAccentColor']);
+    'tipColor', 'flightColor', 'flightAccentColor', ...dartModel.integratedPartColorFields]);
 let aiDartEditorPending = null;
 let aiDartEditorChanged = false;
 let aiDartEditorReset = false;
@@ -138,10 +142,24 @@ function aiDartFieldValue(field) {
     return aiDartEditorPending[field];
 }
 function aiDartEditorControl(field) {
+    if (field === 'tipFinish') return dartTipFinishControlMarkup(aiDartEditorPending.tipFinish,
+        'onchange="changeAiDartSetting(\'tipFinish\', this.value, false)"');
+    if (field === 'tipJoint') return dartTipJointControlMarkup(aiDartEditorPending.tipJoint,
+        'onchange="changeAiDartSetting(\'tipJoint\', this.value, false)"');
+    if (field === 'barrelNose') return dartBarrelNoseControlMarkup(aiDartEditorPending.barrelNose,
+        'onchange="changeAiDartSetting(\'barrelNose\', this.value, false)"');
+    if (field === 'rearGripPattern') return dartRearGripControlMarkup(aiDartEditorPending.rearGripPattern,
+        'onchange="changeAiDartSetting(\'rearGripPattern\', this.value, false)"');
+    if (field === 'shaftInscription') return dartShaftInscriptionInputMarkup(aiDartEditorPending.shaftInscription,
+        'onchange="changeAiDartSetting(\'shaftInscription\', this.value);this.value=dartModel.normalizeShaftInscription(this.value)"');
     const section = /^grip[0-8]$/.test(field) ? Number(field.slice(4)) : null;
     const label = aiDartEditorEscape(section === null ? trAiDartEditor(field)
         : `${trAiDartEditor(['front', 'middle', 'rear'][Math.floor(section / 3)])} ${section % 3 + 1}`);
     const value = aiDartFieldValue(field);
+    if (field === 'tipLength') return `<label class="dart-point-length" for="ai-tip-length"><span>${label}</span>
+        ${dartTipLengthInputMarkup(value, 'id="ai-tip-length" onchange="changeAiDartSetting(\'tipLength\', this.value)"')}</label>`;
+    if (field === 'tipGripFull') return dartModel.tipStylesWithFullGrip.includes(aiDartEditorPending.tipStyle)
+        ? dartTipGripControlMarkup(value, 'onchange="changeAiDartSetting(\'tipGripFull\', this.checked)"') : '';
     if (field === 'barrelDiameter') {
         const diameter = dartModel.dimensions(aiDartEditorPending).barrelRadius * 2;
         return `<div class="ai-dart-diameter-control"><label data-ai-dart-field="barrelDiameter"><span>${label}: <output>${diameter.toFixed(1)} mm</output></span>
@@ -149,12 +167,12 @@ function aiDartEditorControl(field) {
             <button type="button" data-ai-reset-diameter onclick="changeAiDartSetting('barrelDiameter',null)" ${value === null ? 'disabled' : ''}>${aiDartEditorEscape(trAiDartEditor('resetDiameter'))}</button></div>`;
     }
     if (AI_DART_COLOR_FIELDS.has(field)) return `<label data-ai-dart-field="${field}"><span>${label}</span>
-        <input type="color" value="${value}" onchange="changeAiDartSetting('${field}',this.value)"></label>`;
+        <input type="color" value="${dartModel.flightSystemPartColor(aiDartEditorPending, field)}" onchange="changeAiDartSetting('${field}',this.value)"></label>`;
     if (field === 'weightGrams' || field === 'barrelLength') {
-        const min = field === 'weightGrams' ? 12 : 35, max = field === 'weightGrams' ? 40 : 55;
+        const { min, max, step } = field === 'weightGrams' ? { min: 12, max: 40, step: 1 } : dartModel.barrelLengthRange;
         const unit = field === 'weightGrams' ? 'g' : 'mm';
         return `<label data-ai-dart-field="${field}"><span>${label}: <output>${value} ${unit}</output></span>
-            <input type="range" min="${min}" max="${max}" step="1" value="${value}"
+            <input type="range" min="${min}" max="${max}" step="${step}" value="${value}"
                 oninput="this.parentNode.querySelector('output').textContent=this.value+' ${unit}'"
                 onchange="changeAiDartSetting('${field}',this.value)"></label>`;
     }
@@ -171,14 +189,16 @@ function renderAiDartEditorControls() {
     if (!host || !aiDartEditorPending) return;
     host.innerHTML = AI_DART_EDITOR_GROUPS.map(group => `<div class="ai-dart-control-group">
         <h5>${aiDartEditorEscape(trAiDartEditor(group.title))}</h5><div class="ai-dart-control-grid">
-        ${group.fields.filter(field => !/^grip[0-8]$/.test(field) && !(field === 'barrelPattern' && Array.isArray(aiDartEditorPending.gripRegions))).map(aiDartEditorControl).join('')}</div>
-        ${group.title === 'barrel' ? `<div class="ai-dart-fine-grips" ${Array.isArray(aiDartEditorPending.gripRegions) ? 'hidden' : ''}>${group.fields.filter(field => /^grip[0-8]$/.test(field)).map(aiDartEditorControl).join('')}</div>${typeof dartGripEditor !== 'undefined' ? dartGripEditor.markup('ai',aiDartEditorPending) : ''}` : ''}${group.title === 'shaft'
+        ${group.fields.filter(field => !/^grip[0-8]$/.test(field)
+            && isDartSystemFieldVisible(field, aiDartEditorPending.flightSystem)
+            && !(field === 'barrelPattern' && Array.isArray(aiDartEditorPending.gripRegions))
+            && !(field === 'barrelAccentStyle' && aiDartEditorPending.barrelPaint)).map(aiDartEditorControl).join('')}</div>
+        ${group.title === 'barrel' ? `${typeof dartPaintEditor !== 'undefined'
+            ? dartPaintEditor.markup('ai', aiDartEditorPending.barrelPaint, "value => changeAiDartSetting('barrelPaint', value)") : ''}
+            ${typeof dartRecessEditor !== 'undefined' ? dartRecessEditor.markup('ai', aiDartEditorPending,
+                "(value, redraw) => changeAiDartSetting('barrelRecesses', value, redraw)") : ''}
+            <div class="ai-dart-fine-grips" ${Array.isArray(aiDartEditorPending.gripRegions) ? 'hidden' : ''}>${group.fields.filter(field => /^grip[0-8]$/.test(field)).map(aiDartEditorControl).join('')}</div>${typeof dartGripEditor !== 'undefined' ? dartGripEditor.markup('ai',aiDartEditorPending) : ''}` : ''}${group.title === 'shaft'
             ? `<p class="dart-integrated-hint">${aiDartEditorEscape(trAiDartEditor('shaftLengthsHint'))}</p>` : ''}</div>`).join('');
-    const integrated = aiDartEditorPending.flightSystem !== 'separate';
-    for (const field of ['shaftStyle', 'shaftColor', 'integratedColor']) {
-        const label = host.querySelector(`[data-ai-dart-field="${field}"]`);
-        if (label) label.classList.toggle('is-hidden', field === 'integratedColor' ? !integrated : integrated);
-    }
 }
 function refreshAiDartEditorPreview() {
     if (!aiDartEditorPending) return;
@@ -190,7 +210,7 @@ function refreshAiDartEditorPreview() {
     const measurements = document.getElementById('ai-dart-editor-measurements');
     if (measurements) measurements.textContent = `${appearance.tipLength} mm · ${appearance.barrelLength} mm · ${appearance.shaftLength} mm · ${appearance.weightGrams} g`;
     if (measurements) measurements.textContent += ` · Ø ${(dartModel.dimensions(appearance).barrelRadius*2).toFixed(1)} mm`;
-    document.getElementById('ai-dart-editor-artwork-remove').disabled = !aiDartEditorPending.flightArtwork;
+    document.getElementById('ai-dart-editor-artwork-remove').disabled = !aiDartEditorPending.flightArtwork && !aiDartEditorPending.flightArtworkFaces;
     const templateTools = document.getElementById('ai-dart-template-tools');
     if (templateTools && typeof flightArtworkEditor !== 'undefined')
         templateTools.innerHTML = flightArtworkEditor.controlsMarkup(aiDartEditorPending.flightShape);
@@ -216,13 +236,24 @@ function populateAiDartEditor(candidate) {
     renderAiDartEditorControls();
     refreshAiDartEditorPreview();
 }
-function changeAiDartSetting(field, value) {
-    if (!aiDartEditorPending || !(AI_DART_COLOR_FIELDS.has(field) || ['front', 'middle', 'rear'].includes(field)
+function changeAiDartSetting(field, value, redraw = true) {
+    if (!aiDartEditorPending || !(AI_DART_COLOR_FIELDS.has(field) || ['front', 'middle', 'rear', 'barrelPaint', 'barrelRecesses'].includes(field)
         || AI_DART_EDITOR_GROUPS.some(group => group.fields.includes(field)))) return false;
+    if (field === 'barrelPaint' && !dartModel.validBarrelPaint(value)) return false;
+    if (field === 'barrelRecesses' && !dartModel.validBarrelRecesses(value, aiDartEditorPending.barrelLength)) return false;
+    if (field === 'rearGripPattern' && dartModel.normalizeRearGripPattern(value) !== value) return false;
+    if (field === 'shaftInscription' && typeof value !== 'string') return false;
+    if (field === 'tipLength' && dartModel.normalizeTipLength(value) === null) return false;
+    if (field === 'tipGripFull' && typeof value !== 'boolean') return false;
+    if (field === 'tipFinish' && !dartModel.tipFinishes.includes(value)) return false;
+    if (field === 'tipJoint' && !dartModel.tipJoints.includes(value)) return false;
+    if (field === 'barrelNose' && !dartModel.barrelNoses.includes(value)) return false;
     if (field === 'barrelDiameter' && value !== null && dartModel.normalizeBarrelDiameter(value) === null) return false;
     if (field === 'barrelLength') {
-        if (!Number.isInteger(Number(value)) || Number(value) < 35 || Number(value) > 55) return false;
-        aiDartEditorPending.gripRegions = dartModel.rescaleGripRegions(aiDartEditorPending.gripRegions,aiDartEditorPending.barrelLength,Number(value));
+        const length = dartModel.normalizeBarrelLength(value), previousLength = aiDartEditorPending.barrelLength;
+        if (length === null) return false;
+        aiDartEditorPending.gripRegions = dartModel.rescaleGripRegions(aiDartEditorPending.gripRegions, previousLength, length);
+        aiDartEditorPending.barrelRecesses = dartModel.rescaleBarrelRecesses(aiDartEditorPending.barrelRecesses, previousLength, length);
     }
     if (/^grip[0-8]$/.test(field) || ['front','middle','rear','barrelPattern'].includes(field)) aiDartEditorPending.gripRegions = null;
     if (/^grip[0-8]$/.test(field)) {
@@ -245,7 +276,9 @@ function changeAiDartSetting(field, value) {
     aiDartEditorPending = normalizeAiDartAppearance(aiDartEditorPending);
     aiDartEditorChanged = true;
     aiDartEditorReset = false;
-    renderAiDartEditorControls();
+    const refocusLength = field === 'tipLength' && document.activeElement?.id === 'ai-tip-length';
+    if (redraw && field !== 'shaftInscription') renderAiDartEditorControls();
+    if (refocusLength) document.getElementById('ai-tip-length')?.focus({ preventScroll: true });
     refreshAiDartEditorPreview();
     setAiDartEditorStatus(trAiDartEditor('editReady'));
     return true;
@@ -272,36 +305,12 @@ async function uploadAiDartArtwork(event) {
     const file = input?.files?.[0];
     if (input) input.value = '';
     if (!file || !aiDartEditorPending) return false;
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
-        setAiDartEditorStatus(trAiDartEditor('artworkError'), true); return false;
-    }
     const generation = aiDartEditorGeneration;
-    let url;
     try {
-        url = URL.createObjectURL(file);
-        const image = await new Promise((resolve, reject) => {
-            const loaded = new Image();
-            loaded.onload = () => resolve(loaded);
-            loaded.onerror = reject;
-            loaded.src = url;
-        });
-        if (generation !== aiDartEditorGeneration) return false;
-        if (!image.naturalWidth || !image.naturalHeight || image.naturalWidth > 8192 || image.naturalHeight > 8192)
-            throw new Error('Invalid artwork dimensions');
-        let canvas;
-        if (typeof flightArtworkEditor !== 'undefined') {
-            canvas = await flightArtworkEditor.open(image, { shape: aiDartEditorPending.flightShape, filename: file.name });
-            if (!canvas || generation !== aiDartEditorGeneration) return false;
-        } else {
-            canvas = document.createElement('canvas'); canvas.width = canvas.height = 256;
-            const side = Math.min(image.naturalWidth, image.naturalHeight);
-            canvas.getContext('2d').drawImage(image, (image.naturalWidth - side) / 2,
-                (image.naturalHeight - side) / 2, side, side, 0, 0, 256, 256);
-        }
-        const artwork = canvas.toDataURL('image/png');
-        if (!dartModel.validFlightArtwork(artwork)) throw new Error('Artwork exceeds save limit');
-        dartModel.registerFlightArtwork(artwork, canvas);
-        aiDartEditorPending.flightArtwork = artwork;
+        const isCurrent = () => generation === aiDartEditorGeneration;
+        const artwork = await flightArtworkEditor.importFile(file, aiDartEditorPending, isCurrent);
+        if (!artwork || !isCurrent()) return false;
+        Object.assign(aiDartEditorPending, artwork);
         aiDartEditorChanged = true;
         aiDartEditorReset = false;
         refreshAiDartEditorPreview();
@@ -310,11 +319,12 @@ async function uploadAiDartArtwork(event) {
     } catch (_) {
         if (generation === aiDartEditorGeneration) setAiDartEditorStatus(trAiDartEditor('artworkError'), true);
         return false;
-    } finally { if (url) URL.revokeObjectURL(url); }
+    }
 }
 function removeAiDartArtwork() {
-    if (!aiDartEditorPending?.flightArtwork) return false;
+    if (!aiDartEditorPending?.flightArtwork && !aiDartEditorPending?.flightArtworkFaces) return false;
     aiDartEditorPending.flightArtwork = null;
+    aiDartEditorPending.flightArtworkFaces = null;
     aiDartEditorChanged = true;
     aiDartEditorReset = false;
     refreshAiDartEditorPreview();

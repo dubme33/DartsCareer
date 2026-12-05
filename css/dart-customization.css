@@ -24,11 +24,39 @@
 .dart-part-tabs button[aria-pressed=true] { background: #234a65; border-color: #5c9ac45c; color: #edf8ff; }
 .dart-customizer-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
 .dart-customizer-category { min-width: 0; }
+.dart-customizer-category[data-dart-category="barrelAccentStyle"] { grid-column: 1 / -1; }
+.barrel-paint-editor { margin: 8px 0; padding: 10px; border: 1px solid #67819c55; border-radius: 7px; background: #102a3e; }
+.barrel-paint-editor > label, .barrel-paint-editor legend { display: block; color: #dcebf4; font-size: 12px; font-weight: 700; }
+.barrel-paint-editor select { width: 100%; max-width: 100%; min-height: 36px; margin-top: 6px; padding: 5px 7px; color: #f0f8fc; background: #1b3f58; border: 1px solid #6896b580; border-radius: 6px; font: inherit; font-size: 12px; }
+.barrel-paint-editor fieldset { min-width: 0; margin: 10px 0 0; padding: 0; border: 0; background: transparent; }
+.barrel-paint-editor [hidden] { display: none !important; }
+.barrel-paint-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr)); gap: 8px; margin-top: 6px; }
+.barrel-paint-zone { display: block; margin-bottom: 4px; color: #b9cce0; text-align: center; font-size: 11px; }
+.barrel-paint-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.barrel-paint-editor .barrel-paint-section { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 36px; margin: 0; padding: 2px; border: 1px solid #67819c55; border-radius: 5px; background: #142d42; color: #dcebf4; font-size: 11px; cursor: pointer; }
+.barrel-paint-editor .barrel-paint-section:has(input:checked) { border-color: #51ad84; background: #1a4139; }
+.barrel-paint-editor .barrel-paint-section > input { flex: none; width: 13px; height: 13px; margin: 0; padding: 0; accent-color: #38bd81; }
+.barrel-paint-editor :focus-visible { outline: 2px solid #a9dcff; outline-offset: 2px; }
 .dart-barrel-controls { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; border: 1px solid #67819c55; border-radius: 9px; background: #102a3e; }
 .dart-dimension { display: grid; gap: 7px; color: #dcebf4; font-size: 12px; font-weight: 700; }
 .dart-dimension-input { display: flex; align-items: center; gap: 10px; }
 .dart-dimension-input input { min-width: 0; width: 100%; accent-color: #38bd81; }
 .dart-dimension-input output { flex: none; min-width: 45px; color: #d7f5e5; text-align: right; font-variant-numeric: tabular-nums; }
+.dart-point-length { grid-column: 1 / -1; min-width: 0; }
+.dart-customizer .dart-point-length { padding: 10px 12px; border: 1px solid #67819c55; border-radius: 7px; background: #102a3e; }
+.dart-point-length .dart-tip-length-value { display: flex; }
+.dart-point-grip { display: flex; align-items: center; gap: 7px; min-height: 36px; margin-bottom: 8px; color: #dcebf4; font-size: 12px; cursor: pointer; }
+.dart-point-grip input[type=checkbox] { flex: none; width: 15px; height: 15px; margin: 0; padding: 0; accent-color: #38bd81; }
+.dart-point-grip span { margin: 0; }
+.dart-shaft-inscription-field { grid-column: 1 / -1; display: grid; gap: 6px; min-width: 0; color: #dcebf4; font-size: 12px; font-weight: 700; }
+.dart-customizer .dart-shaft-inscription-field { padding: 10px 12px; border: 1px solid #67819c55; border-radius: 7px; background: #102a3e; }
+.dart-shaft-inscription-field input[type=text] { box-sizing: border-box; width: 100%; min-width: 0; min-height: 36px; padding: 7px 9px; border: 1px solid #6896b580; border-radius: 6px; color: #f0f8fc; background: #1b3f58; font: inherit; }
+.dart-shaft-inscription-field input::placeholder { color: #afc0cf; font-weight: 400; }
+.barrel-recess-editor { grid-column: 1 / -1; --region-color: #75c4d6; }
+.barrel-recess-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.barrel-recess-toolbar h5 { margin: 0; color: #e4f2fd; font-size: 13px; }
+.barrel-recess-editor .grip-region-list:empty { display: none; }
+.barrel-recess-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .dart-entry-angle { margin-bottom: 16px; padding: 14px; border: 1px solid #67819c55; border-radius: 9px; background: #102a3e; }
 .dart-entry-angle p { margin: 9px 0 0; color: #a9bfd0; font-size: 12px; line-height: 1.6; }
 .dart-entry-angle [data-entry-angle-preview] { max-width: 220px; margin: 0 auto; }
@@ -37,8 +65,12 @@
 .dart-grip-zones h5 { margin: 0 0 5px; color: #e4f2fd; font-size: 13px; }
 .dart-grip-zones p { margin: 0 0 10px; color: #a9bfd0; font-size: 11px; line-height: 1.5; }
 .dart-grip-zone-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.dart-grip-zone-fields label { display: grid; gap: 5px; min-width: 0; color: #c7d9e7; font-size: 11px; font-weight: 700; }
-.dart-grip-zone-fields select { min-width: 0; width: 100%; min-height: 35px; padding: 5px 7px; color: #f0f8fc; background: #1b3f58; border: 1px solid #6896b560; border-radius: 6px; font: inherit; }
+.dart-grip-zone-fields label, .dart-rear-grip, .dart-tip-finish, .dart-tip-joint, .dart-barrel-nose { display: grid; gap: 5px; min-width: 0; color: #c7d9e7; font-size: 11px; font-weight: 700; }
+.dart-grip-zone-fields select, .dart-rear-grip select, .dart-tip-finish select, .dart-tip-joint select, .dart-barrel-nose select { min-width: 0; width: 100%; min-height: 35px; padding: 5px 7px; color: #f0f8fc; background: #1b3f58; border: 1px solid #6896b560; border-radius: 6px; font: inherit; }
+.dart-rear-grip, .dart-tip-finish, .dart-tip-joint, .dart-tip-joint-preview, .dart-barrel-nose { grid-column: 1 / -1; }
+.dart-tip-joint-preview { display: grid; place-items: center; background: #132d43; border: 1px solid #6896b530; border-radius: 7px; }
+.dart-tip-joint-preview svg { display: block; width: min(100%, 140px); height: 72px; }
+.dart-grip-zones .dart-rear-grip { margin-top: 12px; }
 .dart-integrated-hint { grid-column: 1 / -1; margin: 0; padding: 10px 12px; border-left: 2px solid #71bbd1; background: #173647; color: #c4dfeb; font-size: 12px; line-height: 1.6; }
 .dart-artwork { grid-column: 1 / -1; padding: 12px; border: 1px solid #67819c55; border-radius: 8px; background: #102a3e; }
 .dart-artwork h5 { margin: 0 0 5px; color: #e4f2fd; font-size: 13px; }

@@ -1,21 +1,38 @@
 const MATCH_CALLERS = Object.freeze({ russbray: 'Russ Bray', huwware: 'Huw Ware', kirkbevins: 'Kirk Bevins' });
 const CALLER_SETTINGS_COPY = {
-    pl: { title: '🎙 Caller', label: 'Ulubiony caller', random: 'Losowe (domyślnie)', help: 'Jeden caller na cały mecz. Zmiana dotyczy kolejnego meczu. Dodatkowe głosy wymagają nagrań w modzie.', missing: 'Brak nagrań wybranego callera w aktywnym modzie.' },
-    en: { title: '🎙 Caller', label: 'Favourite caller', random: 'Random (default)', help: 'One caller for the whole match. Changes apply to the next match. Additional voices require recordings in the mod.', missing: 'The selected caller recordings are missing from the active mod.' },
-    de: { title: '🎙 Caller', label: 'Bevorzugter Caller', random: 'Zufällig (Standard)', help: 'Ein Caller für das gesamte Spiel. Änderungen gelten ab dem nächsten Spiel. Zusätzliche Stimmen benötigen Aufnahmen im Mod.', missing: 'Die Aufnahmen des ausgewählten Callers fehlen im aktiven Mod.' },
-    nl: { title: '🎙 Caller', label: 'Favoriete caller', random: 'Willekeurig (standaard)', help: 'Eén caller voor de hele wedstrijd. Wijzigingen gelden vanaf de volgende wedstrijd. Extra stemmen vereisen opnamen in de mod.', missing: 'De opnamen van de gekozen caller ontbreken in de actieve mod.' }
+    pl: { title: '🎙 Caller', label: 'Ulubiony caller', random: 'Losowe (domyślnie)', system: 'Głos systemowy', mod: 'Głos z moda', help: 'Jeden caller na cały mecz. Zmiana dotyczy kolejnego meczu. Głos systemowy zastępuje brakujące nagrania.', missing: 'Brak nagrań wybranego callera w aktywnym modzie.' },
+    en: { title: '🎙 Caller', label: 'Favourite caller', random: 'Random (default)', system: 'System voice', mod: 'Mod voice', help: 'One caller for the whole match. Changes apply to the next match. The system voice covers missing recordings.', missing: 'The selected caller recordings are missing from the active mod.' },
+    de: { title: '🎙 Caller', label: 'Bevorzugter Caller', random: 'Zufällig (Standard)', system: 'Systemstimme', mod: 'Mod-Stimme', help: 'Ein Caller für das gesamte Spiel. Änderungen gelten ab dem nächsten Spiel. Bei fehlenden Aufnahmen übernimmt die Systemstimme.', missing: 'Die Aufnahmen des ausgewählten Callers fehlen im aktiven Mod.' },
+    nl: { title: '🎙 Caller', label: 'Favoriete caller', random: 'Willekeurig (standaard)', system: 'Systeemstem', mod: 'Stem uit mod', help: 'Eén caller voor de hele wedstrijd. Wijzigingen gelden vanaf de volgende wedstrijd. De systeemstem vervangt ontbrekende opnamen.', missing: 'De opnamen van de gekozen caller ontbreken in de actieve mod.' }
 };
 let callerRandomState = Date.now() >>> 0;
 
 function normalizeCallerPreference(value) {
-    return typeof value === 'string' && (value === 'random' || Object.hasOwn(MATCH_CALLERS, value)) ? value : 'random';
+    return typeof value === 'string' && (value === 'mod' || Object.hasOwn(MATCH_CALLERS, value)) ? value : 'random';
 }
 function getCallerPreference() {
     return normalizeCallerPreference(typeof player === 'undefined' ? null : player?.callerPreference);
 }
+function getCallerSettingsCopy() {
+    return CALLER_SETTINGS_COPY[typeof currentLang === 'string' ? currentLang : 'en'] || CALLER_SETTINGS_COPY.en;
+}
+function getMatchCallerName(id) {
+    if (Object.hasOwn(MATCH_CALLERS, id)) return MATCH_CALLERS[id];
+    return id === 'mod' ? getCallerSettingsCopy().mod : getCallerSettingsCopy().system;
+}
+function hasMatchCallerRecordings(bank) {
+    return Object.keys(bank || {}).some(key => bank[key]
+        && /^(?:\d+|game_on|game_shot|game_shot_leg|game_shot_match|game_show_match|require)$/.test(key));
+}
 function getAvailableMatchCallers(assets = typeof moddedAssets === 'undefined' ? null : moddedAssets) {
-    return Object.keys(MATCH_CALLERS).filter(id => id === 'russbray'
-        || Object.keys(assets?.callers?.[id] || {}).some(key => /^\d+$/.test(key)));
+    const available = Object.keys(MATCH_CALLERS).filter(id => hasMatchCallerRecordings(assets?.callers?.[id]));
+    if (hasMatchCallerRecordings(assets?.sounds)) available.push('mod');
+    return available;
+}
+function resolveMatchCaller(id, available) {
+    if (available.includes(id)) return id;
+    // Older saves used the Russ preference for recordings under sounds/.
+    return id === 'russbray' && available.includes('mod') ? 'mod' : 'system';
 }
 function getCallerRandomIndex(length) {
     if (typeof getRandomModWalkonIndex === 'function') return getRandomModWalkonIndex(length);
@@ -31,16 +48,22 @@ function getCallerRandomIndex(length) {
     return value % length;
 }
 function initializeMatchCaller(match = typeof currentMatch === 'undefined' ? null : currentMatch) {
-    if (match && Object.hasOwn(MATCH_CALLERS, match.callerId)) return match.callerId;
-    const preference = getCallerPreference(), available = getAvailableMatchCallers();
-    const id = preference === 'random' ? available[getCallerRandomIndex(available.length)] : preference;
+    if (match?.callerId === 'system') return 'system';
+    const saved = normalizeCallerPreference(match?.callerId);
+    const assets = typeof moddedAssets === 'undefined' ? null : moddedAssets;
+    if (saved !== 'random' && hasMatchCallerRecordings(saved === 'mod' ? assets?.sounds : assets?.callers?.[saved])) return saved;
+    const preference = saved === 'random' ? getCallerPreference() : saved;
+    const available = getAvailableMatchCallers(assets);
+    const id = preference === 'random' && available.length
+        ? available[getCallerRandomIndex(available.length)]
+        : resolveMatchCaller(preference, available);
     if (match) match.callerId = id;
     return id;
 }
 function refreshCallerSettingsUI() {
     if (typeof window !== 'undefined' && window.matchCallerCard) window.matchCallerCard.refresh();
     if (typeof document === 'undefined') return;
-    const copy = CALLER_SETTINGS_COPY[typeof currentLang === 'string' ? currentLang : 'en'] || CALLER_SETTINGS_COPY.en;
+    const copy = getCallerSettingsCopy();
     for (const [id, text] of [['caller-settings-title', copy.title], ['caller-settings-label', copy.label], ['caller-settings-help', copy.help]]) {
         const node = document.getElementById(id); if (node) node.textContent = text;
     }
@@ -48,12 +71,14 @@ function refreshCallerSettingsUI() {
     if (!select) return;
     const available = getAvailableMatchCallers(), preference = getCallerPreference();
     for (const option of select.options) {
-        option.textContent = option.value === 'random' ? copy.random : MATCH_CALLERS[option.value];
+        option.textContent = option.value === 'random' ? copy.random : getMatchCallerName(option.value);
         option.disabled = option.value !== 'random' && !available.includes(option.value);
+        if (option.value === 'mod') option.hidden = option.disabled;
     }
-    select.value = preference;
+    const resolved = resolveMatchCaller(preference, available);
+    select.value = resolved === 'mod' ? resolved : preference;
     const status = document.getElementById('caller-settings-status');
-    if (status) status.textContent = preference !== 'random' && !available.includes(preference) ? copy.missing : '';
+    if (status) status.textContent = preference !== 'random' && resolved === 'system' ? copy.missing : '';
 }
 function changeCallerPreference(value) {
     if (typeof player === 'undefined' || !player?.name || normalizeCallerPreference(value) !== value) return false;
@@ -63,7 +88,7 @@ function changeCallerPreference(value) {
     return true;
 }
 function hasMatchCallerClip(assets, id, key) {
-    return Boolean(assets?.callers?.[id]?.[key] || id === 'russbray' && assets?.sounds?.[key]);
+    return Boolean(id === 'mod' ? assets?.sounds?.[key] : assets?.callers?.[id]?.[key]);
 }
 function getMatchCallerClipKeys(event, id, assets) {
     const aliases = event === 'win_match' ? ['game_shot_match', 'game_show_match', 'game_shot_leg', 'game_shot']
@@ -75,14 +100,14 @@ function getMatchCallerClipKeys(event, id, assets) {
         && hasMatchCallerClip(assets, id, '100') && hasMatchCallerClip(assets, id, String(score - 100))) {
         return ['100', String(score - 100)];
     }
-    return id === 'russbray' ? [event === 'win_leg' ? 'game_shot' : aliases[0]] : [];
+    return [];
 }
 async function acquireMatchCallerClip(assets, id, key) {
     if (assets?.callers?.[id]?.[key] && typeof acquireModCallerAsset === 'function') {
         const clip = await acquireModCallerAsset(assets, id, key);
         if (clip.url) return clip;
     }
-    const source = id === 'russbray' ? assets?.sounds?.[key] || `sounds/${key}.wav` : '';
+    const source = id === 'mod' ? assets?.sounds?.[key] || '' : '';
     return { url: source, release() {} };
 }
 async function playMatchCallerEvent(event, playerName = '', context = null) {
