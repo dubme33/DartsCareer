@@ -286,6 +286,7 @@ function getHubRecommendation(upcoming, qualification) {
 }
 
 function updateHubOverview() {
+    if (typeof player !== 'undefined' && player?.isSeasonSpectator) return;
     if (typeof document === 'undefined' || !document.getElementById('hub-now-panel') || typeof player !== 'object' || !player) return;
     const text = getHubNavigationText();
     const upcoming = getHubUpcomingTournament();
@@ -362,10 +363,13 @@ function skipHubRecommendedTournament() {
 }
 
 function selectHubCategory(category, options = {}) {
-    if (!HUB_NAVIGATION_CATEGORIES.includes(category) || typeof document === 'undefined') return false;
+    const categories = getAvailableHubCategories();
+    if (typeof document === 'undefined') return false;
+    if (!categories.includes(category)) category = categories[0];
     activeHubCategory = category;
     const text = getHubNavigationText();
     document.querySelectorAll('[data-hub-tab]').forEach(button => {
+        button.hidden = !categories.includes(button.dataset.hubTab);
         const selected = button.dataset.hubTab === category;
         button.setAttribute('aria-selected', String(selected));
         button.tabIndex = selected ? 0 : -1;
@@ -388,13 +392,19 @@ function selectHubCategory(category, options = {}) {
     return true;
 }
 
+function getAvailableHubCategories() {
+    return typeof player !== 'undefined' && player?.isSeasonSpectator
+        ? HUB_NAVIGATION_CATEGORIES.filter(category => category !== 'player') : HUB_NAVIGATION_CATEGORIES;
+}
+
 function handleHubCategoryKeydown(event) {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const current = HUB_NAVIGATION_CATEGORIES.indexOf(event.currentTarget.dataset.hubTab);
-    const next = event.key === 'Home' ? 0 : event.key === 'End' ? HUB_NAVIGATION_CATEGORIES.length - 1
-        : (current + (event.key === 'ArrowRight' ? 1 : -1) + HUB_NAVIGATION_CATEGORIES.length) % HUB_NAVIGATION_CATEGORIES.length;
-    selectHubCategory(HUB_NAVIGATION_CATEGORIES[next], { focus: true });
+    const categories = getAvailableHubCategories();
+    const current = categories.indexOf(event.currentTarget.dataset.hubTab);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? categories.length - 1
+        : (current + (event.key === 'ArrowRight' ? 1 : -1) + categories.length) % categories.length;
+    selectHubCategory(categories[next], { focus: true });
 }
 
 function initializeHubNavigation() {

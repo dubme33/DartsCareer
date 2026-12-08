@@ -101,10 +101,11 @@ function createPdcQSchoolRegion() {
     return { entrants: [], exemptions: {}, firstDirect: [], firstRanking: {}, finalRanking: {},
         finalField: null, firstDays: {}, finalDays: {}, attendance: [], directCards: [], rankingCards: [], playoffResults: {}, rankingIneligible: {} };
 }
-function getPdcQSchoolEdition(year = getPdcTourCardReferenceYear(), candidates = getPdcTourCardPlayers(), owner = player) {
+function getPdcQSchoolEdition(year = getPdcTourCardReferenceYear(), candidates, owner = player) {
     const editions = getPdcQSchoolEditions(owner);
     const existing = editions[year];
     if (existing?.legacy || existing?.completed || existing?.UK?.attendance.length || existing?.EU?.attendance.length) return existing;
+    if (candidates === undefined) candidates = getPdcTourCardPlayers();
     const roster = uniquePdcTourCardPlayers(candidates);
     const rosterSignature = `${getPdcTourCardTotalPlaces()}:` + roster.map(candidate => [getPdcTourCardPlayerKey(candidate), candidate.country,
         candidate.birthDate || null, candidate.birthYear, hasPdcTourCardForYear(candidate, year), candidate.pdcTourCard?.lostYear,

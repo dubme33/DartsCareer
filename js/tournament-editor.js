@@ -795,7 +795,7 @@ async function deleteTournamentEditorCandidate() {
             const freed = main.editorQualification.routes.filter(route => route.source === 'qualifier' && route.qualifierKey === key)
                 .reduce((sum, route) => sum + route.places, 0);
             main.editorQualification.routes = main.editorQualification.routes.filter(route => route.qualifierKey !== key);
-            const direct = main.editorQualification.routes.find(route => route.source !== 'qualifier');
+            const direct = main.editorQualification.routes.find(route => route.source !== 'qualifier' && !route.seeded);
             if (direct) direct.places += freed;
             else if (freed) main.editorQualification.routes.unshift({ source: 'oom', places: freed });
             main.editorModified = true;

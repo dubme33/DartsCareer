@@ -110,6 +110,8 @@ function normalizeTournamentPackRules(raw, fieldSize) {
         const source = rawRoute.source;
         if (![...TOURNAMENT_PACK_RANKINGS, 'qualifier', 'country', 'tourRanking', 'tournament', 'playIn', 'champions'].includes(source)) throw tournamentPackError('invalid');
         const route = { source, places: tournamentPackInteger(rawRoute.places, 1, 256) };
+        if (rawRoute.seeded != null && typeof rawRoute.seeded !== 'boolean') throw tournamentPackError('invalid');
+        if (rawRoute.seeded) route.seeded = true;
         if (source === 'qualifier') route.qualifierKey = tournamentPackString(rawRoute.qualifierKey, 120, true);
         if (source === 'tournament') route.tournamentKey = tournamentPackString(rawRoute.tournamentKey, 120, true);
         if (source === 'tourRanking') route.tourId = tournamentPackString(rawRoute.tourId, 1000, true);
@@ -121,6 +123,7 @@ function normalizeTournamentPackRules(raw, fieldSize) {
         return route;
     });
     if (routes.reduce((sum, route) => sum + route.places, 0) !== fieldSize) throw tournamentPackError('invalid');
+    if (routes.some(route => route.seeded) && !isTournamentEditorSeedingValid(routes, fieldSize)) throw tournamentPackError('invalid');
     const rules = { mode: 'custom', kind: raw.kind, card: raw.card, minAge, maxAge, countries, routes };
     if (raw.kind === 'qualifier') {
         rules.targetKey = tournamentPackString(raw.targetKey, 120, true);
@@ -231,6 +234,9 @@ function normalizeTournamentPackEvent(raw) {
     if (editorStructure?.teamSeries && !editorTeamMode) throw tournamentPackError('invalid');
     if (editorInvitations && editorTeamMode || editorStructure?.groups && editorQualification?.kind === 'qualifier') throw tournamentPackError('invalid');
     if (!editorTeamMode && (editorInvitations || editorStructure) && !editorQualification) throw tournamentPackError('invalid');
+    if (editorQualification?.routes.some(route => route.seeded)
+        && (editorStructure?.groups || editorStructure?.league || editorStructure?.draw === 'manual' || editorStructure?.seededDraw))
+        throw tournamentPackError('invalid');
     const endYearOffset = raw.endYearOffset == null ? 0 : tournamentPackInteger(raw.endYearOffset, 0, 1);
     const crossesYear = endMonth * 32 + endDay < month * 32 + day;
     if (raw.kind === 'custom' && crossesYear !== Boolean(endYearOffset)) {
@@ -280,7 +286,7 @@ function parseTournamentPack(value) {
         : !calendarConfiguration?.cards.some(card => card.id === event.editorRequiredCardId)))) throw tournamentPackError('invalid');
     const extended = events.some(event => event.endYearOffset || event.editorStructure?.seededDraw || event.editorStructure?.teamSeries
         || event.editorStructure?.league?.split || event.editorStructure?.groups?.thirdPlacePrize != null
-        || event.editorQualification?.routes.some(route => ['playIn', 'champions'].includes(route.source))
+        || event.editorQualification?.routes.some(route => route.seeded || ['playIn', 'champions'].includes(route.source))
         || Object.values(event.editorMatchFormat?.rounds || {}).some(round => round.winByTwo));
     return { format: TOURNAMENT_PACK_FORMAT, version: extended ? TOURNAMENT_PACK_VERSION : events.some(event => event.editorPrizeRankings) ? 6 : 5, events, deletedKeys,
         ...(calendarConfiguration ? { calendarConfiguration } : {}) };
@@ -334,7 +340,7 @@ function tournamentPackRules(event) {
     if (!rules) return '—';
     const routes = rules.routes.map(route => `${route.places}× ${route.source === 'tournament' ? route.tournamentKey : route.source === 'qualifier' ? route.qualifierKey
         : route.source === 'tourRanking' ? route.tourId
-            : route.source === 'country' ? `${route.country} (${route.ranking})` : route.source}`).join(', ');
+            : route.source === 'country' ? `${route.country} (${route.ranking})` : route.source}${route.seeded ? ` (${trTournamentEditor('seededRoute')})` : ''}`).join(', ');
     const criteria = [rules.card, `${rules.minAge}–${rules.maxAge || '∞'}`,
         rules.countries.length ? rules.countries.join(', ') : 'all countries'].join('; ');
     return `${rules.kind === 'qualifier' ? `${routes} → ${rules.qualifyingPlaces}× ${rules.targetKey}` : routes} [${criteria}]`;

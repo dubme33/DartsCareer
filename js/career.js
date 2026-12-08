@@ -376,6 +376,13 @@ const PANEL_TOP_BACK_EXCLUDED_SCREENS = new Set([
         });
 
         function updateHub() {
+            if (typeof refreshSeasonSpectatorUI === 'function') refreshSeasonSpectatorUI();
+            if (player.isSeasonSpectator) {
+                if (!seasonSpectatorRun) refreshTournamentWatchSettingsUI();
+                updateWorldNewsBadge();
+                refreshCalendarSessionHub();
+                return;
+            }
             if (typeof player.stamina === 'undefined') player.stamina = 100; // Inicjalizacja dla starych zapisów
             if (typeof refreshCareerDifficultyUI === 'function') refreshCareerDifficultyUI();
             if (typeof refreshCareerWorkUI === 'function') refreshCareerWorkUI();
@@ -527,6 +534,7 @@ const PANEL_TOP_BACK_EXCLUDED_SCREENS = new Set([
         // w obsadzie danego wydarzenia. Przy braku wystarczających danych wybieramy
         // bezpieczną odpowiedź „tak”, aby nie dopuścić do treningu przed własnym meczem.
         function isCareerPlayerParticipatingInTournament(tournament, careerPlayer = player) {
+            if (careerPlayer?.isSeasonSpectator) return false;
             if (!tournament || !careerPlayer) return true;
             if (typeof isTournamentPlayerAbsent === 'function' && isTournamentPlayerAbsent(tournament,careerPlayer)) return false;
             if (typeof isPlayerInjured === 'function' && isPlayerInjured(careerPlayer)) return false;
@@ -722,6 +730,7 @@ const PANEL_TOP_BACK_EXCLUDED_SCREENS = new Set([
                 const parked=typeof getParkedCalendarTournament==='function'&&getParkedCalendarTournament(tournament);
                 if (!completed || (!tournament?.completed&&!parked) || currentDate.getTime() !== date
                     || (activeTournament && !activeTournament.completed)) return completed;
+                if (player.isSeasonSpectator && seasonSpectatorRun?.stop) return completed;
                 const pending = getPendingTournamentForCareerDate(currentDate);
                 if (!pending) return completed;
                 activateTournamentFromCalendar(pending);
@@ -731,7 +740,7 @@ const PANEL_TOP_BACK_EXCLUDED_SCREENS = new Set([
                 ? simulation.then(continueToday) : continueToday(simulation);
         }
 
-        function advanceDay({ recoverStamina = true } = {}) {
+        function advanceDay({ recoverStamina = true, stopOnNewSeason = false } = {}) {
             if (typeof isTournamentSimulationBusy === 'function' && isTournamentSimulationBusy()) return false;
             const initialAbsences = typeof processTournamentAbsences === 'function' ? processTournamentAbsences() : null;
             if (initialAbsences?.changed && typeof saveGame === 'function') saveGame(true, { immediate: true });
@@ -753,11 +762,13 @@ const PANEL_TOP_BACK_EXCLUDED_SCREENS = new Set([
                     // withdraw a player based on an advance qualification preview.
                     if (typeof shouldAutoSimulateUnwatchedTournament !== 'function') isSkippingTournament = true;
                     const simulation = startTournament();
-                    const resumeDay = () => activeTournament && !activeTournament.completed
-                        ? false : advanceDay({ recoverStamina });
+                    const resumeDay = () => (activeTournament && !activeTournament.completed)
+                        || (player.isSeasonSpectator && seasonSpectatorRun?.stop)
+                        ? false : advanceDay({ recoverStamina, stopOnNewSeason });
                     return simulation && typeof simulation.then === 'function'
                         ? simulation.then(completed => completed ? resumeDay() : false) : resumeDay();
                 }
+                if (player.isSeasonSpectator) return startTournament();
                 const messages = {
                     pl: 'Najpierw dokończ turniej albo wybierz opcję „Odpuść turniej”.',
                     en: 'Finish the tournament first or choose “Skip tournament”.',
@@ -794,12 +805,12 @@ const PANEL_TOP_BACK_EXCLUDED_SCREENS = new Set([
                 expiredMailRemoved = emails.length < previousMailCount;
                 updateMailBadge();
             }
-            const investmentIncome = typeof processCareerInvestmentIncome === 'function' ? processCareerInvestmentIncome() : null;
-            const staffPayroll = typeof processPlayerStaffPayroll === 'function' ? processPlayerStaffPayroll() : null;
-            const infrastructureMaintenance = typeof processCareerInfrastructureMaintenance === 'function'
+            const investmentIncome = !player.isSeasonSpectator && typeof processCareerInvestmentIncome === 'function' ? processCareerInvestmentIncome() : null;
+            const staffPayroll = !player.isSeasonSpectator && typeof processPlayerStaffPayroll === 'function' ? processPlayerStaffPayroll() : null;
+            const infrastructureMaintenance = !player.isSeasonSpectator && typeof processCareerInfrastructureMaintenance === 'function'
                 ? processCareerInfrastructureMaintenance()
                 : null;
-            const equipmentWear = typeof processPlayerEquipmentWear === 'function'
+            const equipmentWear = !player.isSeasonSpectator && typeof processPlayerEquipmentWear === 'function'
                 ? processPlayerEquipmentWear()
                 : null;
             if (typeof refreshMainOrderOfMerit === 'function') {
@@ -855,7 +866,7 @@ const PANEL_TOP_BACK_EXCLUDED_SCREENS = new Set([
                     addEmail(t('t-sender-acc'), subSpon, bodySpon);
                     generateOffers();
                 }
-                if (typeof processCareerWorkMonth === 'function') processCareerWorkMonth(player, currentDate);
+                if (!player.isSeasonSpectator && typeof processCareerWorkMonth === 'function') processCareerWorkMonth(player, currentDate);
 
                 // 2. Reset rankingów liczonych w roku kalendarzowym (1 stycznia)
                 if (currentDate.getMonth() === 0) {
@@ -863,7 +874,7 @@ const PANEL_TOP_BACK_EXCLUDED_SCREENS = new Set([
                     const completedYear = currentDate.getFullYear() - 1;
                     if (typeof processCareerTourPromotions === 'function') processCareerTourPromotions([...pdcPlayers, player], completedYear);
                     if (typeof awardCareerEditorSeasonCards === 'function') awardCareerEditorSeasonCards([...pdcPlayers, player], completedYear);
-                    addCareerChronicleEvent('season', {
+                    if (!player.isSeasonSpectator) addCareerChronicleEvent('season', {
                         year: completedYear,
                         rank: getPlayerRank('main'),
                         prize: player.prizeMoney || 0,
@@ -1019,6 +1030,7 @@ const PANEL_TOP_BACK_EXCLUDED_SCREENS = new Set([
                     if (typeof shouldAutoSimulateUnwatchedTournament === 'function') {
                         activateTournamentFromCalendar(todayTournament);
                         if (shouldAutoSaveToday && typeof saveGame === 'function') saveGame(true);
+                        if (stopOnNewSeason && currentDate.getMonth() === 0 && currentDate.getDate() === 1) return true;
                         return startCareerTournamentDayQueue();
                     }
 

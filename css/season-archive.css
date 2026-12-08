@@ -45,3 +45,6 @@
     .archive-stat-grid strong { font-size: 21px; }
     #season-archive-chart { padding: 7px; }
 }
+#screen-season-archive[data-season-spectator="true"] :is(.archive-player-metrics, #season-archive-period-picker, #season-archive-chart-title, #season-archive-chart, #season-archive-data-note) {
+    display: none;
+}

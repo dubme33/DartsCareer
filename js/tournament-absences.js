@@ -55,7 +55,14 @@ function getTournamentAbsenceEntries(event, { date = currentDate, includeFuture 
 }
 function isTournamentPlayerAbsent(event, candidate, date = currentDate) {
     const key = tournamentAbsencePlayerKey(candidate);
-    return Boolean(key && getTournamentAbsenceEntries(event, { date }).some(entry => entry.playerKey === key));
+    if (!key || !event) return false;
+    let today;
+    const matches = entry => entry?.playerKey === key && parseTournamentAbsenceDate(entry.announcedOn)
+        && entry.announcedOn <= (today ??= tournamentAbsenceDateKey(date));
+    if (getTournamentAbsenceState(event, false, date)?.entries.some(matches)) return true;
+    if (typeof isContinentalQualifierTournament !== 'function' || !isContinentalQualifierTournament(event)) return false;
+    const main = getLinkedContinentalTour(event);
+    return getTournamentAbsenceState(main, false, date)?.entries.some(matches) ?? false;
 }
 function tournamentAbsenceDrawStarted(event) {
     return Boolean(event?.completed || event?.matchHistory?.blocks?.some(block => block?.matches?.length)

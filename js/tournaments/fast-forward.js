@@ -22,8 +22,8 @@ function clearTournamentSimulationSaveBlock() {
 }
 
 function yieldTournamentSimulation() {
-    // Rzeczywista przerwa w głównym wątku, nie samo Promise.resolve(). Działa
-    // również w tle, gdzie requestAnimationFrame może się całkiem zatrzymać.
+    // Yield to input and rendering without the nested setTimeout delay.
+    if (typeof globalThis.scheduler?.yield === 'function') return globalThis.scheduler.yield();
     return new Promise(resolve => setTimeout(resolve, 0));
 }
 

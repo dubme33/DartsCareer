@@ -345,7 +345,7 @@
         spiderMeshes.splice(0, spiderMeshes.length, spiderBatch);
         refreshVenue();
         freezeLocalTransforms(scene);
-        dartFactory = window.dartModel.createFactory(THREE, { detail: 'match' });
+        dartFactory = window.dartModel.createFactory(THREE, { detail: 'match', onArtworkReady: requestRender });
         ensureCharacterScene();
         updateCamera();
     }
@@ -748,6 +748,7 @@
     }
 
     function paintFrame(showCharacter, size) {
+        venueModel?.updateVisibleStations?.(camera);
         if (showCharacter && window.matchCharacter3D?.shouldRender?.()) {
             const left = Math.round(size.x * .54);
             renderer.setScissorTest(true);

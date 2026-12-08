@@ -404,7 +404,7 @@ function getDefaultTournamentSeedCandidates() {
 function tournamentHidesSeedNumbers(tournament) {
     if(typeof isWomensWorldMatchplayTournament==='function'&&isWomensWorldMatchplayTournament(tournament))return false;
     if (typeof isWomensSeriesTournament === 'function' && isWomensSeriesTournament(tournament)) return true;
-    if (typeof hasTournamentEditorQualification === 'function' && hasTournamentEditorQualification(tournament)) return true;
+    if (tournament?.editorQualification?.mode === 'custom') return !tournament.editorQualification.routes?.some(route => route.seeded === true);
     if (!tournament) return true;
     const name = `${tournament.name || ''} ${tournament.sourceName || ''}`.toLocaleLowerCase('pl');
     const specialType = String(tournament.specialType || '').toLocaleLowerCase('pl');
@@ -419,7 +419,7 @@ function tournamentHidesSeedNumbers(tournament) {
 }
 
 function tournamentUsesWorldChampionshipSeeds(tournament) {
-    return !tournamentHidesSeedNumbers(tournament)
+    return tournament?.editorQualification?.mode !== 'custom' && !tournamentHidesSeedNumbers(tournament)
         && /(?:world(?: darts)?|global darts) championship/i.test(tournament?.sourceName || tournament?.name || '');
 }
 
@@ -459,6 +459,8 @@ function repairWorldChampionshipOpeningDraw(bracket, tournament, round) {
 }
 
 function getTournamentSeedCount(tournament) {
+    if (tournament?.editorQualification?.mode === 'custom')
+        return tournament.editorQualification.routes?.find(route => route.seeded === true)?.places ?? 0;
     if(typeof isWomensWorldMatchplayTournament==='function'&&isWomensWorldMatchplayTournament(tournament))return 8;
     return tournamentUsesWorldChampionshipSeeds(tournament) ? 32 : 16;
 }
@@ -550,7 +552,7 @@ function setTournamentSeedPlayerKeys(tournament, keys) {
     return tournament.bracketSeedPlayerKeys;
 }
 
-function prepareTournamentSeedNumbers(tournament, candidates, participants) {
+function prepareTournamentSeedNumbers(tournament, candidates, participants, customSeeds = []) {
     if (!tournament) return [];
     if(typeof isWomensWorldMatchplayTournament==='function'&&isWomensWorldMatchplayTournament(tournament))return setTournamentSeedPlayerKeys(tournament,(womensWorldMatchplayEdition()?.seeds||[]).map(id=>getTournamentSeedPlayerKey(resolveWomensWorldMatchplayPlayer(id))));
     if (tournamentHidesSeedNumbers(tournament)) {
@@ -559,7 +561,8 @@ function prepareTournamentSeedNumbers(tournament, candidates, participants) {
     }
     const participantKeys = new Set((Array.isArray(participants) ? participants : [])
         .map(getTournamentSeedPlayerKey).filter(Boolean));
-    const seedPlayerKeys = getTournamentSeedRanking(tournament, candidates)
+    const ranked = tournament.editorQualification?.mode === 'custom' ? customSeeds : getTournamentSeedRanking(tournament, candidates);
+    const seedPlayerKeys = ranked
         .slice(0, getTournamentSeedCount(tournament))
         .map(candidate => {
             const key = getTournamentSeedPlayerKey(candidate);
@@ -661,7 +664,7 @@ function closeEmptyEditorTournament({ preservePlayedRounds = false } = {}) {
         de: 'Für „{name}“ gibt es keine berechtigten Teilnehmer. Diese Ausgabe wurde ohne Preisgeld oder Sieger abgesagt. Prüfe Länder, Teilnahmebedingungen und Qualifikationsergebnisse im Editor.',
         nl: 'Er zijn geen toegelaten deelnemers voor “{name}”. Deze editie is geannuleerd zonder prijzengeld of kampioen. Controleer landen, deelnamevoorwaarden en kwalificatieresultaten in de editor.'
     };
-    alert((messages[currentLang] || messages.en).replace('{name}', event.name));
+    if (!player.isSeasonSpectator) alert((messages[currentLang] || messages.en).replace('{name}', event.name));
     return true;
 }
 
@@ -698,10 +701,12 @@ function skipActiveTournament() {
             if (typeof getCrownMastersGroupStage === 'function' && isCrownMastersQualifierTournament(activeTournament)) {
                 const stage = getCrownMastersGroupStage(activeTournament);
                 if (stage) {
-                    if (isSkippingTournament) {
+                    if (isSkippingTournament || (typeof shouldAutoSimulateUnwatchedTournament === 'function'
+                        && shouldAutoSimulateUnwatchedTournament(activeTournament))) {
+                        const withdrawn = isSkippingTournament;
                         isSkippingTournament = false;
                         function* finishWithdrawnCrownMastersGroups() {
-                            stage.withdrawnCareer = true;
+                            if (withdrawn) stage.withdrawnCareer = true;
                             return yield* prepareCrownMastersKnockout(true);
                         }
                         return simulateHeadlessTournament(finishWithdrawnCrownMastersGroups(), true);
@@ -977,7 +982,7 @@ function skipActiveTournament() {
             const leagueNight = typeof getPremierLeagueNightNumber === 'function'
                 ? getPremierLeagueNightNumber(activeTournament) : 0;
 
-            let participants = [];
+            let participants = [], editorSeeds = [];
 
             const isWomensSeriesEvent = typeof isWomensSeriesTournament === 'function' && isWomensSeriesTournament(activeTournament);
 
@@ -993,7 +998,7 @@ function skipActiveTournament() {
                 participants = prepareSecondaryTourWithdrawals(activeTournament,getWomensSeriesEligiblePlayers(availablePlayers,currentDate,activeTournament));
                 tournamentRound = getPdcQSchoolOpeningRound(participants.length);
             } else if (editorRules) {
-                participants = getTournamentEditorParticipants(activeTournament, allPlayers, currentDate, { resolvePlayIn: true });
+                ({ participants, seeds: editorSeeds } = getTournamentEditorEntry(activeTournament, allPlayers, currentDate, { resolvePlayIn: true }));
                 tournamentRound = typeof getCareerTourFieldSize === 'function' ? getCareerTourFieldSize(activeTournament) : activeTournament.editorFieldSize;
             } else if (activeTournament.isEditorTournament === true) {
                 const fieldSize = [8, 16, 32, 64, 128, 256].includes(activeTournament.editorFieldSize)
@@ -1242,7 +1247,7 @@ function skipActiveTournament() {
 
             if (isSkippingTournament) {
                 // Jeśli gracz celowo nacisnął "Odpuść", symulujemy cały turniej w tle
-                alert(t('t-alert-skip-tour').replace('{tour}', tournamentDisplayName));
+                if (!player.isSeasonSpectator) alert(t('t-alert-skip-tour').replace('{tour}', tournamentDisplayName));
                 isHeadlessSim = true;
             } else if (typeof shouldAutoSimulateUnwatchedTournament === 'function') {
                 isHeadlessSim = shouldAutoSimulateUnwatchedTournament(activeTournament, playerInTournament);
@@ -1285,7 +1290,7 @@ function skipActiveTournament() {
                 prepareTournamentSimulationForm(isUKOpenEvent && typeof getUKOpenFullField === 'function'
                     ? getUKOpenFullField(activeTournament, allPlayers, currentDate, true)
                     : participants);
-                prepareTournamentSeedNumbers(activeTournament, [...allPlayers, ...participants], participants);
+                if (!editorRules) prepareTournamentSeedNumbers(activeTournament, [...allPlayers, ...participants], participants);
 
                 if (isGrandSlamEvent && typeof initializeGrandSlamTournament === 'function') {
                     const grandSlamStage = isHeadlessSim
@@ -1311,7 +1316,10 @@ function skipActiveTournament() {
                     tournamentRound = participants.length;
                     initializeWomensSeriesDraw(activeTournament,participants);
                 } else if (editorRules) {
-                    participants = buildTournamentEditorDraw(activeTournament, participants);
+                    const entrants = new Set(participants);
+                    const seeds = editorSeeds.filter(candidate => entrants.has(candidate));
+                    prepareTournamentSeedNumbers(activeTournament, allPlayers, participants, seeds);
+                    participants = buildTournamentEditorDraw(activeTournament, participants, seeds);
                 } else if (isUKOpenEvent) {
                     participants = typeof buildUKOpenStageDraw === 'function'
                         ? buildUKOpenStageDraw(participants)

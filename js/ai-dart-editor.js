@@ -194,7 +194,7 @@ function renderAiDartEditorControls() {
             && !(field === 'barrelPattern' && Array.isArray(aiDartEditorPending.gripRegions))
             && !(field === 'barrelAccentStyle' && aiDartEditorPending.barrelPaint)).map(aiDartEditorControl).join('')}</div>
         ${group.title === 'barrel' ? `${typeof dartPaintEditor !== 'undefined'
-            ? dartPaintEditor.markup('ai', aiDartEditorPending.barrelPaint, "value => changeAiDartSetting('barrelPaint', value)") : ''}
+            ? dartPaintEditor.markup('ai', aiDartEditorPending.barrelPaint, aiDartEditorPending.barrelAccentColor, "value => changeAiDartSetting('barrelPaint', value)") : ''}
             ${typeof dartRecessEditor !== 'undefined' ? dartRecessEditor.markup('ai', aiDartEditorPending,
                 "(value, redraw) => changeAiDartSetting('barrelRecesses', value, redraw)") : ''}
             <div class="ai-dart-fine-grips" ${Array.isArray(aiDartEditorPending.gripRegions) ? 'hidden' : ''}>${group.fields.filter(field => /^grip[0-8]$/.test(field)).map(aiDartEditorControl).join('')}</div>${typeof dartGripEditor !== 'undefined' ? dartGripEditor.markup('ai',aiDartEditorPending) : ''}` : ''}${group.title === 'shaft'
@@ -353,3 +353,7 @@ function refreshAiDartEditorTranslations() {
     if (aiDartEditorPending) { renderAiDartEditorControls(); refreshAiDartEditorPreview(); }
 }
 if (typeof document !== 'undefined') refreshAiDartEditorTranslations();
+if (typeof window !== 'undefined') window.addEventListener?.('dart-flight-artwork-ready', () => {
+    const host = document.getElementById('ai-dart-editor-preview');
+    if (host?.getClientRects().length && !host.classList.contains('has-3d')) refreshAiDartEditorPreview();
+});

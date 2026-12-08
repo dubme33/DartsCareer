@@ -220,7 +220,8 @@ function finalizeSeasonArchive(year = currentDate.getFullYear()) {
     const candidates = seasonArchivePlayers();
     const ranks = seasonArchiveRankings(candidates);
     const summaries = candidates.map(candidate => buildSeasonArchiveSummary(candidate, state.current, ranks));
-    const own = summaries.find(row => seasonArchivePersonKey(row.person) === seasonArchivePersonKey(player));
+    const own = player.isSeasonSpectator ? buildSeasonArchiveSummary(player, state.current, ranks)
+        : summaries.find(row => seasonArchivePersonKey(row.person) === seasonArchivePersonKey(player));
     if (!own) return null;
     finalizeSeasonArchivePeriod(own);
     const summary = { ...own, closed: true, periods: [...ensureSeasonArchivePeriodTracking(state.current).rows],

@@ -127,7 +127,7 @@ function localDartsEditor(side){
  const groups = AI_DART_EDITOR_GROUPS.map(group => `<fieldset><legend>${esc(trAiDartEditor(group.title))}</legend>
     <div class="lw-fields">${group.fields.filter(field => isDartSystemFieldVisible(field, a.flightSystem)
         && (field !== 'barrelAccentStyle' || !a.barrelPaint)).map(control).join('')}</div>
-    ${group.title === 'barrel' ? dartPaintEditor.markup(scope, a.barrelPaint, `value => localDartsEdit(${side}, 'barrelPaint', value)`)
+       ${group.title === 'barrel' ? dartPaintEditor.markup(scope, a.barrelPaint, a.barrelAccentColor, `value => localDartsEdit(${side}, 'barrelPaint', value)`)
         + dartRecessEditor.markup(scope, a, `(value, redraw) => localDartsEdit(${side}, 'barrelRecesses', value, redraw)`)
         + dartGripEditor.markup(scope, a) : ''}</fieldset>`).join('');
  return`<details class="local-kit-editor" data-local-editor="${side}"><summary>${esc(trLocal('customize'))}</summary>${groups}<div class="lw-fields">${control('dartEntryAngle')}<label>${esc(trAiDartEditor('artwork'))}<input type="file" data-local-art="${side}" accept="image/png,image/jpeg,image/webp" ${localDartsPendingArt?'disabled':''}></label></div><button type="button" data-local-remove-art="${side}" ${a.flightArtwork||a.flightArtworkFaces?'':'disabled'}>${esc(trAiDartEditor('removeArtwork'))}</button>${flightArtworkEditor.controlsMarkup(a.flightShape)}</details>`;

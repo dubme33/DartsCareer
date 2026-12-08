@@ -1,5 +1,5 @@
 const SPECTATOR_EXHIBITION_TEXT = {
-    title: ['Tryb widza', 'Spectator mode', 'Zuschauermodus', 'Toeschouwersmodus'],
+    title: ['Mecz pokazowy AI', 'AI exhibition match', 'KI-Schaukampf', 'AI-demonstratiewedstrijd'],
     intro: ['Wybierz dwóch zawodników. AI rozegra mecz 501 double-out poza karierą.', 'Choose two players. AI plays a 501 double-out exhibition.', 'Wähle zwei Spieler für ein KI-Showmatch im Format 501 Double-out.', 'Kies twee spelers voor een AI-demonstratiewedstrijd in 501 double-out.'],
     player: ['Zawodnik', 'Player', 'Spieler', 'Speler'],
     format: ['Format meczu', 'Match format', 'Spielformat', 'Wedstrijdvorm'],

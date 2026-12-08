@@ -127,6 +127,9 @@
 .te-route-tour-fields { grid-template-columns: minmax(0, 1fr); }
 .te-route-result-fields { display: grid; flex: 1 1 100%; gap: 8px; min-width: 0; }
 .te-route-result-fields[hidden] { display: none; }
+.te-route-seed { display: flex; flex: 1 1 100%; gap: 7px; align-items: center; color: #cbdde9; font-size: 13px; }
+.te-route-seed[hidden] { display: none; }
+.te-route-seed input { width: auto; margin: 0; }
 .te-qualification [hidden] { display: none !important; }
 #te-prizes-panel[hidden] { display: none !important; }
 #te-routes-label { display: block; margin-top: 15px; font-size: 12px; }

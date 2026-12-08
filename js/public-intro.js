@@ -6,7 +6,7 @@ const PUBLIC_INTRO_COPY = Object.freeze({
         existing: 'Choose a player', custom: 'Create a player', guide: 'How to Play',
         newTab: 'opens in a new tab',
         featureCareer: 'A career across seasons', featureAI: 'AI rivals that develop', featureEditors: 'Editors and customisation',
-        changelogDescription: 'Spectator mode, new ranking views and more ways to customise your darts.',
+        changelogDescription: 'Follow AI seasons from the calendar and give each barrel section its own colour.',
         showMore: 'Show more', showLess: 'Show less', featuresLabel: 'Game features', startLabel: 'Start and help', historyLabel: 'Full changelog'
     },
     pl: {
@@ -15,7 +15,7 @@ const PUBLIC_INTRO_COPY = Object.freeze({
         existing: 'Wybierz zawodnika', custom: 'Stwórz zawodnika', guide: 'Jak grać',
         newTab: 'otwiera się w nowej karcie',
         featureCareer: 'Wielosezonowa kariera', featureAI: 'Rozwój rywali AI', featureEditors: 'Edytory i personalizacja',
-        changelogDescription: 'Tryb widza, nowe widoki rankingów i więcej opcji personalizacji lotek.',
+        changelogDescription: 'Śledź sezony AI w kalendarzu i ustaw osobny kolor dla każdego odcinka barrela.',
         showMore: 'Pokaż więcej', showLess: 'Pokaż mniej', featuresLabel: 'Możliwości gry', startLabel: 'Rozpocznij grę i pomoc', historyLabel: 'Pełna historia zmian'
     },
     de: {
@@ -24,7 +24,7 @@ const PUBLIC_INTRO_COPY = Object.freeze({
         existing: 'Spieler wählen', custom: 'Spieler erstellen', guide: 'Spielanleitung',
         newTab: 'öffnet sich in einem neuen Tab',
         featureCareer: 'Eine Karriere über viele Saisons', featureAI: 'KI-Rivalen entwickeln sich', featureEditors: 'Editoren und Anpassungen',
-        changelogDescription: 'Zuschauermodus, neue Ranglistenansichten und mehr Möglichkeiten zur Dart-Anpassung.',
+        changelogDescription: 'Verfolge KI-Saisons im Kalender und wähle für jeden Barrel-Abschnitt eine eigene Farbe.',
         showMore: 'Mehr anzeigen', showLess: 'Weniger anzeigen', featuresLabel: 'Spielfunktionen', startLabel: 'Spielstart und Hilfe', historyLabel: 'Vollständiger Änderungsverlauf'
     },
     nl: {
@@ -33,7 +33,7 @@ const PUBLIC_INTRO_COPY = Object.freeze({
         existing: 'Kies een speler', custom: 'Maak een speler', guide: 'Speluitleg',
         newTab: 'opent in een nieuw tabblad',
         featureCareer: 'Een carrière over vele seizoenen', featureAI: 'AI-tegenstanders groeien', featureEditors: 'Editors en personalisatie',
-        changelogDescription: 'Toeschouwersmodus, nieuwe ranglijstweergaven en meer opties om je darts aan te passen.',
+        changelogDescription: 'Volg AI-seizoenen in de kalender en kies per barreldeel een eigen kleur.',
         showMore: 'Meer tonen', showLess: 'Minder tonen', featuresLabel: 'Spelmogelijkheden', startLabel: 'Beginnen en hulp', historyLabel: 'Volledige wijzigingsgeschiedenis'
     }
 });

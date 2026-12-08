@@ -36,6 +36,7 @@ function adoptCareerSlotState(state) {
 function careerSlotProgress(state) {
     const p = state.player || {}, amount = Number(p.prizeMoney) || 0;
     return { playerName: String(p.name || ''), country: String(p.country || ''), gameDate: new Date(state.currentDate).toISOString(),
+        ...(p.isSeasonSpectator ? { isSeasonSpectator: true } : {}),
         overall: Math.round(Number(p.overall ?? p.ovr) || 0), prizeMoney: amount,
         trophies: Array.isArray(p.careerStats?.trophies) ? p.careerStats.trophies.length : 0,
         tourCard: p.hasTourCard === true, tournament: state.activeTournament?.name || '' };

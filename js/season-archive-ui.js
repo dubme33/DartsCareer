@@ -205,6 +205,20 @@ function renderSeasonArchive() {
     const target = document.getElementById('season-archive-content');
     if (!target) return;
     const years = getSeasonArchiveRows();
+    const screen = document.getElementById('screen-season-archive');
+    const spectating = player.isSeasonSpectator === true;
+    if (screen?.dataset) screen.dataset.seasonSpectator = String(spectating);
+    if (spectating) {
+        const closed = years.filter(row => row.closed).reverse();
+        const year = closed.find(row => row.year === seasonArchiveSelectedYear) ?? closed[0];
+        const select = document.getElementById('season-archive-year');
+        select.innerHTML = closed.map(row => `<option value="${row.year}">${row.year}</option>`).join('');
+        select.disabled = !year;
+        if (year) select.value = String(year.year);
+        document.getElementById('season-archive-intro').textContent = trSeasonSpectator('archive');
+        target.innerHTML = year ? renderSeasonArchiveAwards(year) : `<p class="archive-note">${escapeHtml(trSeasonArchive('awardsLive'))}</p>`;
+        return;
+    }
     const byPeriod = seasonArchiveSelectedView === 'periods';
     const year = years.find(row => row.year === seasonArchiveSelectedYear) ?? years.at(-1);
     seasonArchiveSelectedYear = year.year;
@@ -213,6 +227,7 @@ function renderSeasonArchive() {
     if (byPeriod) seasonArchiveSelectedPeriod = selected?.period ?? null;
     const yearSelect = document.getElementById('season-archive-year');
     if (yearSelect) {
+        yearSelect.disabled = false;
         yearSelect.innerHTML = [...years].reverse().map(row => `<option value="${row.year}">${row.year} · ${escapeHtml(trSeasonArchive(row.closed ? 'closed' : 'live'))}</option>`).join('');
         yearSelect.value = String(seasonArchiveSelectedYear);
     }

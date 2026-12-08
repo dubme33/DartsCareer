@@ -30,6 +30,9 @@ const TOURNAMENT_EDITOR_QUALIFICATION_TEXT = {
     tourRouteHint: ['Wybierz cykl z własnym rankingiem sezonowym. Wszystkie jego wydarzenia muszą zakończyć się przed tym turniejem. Awansują najwyżej sklasyfikowani uprawnieni zawodnicy z bieżącego roku; miejsca przechodzą na kolejnych, a braki pozostają wolnymi losami.', 'Select a cycle with its own seasonal ranking. All its events must finish before this tournament. The highest eligible players in the current year qualify; places roll down and shortfalls remain BYEs.', 'Wähle einen Zyklus mit eigener Saisonrangliste. Alle Veranstaltungen müssen vor diesem Turnier enden. Die bestplatzierten berechtigten Spieler des aktuellen Jahres qualifizieren sich; Plätze rücken nach, fehlende Spieler ergeben Freilose.', 'Kies een cyclus met een eigen seizoensranking. Alle evenementen moeten vóór dit toernooi eindigen. De hoogst gerangschikte beschikbare spelers van het huidige jaar kwalificeren zich; plaatsen schuiven door en tekorten blijven BYEs.'],
     invalidTourRoute: ['Cykl kwalifikacyjny musi istnieć, mieć własny ranking i przynajmniej jedno wydarzenie. Wszystkie jego wydarzenia muszą zakończyć się przed turniejem docelowym. Najpierw zmień zależną ścieżkę, jeśli chcesz usunąć cykl lub jego ranking.', 'The qualifying cycle must exist, have its own ranking and contain at least one event. All its events must finish before the target tournament. Change the dependent route first before removing the cycle or its ranking.', 'Der Qualifikationszyklus muss existieren, eine eigene Rangliste und mindestens eine Veranstaltung haben. Alle Veranstaltungen müssen vor dem Zielturnier enden. Ändere zuerst den abhängigen Weg, bevor du Zyklus oder Rangliste entfernst.', 'De kwalificatiecyclus moet bestaan, een eigen ranking en minstens één evenement hebben. Alle evenementen moeten vóór het doeltoernooi eindigen. Wijzig eerst de afhankelijke route voordat je de cyclus of ranking verwijdert.'],
     routePlaces: ['Liczba miejsc', 'Places', 'Plätze', 'Plaatsen'],
+    seedRoute: ['Rozstaw zawodników z tej ścieżki', 'Seed players from this route', 'Spieler aus diesem Weg setzen', 'Plaats spelers uit deze route'],
+    seededRoute: ['rozstawieni', 'seeded', 'gesetzt', 'geplaatst'],
+    invalidSeedRoute: ['Wybierz jedną ścieżkę rozstawienia z maksymalnie połową miejsc w turnieju.', 'Select one seeding route with no more than half of the field.', 'Wähle einen Setzweg mit höchstens der Hälfte der Startplätze.', 'Kies één plaatsingsroute met maximaal de helft van de plaatsen.'],
     countryRoute: ['Kraj zawodnika', 'Player country', 'Spielerland', 'Spelersland'],
     routeCountry: ['Reprezentowany kraj', 'Represented country', 'Vertretenes Land', 'Vertegenwoordigd land'],
     routeRanking: ['Ranking wśród zawodników kraju', 'Ranking within the country', 'Rangliste innerhalb des Landes', 'Ranking binnen het land'],
@@ -167,6 +170,21 @@ function addTournamentEditorRoute(route = { source: 'oom', places: 8 }) {
     places.type = 'number'; places.min = '1'; places.max = '256'; places.step = '1'; places.value = route.places;
     places.className = 'te-route-places';
     places.setAttribute('aria-label', trTournamentEditor('routePlaces'));
+    const seedLabel = document.createElement('label');
+    seedLabel.className = 'te-route-seed';
+    const seeded = document.createElement('input');
+    seeded.type = 'checkbox';
+    seeded.checked = route.seeded === true;
+    const seedText = document.createElement('span');
+    seedText.dataset.teRouteText = 'seedRoute';
+    seedText.textContent = trTournamentEditor('seedRoute');
+    seedLabel.append(seeded, seedText);
+    seeded.addEventListener('change', () => {
+        if (!seeded.checked) return;
+        document.querySelectorAll('#te-routes .te-route-seed input').forEach(input => {
+            if (input !== seeded) input.checked = false;
+        });
+    });
     const remove = document.createElement('button');
     remove.type = 'button'; remove.textContent = '×'; remove.setAttribute('aria-label', trTournamentEditor('removeRoute'));
     remove.addEventListener('click', () => row.remove());
@@ -177,8 +195,15 @@ function addTournamentEditorRoute(route = { source: 'oom', places: 8 }) {
         resultFields.hidden = source.value !== 'tournament';
     };
     source.addEventListener('change', update); update();
-    row.append(source, qualifier, places, remove, countryFields, tourFields, resultFields);
+    row.append(source, qualifier, places, remove, countryFields, tourFields, resultFields, seedLabel);
     tournamentEditorElement('te-routes').appendChild(row);
+    updateTournamentEditorSeedRouteFields();
+}
+
+function updateTournamentEditorSeedRouteFields() {
+    const visible = tournamentEditorElement('te-structure-phase')?.value === 'knockout'
+        && tournamentEditorElement('te-structure-draw')?.value === 'auto';
+    document.querySelectorAll('#te-routes .te-route-seed').forEach(label => { label.hidden = !visible; });
 }
 
 function updateTournamentEditorQualificationFields() {
@@ -199,6 +224,7 @@ function updateTournamentEditorQualificationFields() {
     tournamentEditorElement('te-field-size').disabled = !custom && !tournamentEditorCreating
         && tournamentEditorSelected?.isEditorTournament !== true;
     tournamentEditorElement('te-field-size-wrap').hidden = tournamentEditorElement('te-field-size').disabled;
+    updateTournamentEditorSeedRouteFields();
     if (typeof updateTournamentEditorNativeRouteFields === 'function') updateTournamentEditorNativeRouteFields();
 }
 
@@ -281,6 +307,8 @@ function refreshTournamentEditorQualificationTranslations() {
 
 function getTournamentEditorQualificationFormData(values) {
     if (tournamentEditorValue('te-qualification-mode') !== 'custom') return null;
+    const structure = values.editorStructure;
+    const canSeed = structure?.draw !== 'manual' && !structure?.groups && !structure?.league;
     const integer = (value, min, max) => {
         const number = Number(value);
         if (!String(value).trim() || !Number.isInteger(number) || number < min || number > max) throw new Error(trTournamentEditor('invalidQualification'));
@@ -290,6 +318,7 @@ function getTournamentEditorQualificationFormData(values) {
         const source = row.querySelector('.te-route-source').value;
         if (!Object.hasOwn(TOURNAMENT_EDITOR_RANKINGS, source) && !['qualifier', 'country', 'tourRanking', 'tournament', 'playIn', 'champions'].includes(source)) throw new Error(trTournamentEditor('invalidQualification'));
         const route = { source, places: integer(row.querySelector('.te-route-places').value, 1, 256) };
+        if (canSeed && row.querySelector('.te-route-seed input')?.checked) route.seeded = true;
         if (source === 'qualifier') route.qualifierKey = row.querySelector('.te-route-qualifier').value;
         if (source === 'tournament') route.tournamentKey = row.querySelector('.te-route-tournament').value;
         if (source === 'tourRanking') {
@@ -309,6 +338,10 @@ function getTournamentEditorQualificationFormData(values) {
     const maxAge = integer(tournamentEditorValue('te-max-age'), 0, 100);
     if ((maxAge && minAge > maxAge) || !routes.length || routes.reduce((sum, route) => sum + route.places, 0) !== values.editorFieldSize) {
         throw new Error(trTournamentEditor('invalidQualification'));
+    }
+    if (!isTournamentEditorSeedingValid(routes, values.editorFieldSize)) throw new Error(trTournamentEditor('invalidSeedRoute'));
+    if (routes.some(route => route.seeded) && structure?.seededDraw) {
+        values.editorStructure = normalizeEditorStructure({ ...structure, seededDraw: null }, values.editorFieldSize);
     }
     const kind = tournamentEditorValue('te-event-kind');
     const rules = { mode: 'custom', kind, card: tournamentEditorValue('te-card-rule'), minAge, maxAge,
@@ -405,14 +438,18 @@ function prepareTournamentEditorQualificationUpdate(tournament, values) {
             }
             if (delta) throw new Error(trTournamentEditor('invalidQualifier'));
         } else if (delta < 0) {
-            const direct = updated.routes.find(route => !['qualifier', 'tournament'].includes(route.source));
+            const direct = updated.routes.find(route => !route.seeded && !['qualifier', 'tournament'].includes(route.source));
             if (direct) direct.places -= delta;
             else updated.routes.unshift({ source: 'oom', places: -delta });
         }
         updated.routes = updated.routes.filter(route => route.places > 0 && !oldRoutes.includes(route));
-        if (newPlaces) updated.routes.push(usesResults
-            ? { source: 'tournament', tournamentKey: qualifierKey, places: newPlaces }
-            : { source: 'qualifier', qualifierKey, places: newPlaces });
+        if (newPlaces) {
+            const route = usesResults ? { source: 'tournament', tournamentKey: qualifierKey, places: newPlaces }
+                : { source: 'qualifier', qualifierKey, places: newPlaces };
+            if (oldRoutes.some(previous => previous.seeded)) route.seeded = true;
+            updated.routes.push(route);
+        }
+        if (!isTournamentEditorSeedingValid(updated.routes, main.editorFieldSize)) throw new Error(trTournamentEditor('invalidSeedRoute'));
         updates.push({ main, rules: updated });
     }
     return updates;

@@ -3,9 +3,11 @@
     'use strict';
     const libraryUrl = new URL('vendor/three/three.bundle.min.js?v=0.180.0&classic=1', document.currentScript.src).href;
     let renderer, scene, camera, pivot, model, factory, observer, host, request = 0, failed = false, loading;
-    let look = { x: .55, y: Math.PI / 2, z: .16 };
+    const defaultLook = { x: .55, y: Math.PI / 2, z: .16 };
+    let artworkFrame = null, artworkPair = 0, lastStyle, lastTarget;
+    let look = { ...defaultLook };
     function render() {
-        if (!renderer || !host?.isConnected || !host.clientWidth) return;
+        if (failed || !renderer || !model || !host?.isConnected || !host.clientWidth) return;
         const width = host.clientWidth, height = host.clientHeight, aspect = width / height;
         const span = model.userData.dimensions.totalLength * root.dartModel.scale * 1.18;
         const vertical = Math.max(.35, span / aspect);
@@ -15,7 +17,7 @@
         pivot.rotation.set(look.x, look.y, look.z);
         renderer.render(scene, camera);
     }
-    function reset() { look = { x: .55, y: Math.PI / 2, z: .16 }; render(); }
+    function reset() { look = { ...defaultLook }; render(); }
     function initialize(THREE) {
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setPixelRatio(Math.min(root.devicePixelRatio || 1, 2));
@@ -26,7 +28,11 @@
         const key = new THREE.DirectionalLight('#ffffff', 3.2); key.position.set(-1, 2, 3); scene.add(key);
         const rim = new THREE.DirectionalLight('#bfd8ff', 2); rim.position.set(1, -1, 2); scene.add(rim);
         camera = new THREE.OrthographicCamera(-1, 1, .5, -.5, .01, 10); camera.position.set(0, 0, 3);
-        pivot = new THREE.Group(); pivot.rotation.order = 'ZXY'; scene.add(pivot); factory = root.dartModel.createFactory(THREE);
+        pivot = new THREE.Group(); pivot.rotation.order = 'ZXY'; scene.add(pivot);
+        factory = root.dartModel.createFactory(THREE, { onArtworkReady() {
+            if (artworkFrame !== null) return;
+            artworkFrame = root.requestAnimationFrame(() => { artworkFrame = null; render(); });
+        } });
         const canvas = renderer.domElement;
         canvas.tabIndex = 0; canvas.setAttribute('role', 'img');
         let drag;
@@ -63,7 +69,21 @@
             await loading;
             if (ticket !== request || !host.isConnected) return;
             if (model) { pivot.remove(model); factory.release(model); }
-            model = factory.create(appearance);
+            const style = root.dartModel.normalize(appearance);
+            model = factory.create(style);
+            const targetKey = target.id || target;
+            if (style.flightArtworkFaces) {
+                const previous = lastTarget === targetKey && lastStyle?.flightArtworkFaces ? lastStyle : null;
+                const face = style.flightArtworkFaces.faces.findIndex((image, index) => image !== null
+                    && root.dartModel.getFlightArtworkFace(style, index) !== (previous && root.dartModel.getFlightArtworkFace(previous, index)));
+                if (face >= 0) artworkPair = Math.floor(face / 2);
+                else if (style.flightArtworkFaces.faces.slice(2 * artworkPair, 2 * artworkPair + 2).every(image => image === null))
+                    artworkPair = root.dartModel.getFlightArtworkPreviewPair(style);
+                if (face >= 0 || previous?.flightSystem !== style.flightSystem) look = { ...defaultLook };
+                // The default camera shows pair 1 (zero-based). Rotate the dart around its axis.
+                model.rotation.z = (1 - artworkPair) * Math.PI / 2;
+            }
+            lastStyle = style; lastTarget = targetKey;
             model.position.z = -model.userData.dimensions.totalLength * root.dartModel.scale / 2;
             pivot.add(model); host.appendChild(renderer.domElement); host.classList.add('has-3d');
             renderer.domElement.setAttribute('aria-label', label);

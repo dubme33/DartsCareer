@@ -9,7 +9,7 @@
             tipFinishFront: 'Matowa połowa od czubka', tipFinishRear: 'Matowa połowa przy barrelu',
             rearGripPattern: 'Grip przy shafcie (ostatnie 4 mm)',
             barrelNose: 'Kształt nosa barrela', noseProfile: 'Zgodny z profilem',
-            noseRounded: 'Zaokrąglony', noseTapered: 'Stożkowy', noseChamfered: 'Ścięty',
+    noseRounded: 'Zaokrąglony', noseDomed: 'Krótka kopułka', noseTapered: 'Stożkowy', noseOgive: 'Łukowo stożkowy', noseChamfered: 'Ścięty',
             shaftInscription: 'Napis na shafcie', shaftInscriptionPlaceholder: 'Np. pseudonim lub inicjały',
             tipGripFull: 'Grip aż do barrela',
             diameterLabel: 'Średnica barrela', resetDiameter: 'Domyślna dla kształtu',
@@ -45,7 +45,7 @@
             tipFinishFront: 'Matte at the tip end', tipFinishRear: 'Matte at the barrel end',
             rearGripPattern: 'Grip next to the shaft (last 4 mm)',
             barrelNose: 'Barrel nose shape', noseProfile: 'Match barrel profile',
-            noseRounded: 'Rounded', noseTapered: 'Conical', noseChamfered: 'Chamfered',
+    noseRounded: 'Rounded', noseDomed: 'Short dome', noseTapered: 'Conical', noseOgive: 'Curved taper', noseChamfered: 'Chamfered',
             shaftInscription: 'Shaft inscription', shaftInscriptionPlaceholder: 'e.g. nickname or initials',
             tipGripFull: 'Extend grip to the barrel',
             diameterLabel: 'Barrel diameter', resetDiameter: 'Shape default',
@@ -80,7 +80,7 @@
             tipFinishFront: 'Matt zur Spitze hin', tipFinishRear: 'Matt zum Barrel hin',
             rearGripPattern: 'Grip am Schaft (letzte 4 mm)',
             barrelNose: 'Form der Barrel-Nase', noseProfile: 'Wie Barrelprofil',
-            noseRounded: 'Abgerundet', noseTapered: 'Konisch', noseChamfered: 'Abgeschrägt',
+    noseRounded: 'Abgerundet', noseDomed: 'Kurze Kuppel', noseTapered: 'Konisch', noseOgive: 'Gewölbter Konus', noseChamfered: 'Abgeschrägt',
             shaftInscription: 'Schaftbeschriftung', shaftInscriptionPlaceholder: 'Z. B. Spitzname oder Initialen',
             tipGripFull: 'Grip bis zum Barrel',
             diameterLabel: 'Barrel-Durchmesser', resetDiameter: 'Standard der Form',
@@ -115,7 +115,7 @@
             tipFinishFront: 'Mat aan de puntzijde', tipFinishRear: 'Mat aan de barrelzijde',
             rearGripPattern: 'Grip bij de shaft (laatste 4 mm)',
             barrelNose: 'Vorm van de barrelneus', noseProfile: 'Volgens barrelprofiel',
-            noseRounded: 'Afgerond', noseTapered: 'Conisch', noseChamfered: 'Afgeschuind',
+    noseRounded: 'Afgerond', noseDomed: 'Korte koepel', noseTapered: 'Conisch', noseOgive: 'Gebogen conus', noseChamfered: 'Afgeschuind',
             shaftInscription: 'Tekst op de shaft', shaftInscriptionPlaceholder: 'Bijv. bijnaam of initialen',
             tipGripFull: 'Grip tot aan de barrel',
             diameterLabel: 'Barreldiameter', resetDiameter: 'Standaard van de vorm',
@@ -1315,13 +1315,15 @@
         }
         const groovesOnly = (a.barrelPaint?.mode ?? a.barrelAccentStyle) === 'grooves';
         const gripEnd = a.rearGripPattern === 'smooth' ? a.barrelLength - 4 : a.barrelLength;
-        let paintRanges = a.barrelPaint ? root.dartModel.barrelPaintRanges(a) : [[5, gripEnd]];
+        let paintRanges = [[5, gripEnd]];
         if (!a.barrelPaint && a.barrelAccentStyle === 'split') paintRanges = [[0, a.barrelLength / 2]];
         if (!a.barrelPaint && a.barrelAccentStyle === 'bands')
             paintRanges = [.2, .7].map(start => [a.barrelLength * start, a.barrelLength * (start + .1)]);
-        const accentSpans = groovesOnly ? paintRanges.flatMap(([start, end]) =>
+        const paintBands = a.barrelPaint ? root.dartModel.barrelPaintBands(a)
+            : paintRanges.map(([start, end]) => [start, end, a.barrelAccentColor]);
+        const accentSpans = groovesOnly ? paintBands.flatMap(([start, end, color]) =>
             Array.from({ length: Math.ceil((end - start) * 5) }, (_, index) => start + index * .2)
-                .filter(z => cut(a, z) > .16).map(z => [z, Math.min(end, z + .2)])) : paintRanges;
+                .filter(z => cut(a, z) > .16).map(z => [z, Math.min(end, z + .2), color])) : paintBands;
         return `<svg class="dart-preview-fallback" viewBox="-5 -26 ${d.totalLength + 10} 52" role="img" aria-label="${escapeHtml(tr('fallback'))}">
             <defs>
                 <linearGradient id="${prefix}-metal" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
@@ -1353,8 +1355,8 @@
             <polygon points="${outline}" fill="${a.barrelColor}"/>
             ${gripSurface ? `<image data-barrel-grip-surface href="${gripSurface}" x="${a.tipLength}" y="-5"
                 width="${a.barrelLength}" height="10" preserveAspectRatio="none" clip-path="url(#${prefix}-barrel)"/>`
-                : `<g clip-path="url(#${prefix}-barrel)" fill="${a.barrelAccentColor}">
-                ${accentSpans.map(([start, end]) => `<rect x="${a.tipLength + start}" y="-5" width="${end - start}" height="10"/>`).join('')}
+                : `<g clip-path="url(#${prefix}-barrel)">
+                ${accentSpans.map(([start, end, color]) => `<rect x="${a.tipLength + start}" y="-5" width="${end - start}" height="10" fill="${color}"/>`).join('')}
             </g>
             <polygon points="${outline}" fill="url(#${prefix}-metal)"/>`}
             <path data-dart-shaft-body d="${shaftOutline}" fill="${a.shaftColor}"
@@ -1369,7 +1371,7 @@
                     <image href="${oppositePrint}" width="256" height="256" transform="matrix(0 ${17.5/256} ${-42/256} 0 ${d.flightStart+42} 0)"/>
                 </g>
                 <polygon points="${wing}" fill="${a.flightColor}" transform="scale(1 .24)" stroke="${integrated ? a.flightColor : a.flightAccentColor}" stroke-width=".2" opacity="${clear ? .38 : 1}"/>
-                ${profile.rim ? `<polygon points="${wing}" fill="none" stroke="${clear ? a.flightColor : '#a9bac5'}" stroke-width=".3" opacity="${clear ? .7 : profile.rim}"/>` : ''}
+                ${profile.rim && !firstArtwork && !secondArtwork ? `<polygon points="${wing}" fill="none" stroke="${clear ? a.flightColor : '#a9bac5'}" stroke-width=".3" opacity="${clear ? .7 : profile.rim}"/>` : ''}
             </g>
             ${supportPair ? `<g fill="${supportAtFlight ? a.flightColor : a.shaftColor}" opacity="${profile.stemOpacity ?? 1}">${supportPair}</g>` : ''}
             ${lockingRing ? `
@@ -1428,6 +1430,7 @@
             hint.textContent = tr(hasLockingRing ? 'cupLockHint' : 'integratedHint');
         });
         document.querySelectorAll('[data-barrel-paint-presets]').forEach(presets => { presets.hidden = !!state.selected.barrelPaint; });
+        root.dartPaintEditor?.updateAccent(document.querySelector('[data-barrel-paint-editor="career"]'), loadout.barrelAccentColor);
         host.innerHTML = previewMarkup(loadout);
         const tried = previewSelection ? Object.entries(previewSelection).map(([category,id]) => nameOf(findItem(category,id))).join(' · ') : '';
         document.getElementById('dart-preview-status').textContent = tried ? tr('trying').replace('{item}', tried) : tr('preview');
@@ -1508,7 +1511,8 @@
         </label>`;
     }
     function dartBarrelNoseControlMarkup(value, attributes) {
-        const labels = { profile: 'noseProfile', rounded: 'noseRounded', tapered: 'noseTapered', chamfered: 'noseChamfered' };
+        const labels = { profile: 'noseProfile', rounded: 'noseRounded', domed: 'noseDomed',
+            tapered: 'noseTapered', ogive: 'noseOgive', chamfered: 'noseChamfered' };
         return `<label class="dart-barrel-nose"><span>${escapeHtml(tr('barrelNose'))}</span>
             <select data-barrel-nose ${attributes}>${root.dartModel.barrelNoses.map(nose =>
                 `<option value="${nose}" ${value === nose ? 'selected' : ''}>${escapeHtml(tr(labels[nose]))}</option>`).join('')}</select>
@@ -1655,7 +1659,9 @@
                     </div></div>`;
                 if (!catalogue[category]) { html += '</section>'; return; }
                 if (category === 'barrelAccentStyle' && root.dartPaintEditor)
-                    html += root.dartPaintEditor.markup('career', state.selected.barrelPaint, 'setDartBarrelPaint');
+                    html += root.dartPaintEditor.markup('career', state.selected.barrelPaint,
+                        state.customColors.barrelAccentColor ?? findItem('barrelAccentColor', state.selected.barrelAccentColor).color,
+                        'setDartBarrelPaint');
                 html += `<div class="dart-customizer-options" ${category === 'barrelAccentStyle'
                     ? `data-barrel-paint-presets ${state.selected.barrelPaint ? 'hidden' : ''}` : ''}>`;
                 catalogue[category].forEach(product => {

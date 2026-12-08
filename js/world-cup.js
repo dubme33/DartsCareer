@@ -1129,8 +1129,9 @@ function simulateSkippedWorldCup() {
     const state = worldCupState;
     return runTournamentSimulation(async () => {
         let safety = 0;
-        while (worldCupState && !worldCupState.completed && safety < 6) {
+        while (worldCupState && !worldCupState.completed && safety < 8) {
             const phaseBefore = worldCupState.phase;
+            const roundBefore = worldCupState.knockout?.round;
             await runTournamentSimulationSteps(
                 iterateWorldCupCurrentStage(false), getWorldCupRoundLabel(),
                 getCurrentWorldCupStageMatches().filter(match => !match.played).length,
@@ -1141,10 +1142,13 @@ function simulateSkippedWorldCup() {
                 }
             );
             safety++;
-            if (qualifierCalendarEvent || worldCupState.completed || worldCupState.phase === phaseBefore) break;
+            if (qualifierCalendarEvent || worldCupState.completed) return true;
+            if (worldCupState.phase === phaseBefore && worldCupState.knockout?.round === roundBefore) {
+                throw new Error('Nie udało się rozegrać kolejnego etapu Pucharu Narodów.');
+            }
             await yieldTournamentSimulation();
         }
-        return true;
+        throw new Error('Nie udało się zakończyć Pucharu Narodów.');
     }, { onRestored: () => showWorldCupOverview() });
 }
 
@@ -1600,7 +1604,9 @@ function finishWorldCupTournament(winner) {
         addCareerChronicleEvent('trophy', { tournament: WORLD_CUP_TOURNAMENT_NAME, prize: WORLD_CUP_PRIZES.winner / 2 });
         checkAchievements('tour_win', WORLD_CUP_TOURNAMENT_NAME);
     }
-    if (!isFastForwardingWorldCup) {
+    const showCompletion = !isFastForwardingWorldCup
+        && !(player.isSeasonSpectator && typeof isTournamentSimulationBusy === 'function' && isTournamentSimulationBusy());
+    if (showCompletion) {
         alert(careerPlayerWon
             ? trWorldCup('winnerAlert', { tournament: getWorldCupTournamentDisplayName(), country: getWorldCupCountryName(winner.country) })
             : trWorldCup('otherWinnerAlert', { tournament: getWorldCupTournamentDisplayName(), country: getWorldCupCountryName(winner.country) }));
@@ -1613,5 +1619,5 @@ function finishWorldCupTournament(winner) {
     updateHub();
     saveGame(true);
     showScreen('screen-hub');
-    if (!isFastForwardingWorldCup && typeof showTournamentFinanceCompletion === 'function') showTournamentFinanceCompletion(completedFinanceTournament);
+    if (showCompletion && typeof showTournamentFinanceCompletion === 'function') showTournamentFinanceCompletion(completedFinanceTournament);
 }

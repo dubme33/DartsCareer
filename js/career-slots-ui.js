@@ -121,11 +121,15 @@ function renderCareerSlots() {
         ${view ? `<p>${escapeHtml(trCareerSlots('count',{count:view.slots.length,limit:CAREER_SLOT_LIMIT}))}</p>` : ''}
         <div class="career-slot-list">${view?.slots.length ? view.slots.map(slot => {
             const backups = view.backups.filter(backup => backup.slotId === slot.id), isActive = slot.id === getActiveCareerSlotId();
-            const progress = meta => `${escapeHtml(trCareerSlots('date'))}: ${escapeHtml(careerSlotsDate(meta.gameDate))} · OVR ${meta.overall} · ${escapeHtml(trCareerSlots('rankingMoney'))}: £${Number(meta.prizeMoney || 0).toLocaleString()} · ${escapeHtml(trCareerSlots('trophies'))}: ${meta.trophies}`;
+            const progress = meta => {
+                const date = `${escapeHtml(trCareerSlots('date'))}: ${escapeHtml(careerSlotsDate(meta.gameDate))}`;
+                return meta.isSeasonSpectator ? date
+                    : `${date} · OVR ${meta.overall} · ${escapeHtml(trCareerSlots('rankingMoney'))}: £${Number(meta.prizeMoney || 0).toLocaleString()} · ${escapeHtml(trCareerSlots('trophies'))}: ${meta.trophies}`;
+            };
             const action = (key, label, extra = '', blocked = false) => `<button type="button" data-slot-action="${key}" data-slot-id="${escapeHtml(slot.id)}"${extra}${blocked || careerSlotsUiBusy ? ' disabled' : ''}>${escapeHtml(trCareerSlots(label))}</button>`;
             return `<article class="career-slot-card" data-career-slot="${escapeHtml(slot.id)}"><div class="career-slot-heading"><h3>${escapeHtml(slot.label || slot.playerName)}</h3>
                 ${isActive ? `<span class="career-slot-active">${escapeHtml(trCareerSlots('active'))}</span>` : !active && view.lastSlotId === slot.id ? `<span>${escapeHtml(trCareerSlots('last'))}</span>` : ''}</div>
-                <p>${typeof getFlagImg === 'function' ? getFlagImg(slot.country) : ''} ${escapeHtml(slot.playerName)}${slot.tourCard ? ' · ' + escapeHtml(trCareerSlots('card')) : ''}</p>
+                ${slot.isSeasonSpectator ? '' : `<p>${typeof getFlagImg === 'function' ? getFlagImg(slot.country) : ''} ${escapeHtml(slot.playerName)}${slot.tourCard ? ' · ' + escapeHtml(trCareerSlots('card')) : ''}</p>`}
                 <p>${progress(slot)}</p><p class="career-slots-note">${escapeHtml(trCareerSlots('saved'))}: ${escapeHtml(careerSlotsDate(slot.savedAt,true))}</p>
                 ${slot.tournament ? `<p>${escapeHtml(slot.tournament)}</p>` : ''}
                 <div class="career-slot-rename"><label for="slot-name-${escapeHtml(slot.id)}">${escapeHtml(trCareerSlots('label'))}</label><input id="slot-name-${escapeHtml(slot.id)}" maxlength="60" value="${escapeHtml(slot.label)}" placeholder="${escapeHtml(slot.playerName)}"${disabled}>${action('rename','rename')}</div>

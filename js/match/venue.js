@@ -58,7 +58,14 @@
  }
  function setPreference(value){preference=normalize(value);write('dartsCareer.matchVenue',preference);refresh();if(visible())root.matchCrowd?.start?.();return true;}
  function setAmbience(value){ambientEnabled=value===true;write('dartsCareer.venueAmbience',ambientEnabled?'on':'off');room();root.matchCrowd?.setVolume?.();updateUI();}
- function scoreChanged(){const data=refresh();if(data)root.matchBoard3D?.refreshVenueScore?.(data);}
+ function scoreChanged(){
+  const match=typeof currentMatch!=='undefined'?currentMatch:null;
+  const data=match===ownerMatch?snapshot(match):refresh();
+  if (!data) return;
+  // Score changes do not need to translate the venue controls or inspect the 3D scene.
+  if (data.type!==currentType) refresh();
+  root.matchBoard3D?.refreshVenueScore?.(data);
+ }
  function toggleWide(){root.matchBoard3D?.setVenueWide?.(!root.matchBoard3D.getState().venueWide);updateUI();}
  root.matchVenue=Object.freeze({resolve,normalize,snapshot,refresh,scoreChanged,setPreference,setAmbience,toggleWide,tr,updateUI,ambienceGain:()=>ambientEnabled?1:0,
   getState:()=>({preference,type:currentType,wide:!!root.matchBoard3D?.getState().venueWide,ambientEnabled,roomPlaying:!!roomAudio&&!roomAudio.paused,filterFrequency:roomFilter?.frequency.value||null})});

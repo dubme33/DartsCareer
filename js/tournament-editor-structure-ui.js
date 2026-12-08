@@ -140,6 +140,7 @@ function renderEditorInvitationList() {
 }
 function renderEditorStructureFields() {
     if (!tournamentEditorElement('te-structure-panel')) return;
+    updateTournamentEditorSeedRouteFields();
     const team = editorStructureIsTeamForm();
     const allowed = team || !tournamentEditorElement('te-qualification-mode').disabled;
     tournamentEditorElement('te-stages-panel').hidden = !allowed;

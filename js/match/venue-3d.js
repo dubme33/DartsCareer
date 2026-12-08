@@ -15,8 +15,12 @@
   return{body,panels,rim,face};
  }
  function create(T,{type='floor',boardTexture=null,board=null,surround=null,anisotropy=1,textureLimit=4096,data=null}={}){
-  const group=new T.Group(),owned=new Set(),solid=[],lit=[],floor=-10.18,surroundCopies=[],boardCopies=[];
+  const group=new T.Group(),owned=new Set(),solid=[],lit=[],floor=-10.18,stationCopies=[];
   const stationNumbers=Array.from({length:16},(_,i)=>i+1),stationX=n=>(n-7)*9.4,neighbours=stationNumbers.filter(n=>n!==7);
+  const stationBounds=new T.Box3(),neighbourBounds=[];
+  const frustum=new T.Frustum(),viewProjection=new T.Matrix4();
+  const previousView=new T.Matrix4();
+  let visibleStations=(1<<neighbours.length)-1;
   let scoreCanvas=null,scoreTexture=null,lastScore='',neighborMaterial=null,disposed=false;
   const track=o=>{owned.add(o);return o;},color=c=>new T.Color(c);
   const palette={accent:'#d5222a',secondary:'#f0bd18',deep:'#101820',mid:'#202a34',stage:'#07111a',stageGlow:'#203541',score:'#a9f272',scoreBackground:'#111b1b',...data?.palette};
@@ -39,10 +43,46 @@
    const geometry=new T.BufferGeometry();for(const [name,values]of Object.entries(arrays))geometry.setAttribute(name,new T.Float32BufferAttribute(values,name==='uv'?2:3));geometry.computeBoundingSphere();
    return mesh(geometry,track(new T.MeshBasicMaterial({map:tex,toneMapped:false})));
   }
-  function repeatTarget(source,list){
-   const copies=track(new T.InstancedMesh(source.geometry,source.material,neighbours.length)),translation=new T.Matrix4(),matrix=new T.Matrix4();
+  function repeatTarget(source){
+   const copies=track(new T.InstancedMesh(source.geometry,source.material,neighbours.length)),translation=new T.Matrix4();
    copies.name=source.name+'-neighbours';copies.visible=source.visible;copies.receiveShadow=source.receiveShadow;
-   source.updateMatrix();neighbours.forEach((n,i)=>{translation.makeTranslation(stationX(n),0,0);matrix.multiplyMatrices(translation,source.matrix);copies.setMatrixAt(i,matrix);});copies.computeBoundingSphere();group.add(copies);list.push({source,copies});
+   copies.instanceMatrix.setUsage(T.DynamicDrawUsage);
+   source.updateMatrix();
+   if (!source.geometry.boundingBox) source.geometry.computeBoundingBox();
+   stationBounds.union(source.geometry.boundingBox.clone().applyMatrix4(source.matrix));
+   const matrices=neighbours.map((n,i)=>{
+    const matrix=new T.Matrix4().multiplyMatrices(translation.makeTranslation(stationX(n),0,0),source.matrix);
+    copies.setMatrixAt(i,matrix);
+    return matrix;
+   });
+   // Keep the full batch bounds so every subset remains inside them.
+   copies.computeBoundingSphere();group.add(copies);stationCopies.push({source,copies,matrices});
+  }
+  function syncSurround(){
+   for(const {source,copies} of stationCopies)copies.visible=source.visible&&copies.count>0;
+  }
+  function updateVisibleStations(camera){
+   if (!neighbourBounds.length) return;
+   camera.updateMatrixWorld();
+   viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+   if (viewProjection.equals(previousView)) return;
+   previousView.copy(viewProjection);
+   frustum.setFromProjectionMatrix(viewProjection,camera.coordinateSystem);
+   const indices=[];
+   let mask=0;
+   neighbourBounds.forEach((bounds,i)=>{
+    if (!frustum.intersectsBox(bounds)) return;
+    indices.push(i);
+    mask|=1<<i;
+   });
+   if (mask===visibleStations) return;
+   visibleStations=mask;
+   for(const {copies,matrices} of stationCopies){
+    copies.count=indices.length;
+    indices.forEach((source,index)=>copies.setMatrixAt(index,matrices[source]));
+    if (copies.count) copies.instanceMatrix.needsUpdate=true;
+   }
+   syncSurround();
   }
   function fit(c,text,x,y,width,size=36){c.font=`700 ${size}px Arial`;while(size>14&&c.measureText(text).width>width)c.font=`700 ${--size}px Arial`;if(c.measureText(text).width>width){const chars=Array.from(text);while(chars.length&&c.measureText(chars.join('')+'…').width>width)chars.pop();text=chars.join('')+'…';}c.fillText(text,x,y);}
   function logo(){return texture(4096,2048,(c,w,h)=>{c.fillStyle='#082d29';c.fillRect(0,0,w,h);c.fillStyle='#bcf879';c.beginPath();c.moveTo(45,55);c.lineTo(454,26);c.lineTo(432,45);c.lineTo(48,73);c.fill();c.textAlign='center';c.font='900 80px Arial';c.fillStyle='#f4ffff';c.fillText('DARTS',256,145);c.fillStyle='#a9f178';c.fillText('CAREER',256,224);},8);}
@@ -88,8 +128,9 @@
    neighborMaterial=board?.face.material||track(new T.MeshStandardMaterial({map:boardTexture,roughness:.94}));
    const target=board||{face:new T.Mesh(track(new T.CircleGeometry(170/130,192)),neighborMaterial)};
    if(!board){target.face.name='board-face';target.face.position.z=.003;}
-   for(const source of Object.values(surround||createSurround(T,track)))repeatTarget(source,surroundCopies);
-   for(const source of Object.values(target))repeatTarget(source,boardCopies);
+   for(const source of Object.values(surround||createSurround(T,track)))repeatTarget(source);
+   for(const source of Object.values(target))repeatTarget(source);
+   for(const n of neighbours)neighbourBounds.push(stationBounds.clone().translate(new T.Vector3(stationX(n),0,0)));
    const labels=texture(2048,512,c=>{c.fillStyle='#e7edf0';c.fillRect(0,0,2048,512);c.fillStyle='#1a2830';c.font='700 70px Arial';c.textAlign='center';stationNumbers.forEach((n,i)=>c.fillText('BOARD '+n,(i%4)*512+256,Math.floor(i/4)*128+91));});
    planeBatch(labels,5.2,1.3,stationNumbers.map(n=>[stationX(n),2.95,-.49]),[4,4]);
    planeBatch(logoTexture,4.8,2.4,stationNumbers.map(n=>[stationX(n),-5.7,-.49]));
@@ -105,9 +146,9 @@
    c.fillStyle='#a5c4d8';c.textAlign='center';c.font='700 25px Arial';c.fillText('FIRST TO '+value.target+(value.setsMode?' SETS':' LEGS'),384,349);c.textAlign='left';scoreTexture.needsUpdate=true;return true;}
   updateScore(data);
   return{root:group,type,appearanceKey,updateScore,setBoardTexture(value){if(neighborMaterial&&neighborMaterial.map!==value){neighborMaterial.map=value;neighborMaterial.needsUpdate=true;}},
-   syncSurround(){[...surroundCopies,...boardCopies].forEach(({source,copies})=>{copies.visible=source.visible;});},
+   syncSurround,updateVisibleStations,
    widePose(aspect=1){const narrow=Math.max(1,.75/Math.max(.35,aspect)),tvDistance=aspect>=.9?Math.max(24.5,11.25/(Math.tan(Math.PI/10)*aspect)):24.5*narrow;return type==='tv'?{position:new T.Vector3(0,.4,tvDistance),look:new T.Vector3(0,-.7,-.8),fov:36}:{position:new T.Vector3(9,1.5,28*narrow),look:new T.Vector3(-4,-2,-.8),fov:42};},
-   getState(){let meshes=0,triangles=0;group.traverse(m=>{if(m.isMesh){meshes++;triangles+=(m.geometry.index?m.geometry.index.count:m.geometry.getAttribute('position').count)/3*(m.isInstancedMesh?m.count:1);}});return{type,meshes,triangles,resources:owned.size,score:lastScore?JSON.parse(lastScore):null,palette:type==='tv'?{...palette}:null,decoratedCenter:!!group.getObjectByName('tv-backdrop'),neighbourSurrounds:surroundCopies.length?neighbours.length:0,stationNumbers:type==='floor'?[...stationNumbers]:[],sharedBoardMaterial:!!board,textureQuality:{logo:[logoTexture.image.width,logoTexture.image.height],anisotropy}};},
+   getState(){let meshes=0,triangles=0;group.traverse(m=>{if(m.isMesh){meshes++;triangles+=(m.geometry.index?m.geometry.index.count:m.geometry.getAttribute('position').count)/3*(m.isInstancedMesh?m.count:1);}});return{type,meshes,triangles,resources:owned.size,score:lastScore?JSON.parse(lastScore):null,palette:type==='tv'?{...palette}:null,decoratedCenter:!!group.getObjectByName('tv-backdrop'),neighbourSurrounds:neighbourBounds.length,stationNumbers:type==='floor'?[...stationNumbers]:[],sharedBoardMaterial:!!board,textureQuality:{logo:[logoTexture.image.width,logoTexture.image.height],anisotropy}};},
    dispose(){if(disposed)return;disposed=true;group.removeFromParent();owned.forEach(r=>r.dispose?.());owned.clear();}};
  }
  root.matchVenue3D=Object.freeze({create,createSurround});

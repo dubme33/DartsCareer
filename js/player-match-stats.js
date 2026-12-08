@@ -215,8 +215,19 @@ function getRecentPlayerMatches(candidate) {
 function recordPlayerMatchStats(p1, p2, result, options = {}) {
     const tournament = options.tournament || (typeof activeTournament !== 'undefined' ? activeTournament : null);
     if (!p1 || !p2 || p1.isBye || p2.isBye || !tournament?.name || tournament.isDoubles) return false;
-    const players = getCareerProfilePlayers();
-    const canonical = candidate => players.find(p => getPlayerMatchStatsKey(p) === getPlayerMatchStatsKey(candidate)) || candidate;
+    let profilePlayers;
+    const canonical = candidate => {
+        const key = getPlayerMatchStatsKey(candidate);
+        // ID lookups keep the same priority as getCareerProfilePlayers. A
+        // legacy name-and-country key still goes through its deduplication.
+        if (candidate.id && !key.includes('|') && typeof pdcPlayers !== 'undefined' && Array.isArray(pdcPlayers)) {
+            const matches = known => known && !known.isBye && known.id && String(known.id) === key;
+            return pdcPlayers.find(matches)
+                || (typeof player !== 'undefined' && matches(player) ? player : candidate);
+        }
+        profilePlayers ??= getCareerProfilePlayers();
+        return profilePlayers.find(p => getPlayerMatchStatsKey(p) === key) || candidate;
+    };
     p1 = canonical(p1); p2 = canonical(p2);
     if (getPlayerMatchStatsKey(p1) === getPlayerMatchStatsKey(p2)) return false;
     const score1 = getOptionalMatchStat(result?.p1Score), score2 = getOptionalMatchStat(result?.p2Score);

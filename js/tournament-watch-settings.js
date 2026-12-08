@@ -97,6 +97,7 @@ function shouldAutoSimulateUnwatchedTournament(tournament, participating) {
     // and the watching preference decide whether the event can finish in background.
     if (typeof currentMatch !== 'undefined' && currentMatch?.isTournament
         && typeof activeTournament !== 'undefined' && activeTournament === tournament) return false;
+    if (typeof player !== 'undefined' && player?.isSeasonSpectator) return true;
     if (typeof participating !== 'boolean') {
         if (typeof isCareerPlayerParticipatingInTournament !== 'function') return false;
         participating = isCareerPlayerParticipatingInTournament(tournament);
@@ -174,7 +175,9 @@ function refreshTournamentWatchSettingsUI() {
     const text = getTournamentWatchText();
     ['title', 'intro', 'hint', 'all', 'none'].forEach(key => {
         const element = document.getElementById(`tournament-watch-${key}`);
-        if (element && element.textContent !== text[key]) element.textContent = text[key];
+        const label = key === 'hint' && typeof player !== 'undefined' && player?.isSeasonSpectator
+            ? trSeasonSpectator('watchHint') : text[key];
+        if (element && element.textContent !== label) element.textContent = label;
     });
     const list = document.getElementById('tournament-watch-list');
     if (!list) return;

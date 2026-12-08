@@ -9,6 +9,8 @@
     const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
     const unit = vector => mul(vector, 1 / (Math.hypot(...vector) || 1));
     const anchor = point => [(point.x - 170) / 130, (170 - point.y) / 130, .008];
+    const capsuleLayout = [[.002, .205, .006, 'tip'], [.2035, .410, .0215, 'barrel'], [.406, .446, .014, 'neck'],
+        [.442, .572, .008, 'shaft'], [.620, .665, .09, 'flight']];
 
     function basePose(point, dartStyle = point.dartStyle) {
         const tilt = Math.sin(point.x * .37 + point.y * .23);
@@ -31,11 +33,11 @@
         return { sector: order[Math.floor(angle / (Math.PI / 10)) % 20], mult: radius >= 120 ? 2 : radius >= 70 && radius < 80 ? 3 : 1 };
     }
     function shapes(point, pose = basePose(point)) {
-        const origin = anchor(point), axis = direction(pose);
+        const [x, y, z] = anchor(point), [dx, dy, dz] = direction(pose);
         // The flight capsule encloses all four fins; separation is deliberately conservative.
-        return [[.002, .205, .006, 'tip'], [.2035, .410, .0215, 'barrel'], [.406, .446, .014, 'neck'],
-            [.442, .572, .008, 'shaft'], [.620, .665, .09, 'flight']].map(([start, end, radius, part]) => ({
-            a: add(origin, mul(axis, start)), b: add(origin, mul(axis, end)), radius, part
+        return capsuleLayout.map(([start, end, radius, part]) => ({
+            a: [x + dx * start, y + dy * start, z + dz * start],
+            b: [x + dx * end, y + dy * end, z + dz * end], radius, part
         }));
     }
     function closest(point, segment) {
@@ -43,14 +45,18 @@
         return add(segment.a, mul(axis, clamp(dot(sub(point, segment.a), axis) / (dot(axis, axis) || 1), 0, 1)));
     }
     function segmentDistance(a, b) {
-        const u = sub(a.b, a.a), v = sub(b.b, b.a), w = sub(a.a, b.a);
-        const aa = dot(u, u), bb = dot(u, v), cc = dot(v, v), dd = dot(u, w), ee = dot(v, w);
+        const [ax, ay, az] = a.a, [bx, by, bz] = b.a;
+        const ux = a.b[0] - ax, uy = a.b[1] - ay, uz = a.b[2] - az;
+        const vx = b.b[0] - bx, vy = b.b[1] - by, vz = b.b[2] - bz;
+        const wx = ax - bx, wy = ay - by, wz = az - bz;
+        const aa = ux * ux + uy * uy + uz * uz, bb = ux * vx + uy * vy + uz * vz;
+        const cc = vx * vx + vy * vy + vz * vz, dd = ux * wx + uy * wy + uz * wz, ee = vx * wx + vy * wy + vz * wz;
         const denominator = aa * cc - bb * bb;
         let s = denominator > 1e-12 ? clamp((bb * ee - cc * dd) / denominator, 0, 1) : 0;
         let t = (bb * s + ee) / cc;
         if (t < 0) { t = 0; s = clamp(-dd / aa, 0, 1); }
         else if (t > 1) { t = 1; s = clamp((bb - dd) / aa, 0, 1); }
-        return Math.hypot(...sub(add(a.a, mul(u, s)), add(b.a, mul(v, t))));
+        return Math.hypot((ax + ux * s) - (bx + vx * t), (ay + uy * s) - (by + vy * t), (az + uz * s) - (bz + vz * t));
     }
     function overlaps(a, b) {
         return a.some(first => b.some(second => segmentDistance(first, second) < first.radius + second.radius + .001));
@@ -60,8 +66,13 @@
             .filter(obstacle => !obstacle.dart.robinHood);
     }
     function separated(point, pose, previous) {
+        if (!previous.length) return true;
         const model = shapes(point, pose);
         return previous.every(obstacle => !overlaps(model, obstacle.shapes));
+    }
+    function prepareSeparation(darts) {
+        const previous = obstacles(darts);
+        return (point, pose) => separated(point, pose, previous);
     }
     function contact(point, pose, previous) {
         const origin = anchor(point), axis = direction(pose);
@@ -111,13 +122,13 @@
         }
         const away = Math.hypot(impact.normal[0], impact.normal[1]) > .05
             ? Math.atan2(impact.normal[1], impact.normal[0]) : (darts.length * 2.399963 + roll * .35);
-        const angles = [0, .45, -.45, .9, -.9, 1.4, -1.4, 2, -2, Math.PI];
+        const angles = [0, .45, -.45, .9, -.9, 1.4, -1.4, 2, -2, Math.PI]
+            .map(offset => [Math.cos(away + offset), Math.sin(away + offset)]);
         for (const displacement of [0, .9, 1.8, 2.7, 4.5, 7, 12, 18, 26, 36, 48, 64, 96]) {
-            for (const spread of [.18, .32, .46, .62, .8]) for (const offset of angles) {
-                const angle = away + offset;
-                const finalPoint = { x: point.x + Math.cos(angle) * displacement, y: point.y - Math.sin(angle) * displacement };
-                const finalPose = { x: clamp(pose.x - Math.sin(angle) * spread, -1, maxTilt),
-                    y: clamp(pose.y + Math.cos(angle) * spread, -.85, .85), z: pose.z + Math.sin(angle) * .20 };
+            for (const spread of [.18, .32, .46, .62, .8]) for (const [cos, sin] of angles) {
+                const finalPoint = { x: point.x + cos * displacement, y: point.y - sin * displacement };
+                const finalPose = { x: clamp(pose.x - sin * spread, -1, maxTilt),
+                    y: clamp(pose.y + cos * spread, -.85, .85), z: pose.z + sin * .20 };
                 if (!separated(finalPoint, finalPose, previous)) continue;
                 const hit = field(finalPoint);
                 collision.deflected = hit.sector !== result.sector || hit.mult !== result.mult;
@@ -137,6 +148,6 @@
             ...(result.robinHood ? { attachedToVisitDartIndex: visit.physicsDarts?.slice(-2)[result.collision?.obstacle]?.visitDartIndex } : {}),
             ...(result.dartStyle ? { dartStyle: result.dartStyle } : {}), ...(result.robinHood ? { robinHood: true } : {}) }].slice(-3);
     }
-    root.dartPhysics = { basePose, direction, field, resolve, register,
+    root.dartPhysics = { basePose, direction, field, resolve, register, prepareSeparation,
         separated: (point, pose, darts) => separated(point, pose, obstacles(darts)) };
 })(globalThis);

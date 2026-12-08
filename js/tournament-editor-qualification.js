@@ -476,6 +476,12 @@ function resolveTournamentEditorPlayIn(tournament, route, pool, index, year, res
     tournament.editorPlayIn.routes[index] = { qualified: selected.map(getTournamentEditorPlayerKey), results };
     return selected;
 }
+
+function isTournamentEditorSeedingValid(routes, fieldSize) {
+    const seeded = routes.filter(route => route.seeded === true);
+    return seeded.length <= 1 && seeded.every(route => route.places <= fieldSize / 2);
+}
+
 function getTournamentEditorQualificationGroups(tournament, candidates, referenceDate = currentDate, options = {}) {
     if (typeof hasCareerTourEntryOverride === 'function' && hasCareerTourEntryOverride(tournament)) return getCareerTourEntryGroups(tournament, candidates, referenceDate, options);
     if (!hasTournamentEditorQualification(tournament)) return [];
@@ -515,8 +521,12 @@ function getTournamentEditorQualificationGroups(tournament, candidates, referenc
             qualifier.editorQualifierResults.playerKeys.forEach(key => reservedKeys.add(key));
         }
     });
+    const routes = (rules.routes || []).filter(route => !options.automaticOnly || !['qualifier', 'tournament'].includes(route.source));
+    const indexedRoutes = routes.map((route, index) => ({ route, index }));
+    indexedRoutes.sort((first, second) => Number(second.route.seeded === true) - Number(first.route.seeded === true));
+    const groups = new Array(routes.length);
     const used = new Set();
-    return (rules.routes || []).filter(route => !options.automaticOnly || !['qualifier', 'tournament'].includes(route.source)).map((route, index) => {
+    for (const { route, index } of indexedRoutes) {
         let players = [], pending = false, confirmed = false, pool = [];
         if (route.source === 'tournament') {
             const result = getTournamentEditorResultSource(route, eligible, referenceDate);
@@ -526,8 +536,13 @@ function getTournamentEditorQualificationGroups(tournament, candidates, referenc
             const result = qualifier?.editorQualifierResults;
             confirmed = Boolean(qualifier?.completed && result?.year === referenceDate.getFullYear());
             pending = !confirmed;
-            const resultKeys = new Set(confirmed ? result.playerKeys : []);
-            players = eligible.filter(candidate => resultKeys.has(getTournamentEditorPlayerKey(candidate)));
+            if (confirmed && route.seeded === true) {
+                const byKey = new Map(eligible.map(candidate => [getTournamentEditorPlayerKey(candidate), candidate]));
+                players = result.playerKeys.map(key => byKey.get(key)).filter(Boolean);
+            } else {
+                const resultKeys = new Set(confirmed ? result.playerKeys : []);
+                players = eligible.filter(candidate => resultKeys.has(getTournamentEditorPlayerKey(candidate)));
+            }
             if (pending && qualifier) pool = getTournamentEditorQualificationGroups(qualifier, all, referenceDate)
                 .flatMap(group => group.players);
         } else {
@@ -542,36 +557,44 @@ function getTournamentEditorQualificationGroups(tournament, candidates, referenc
             } else players = route.source === 'tourRanking' ? getTournamentEditorCycleRankingPool(route, pool, referenceDate)
                 : getTournamentEditorRanking(pool, route.source === 'country' ? route.ranking || 'oom' : route.source);
         }
-        // Earlier routes take priority; ranking places roll down without duplicates.
+        // Claim the seeded route first while keeping the displayed route order.
         players = players.filter(candidate => !used.has(getTournamentEditorPlayerKey(candidate))).slice(0, route.places);
         players.forEach(candidate => used.add(getTournamentEditorPlayerKey(candidate)));
-        return { key: `editor-${index}`, source: route.source, qualifierKey: route.qualifierKey,
+        groups[index] = { key: `editor-${index}`, source: route.source, qualifierKey: route.qualifierKey,
             country: route.country, ranking: route.ranking, tourId: route.tourId, tournamentKey: route.tournamentKey,
-            places: route.places, players, pending, confirmed, eligible: pool };
-    });
+            places: route.places, players, pending, confirmed, eligible: pool,
+            ...(route.seeded === true ? { seeded: true } : {}) };
+    }
+    return groups;
+}
+
+function getTournamentEditorEntry(tournament, candidates, referenceDate = currentDate, options = {}) {
+    const groups = getTournamentEditorQualificationGroups(tournament, candidates, referenceDate, options);
+    const qualified = groups.flatMap(group => group.players);
+    const selected = typeof applyTournamentEditorInvitations === 'function'
+        ? applyTournamentEditorInvitations(tournament, qualified, candidates, referenceDate, options) : qualified;
+    const participants = selected.slice(0, tournament.editorStructure?.seededDraw?.entrants ?? selected.length);
+    return { participants, seeds: groups.find(group => group.seeded)?.players || [] };
 }
 
 function getTournamentEditorParticipants(tournament, candidates, referenceDate = currentDate, options = {}) {
-    const participants = getTournamentEditorQualificationGroups(tournament, candidates, referenceDate, options).flatMap(group => group.players);
-    const selected = typeof applyTournamentEditorInvitations === 'function'
-        ? applyTournamentEditorInvitations(tournament, participants, candidates, referenceDate, options) : participants;
-    return selected.slice(0, tournament.editorStructure?.seededDraw?.entrants ?? selected.length);
+    return getTournamentEditorEntry(tournament, candidates, referenceDate, options).participants;
 }
 
-function buildTournamentEditorSeededDraw(real, size, rules) {
-    const entrants = real.slice(0, rules.entrants);
-    const seeds = (rules.source === 'oom' ? getTournamentEditorRanking(entrants, 'oom') : entrants).slice(0, rules.seeds);
-    const remaining = entrants.filter(candidate => !seeds.includes(candidate));
+function buildTournamentEditorSeededDraw(entrants, size, seeds, splitOpening = false) {
+    const seedSet = new Set(seeds);
+    const remaining = entrants.filter(candidate => !seedSet.has(candidate));
     const randomOrder = values => typeof shuffle === 'function' ? shuffle(values) : values;
     const byes = size - entrants.length, pairs = [];
-    if (rules.splitOpening) {
-        const first = randomOrder(remaining.slice(0, rules.seeds));
-        const second = randomOrder(remaining.slice(rules.seeds));
+    if (splitOpening) {
+        const first = randomOrder(remaining.slice(0, seeds.length));
+        const second = randomOrder(remaining.slice(seeds.length));
         seeds.forEach(seed => pairs.push([seed, null]));
         first.forEach((candidate, index) => pairs.push([candidate, second[index]]));
     } else {
         const opponents = randomOrder(remaining);
         seeds.forEach((seed, index) => pairs.push([seed, index < byes ? null : opponents.shift()]));
+        for (let index = seeds.length; index < byes && opponents.length; index++) pairs.push([opponents.shift(), null]);
         while (opponents.length) pairs.push([opponents.shift(), opponents.shift()]);
     }
     const draw = Array.from({ length: size }, () => ({ name: '(BYE)', isBye: true, country: 'Brak', ovr: 0, overall: 0 }));
@@ -583,11 +606,16 @@ function buildTournamentEditorSeededDraw(real, size, rules) {
     });
     return draw;
 }
-function buildTournamentEditorDraw(tournament, participants) {
+function buildTournamentEditorDraw(tournament, participants, seeds = []) {
     const size = typeof getCareerTourFieldSize === 'function' ? getCareerTourFieldSize(tournament) : Number(tournament.editorFieldSize) || 32;
     const real = participants.filter(candidate => candidate && !candidate.isBye);
     const seeded = tournament.editorStructure?.seededDraw;
-    if (seeded && real.length >= seeded.entrants) return buildTournamentEditorSeededDraw(real, size, seeded);
+    if (seeds.length) return buildTournamentEditorSeededDraw(real, size, seeds);
+    if (seeded && real.length >= seeded.entrants) {
+        const entrants = real.slice(0, seeded.entrants);
+        const ranked = seeded.source === 'oom' ? getTournamentEditorRanking(entrants, 'oom') : entrants;
+        return buildTournamentEditorSeededDraw(entrants, size, ranked.slice(0, seeded.seeds), seeded.splitOpening);
+    }
     const manual = typeof applyEditorManualDraw === 'function' ? applyEditorManualDraw(tournament, real, size) : null;
     if (manual) return manual.map(candidate => candidate || { name: '(BYE)', isBye: true, country: 'Brak', ovr: 0, overall: 0 });
     const shuffled = typeof shuffle === 'function' ? shuffle([...real]) : [...real];

@@ -291,6 +291,7 @@ function showRoundResults() {
         }
 
         function showTournamentEnd() {
+            if (typeof seasonSpectatorRun !== 'undefined' && seasonSpectatorRun) return;
             if (typeof updateTournamentEntrySimulationButton === 'function') updateTournamentEntrySimulationButton('t-btn-sim-to-match-results', false);
             if (typeof updateTournamentFinanceResults === 'function') updateTournamentFinanceResults(activeTournament || tournamentFinanceResultsEvent);
             document.getElementById('t-tour-end-title').innerText = t('t-tour-end-title');

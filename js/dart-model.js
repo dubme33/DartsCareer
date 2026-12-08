@@ -93,7 +93,7 @@
         tapered: [[0, 1.2], [4, 2.25], [12, 2.6], [32, 3.35], [44, 3.5], [48, 2.8], [50, 2.4]]
     };
     const barrelNoseLength = 5;
-    const barrelNoses = Object.freeze(['profile', 'rounded', 'tapered', 'chamfered']);
+    const barrelNoses = Object.freeze(['profile', 'rounded', 'domed', 'tapered', 'ogive', 'chamfered']);
     const normalizeBarrelNose = value => barrelNoses.includes(value) ? value : 'profile';
     // One folded wing: x is distance from the spine, y runs towards the tail.
     const outlines = {
@@ -152,18 +152,29 @@
         if (!input || !['surface', 'grooves'].includes(input.mode) || !Array.isArray(input.sections)) return null;
         const sections = input.sections.slice(0, barrelPaintSectionCount)
             .filter(index => Number.isInteger(index) && index >= 0 && index < barrelPaintSectionCount);
-        return { mode: input.mode, sections: [...new Set(sections)].sort((a, b) => a - b) };
+        const paint = { mode: input.mode, sections: [...new Set(sections)].sort((a, b) => a - b) };
+        const colors = {};
+        for (const index of paint.sections) {
+            const color = input.colors?.[index];
+            if (typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)) colors[index] = color.toLowerCase();
+        }
+        if (Object.keys(colors).length) paint.colors = colors;
+        return paint;
     }
     function validBarrelPaint(input) {
         if (input === null) return true;
         const paint = normalizeBarrelPaint(input);
-        return paint !== null && Object.keys(input).length === 2
+        if (!paint || Object.keys(input).length !== (paint.colors ? 3 : 2)) return false;
+        return (!Object.hasOwn(input, 'colors') || (paint.colors && input.colors
+            && typeof input.colors === 'object' && !Array.isArray(input.colors)
+            && Object.keys(input.colors).length === Object.keys(paint.colors).length
+            && Object.entries(input.colors).every(([index, color]) => paint.colors[index] === color)))
             && input.sections.length === paint.sections.length
             && input.sections.every((index, i) => index === paint.sections[i]);
     }
-    function barrelPaintRanges(a) {
+    function barrelPaintRanges(a, sections = a.barrelPaint?.sections || []) {
         const ranges = [], span = (a.barrelLength - 9) / barrelPaintSectionCount;
-        for (const index of a.barrelPaint?.sections || []) {
+        for (const index of sections) {
             // Align with the grip sections and include the nose and shoulder at the ends.
             const start = index === 0 ? 0 : 5 + index * span;
             const end = index === barrelPaintSectionCount - 1 ? a.barrelLength : 5 + (index + 1) * span;
@@ -173,12 +184,24 @@
         }
         return ranges;
     }
-    function barrelPaintCovers(a, z, ranges) {
-        if (a.barrelPaint) return ranges.some(([start, end]) => z >= start && (z < end || z === end && end === a.barrelLength));
-        if (a.barrelAccentStyle === 'split') return z < a.barrelLength / 2;
-        if (a.barrelAccentStyle === 'bands') return (z > a.barrelLength * .18 && z < a.barrelLength * .3)
-            || (z > a.barrelLength * .68 && z < a.barrelLength * .8);
-        return true;
+    function barrelPaintBands(a) {
+        const byColor = new Map();
+        for (const index of a.barrelPaint?.sections || []) {
+            const color = a.barrelPaint.colors?.[index] ?? a.barrelAccentColor;
+            if (!byColor.has(color)) byColor.set(color, []);
+            byColor.get(color).push(index);
+        }
+        return [...byColor].flatMap(([color, sections]) =>
+            barrelPaintRanges(a, sections).map(([start, end]) => [start, end, color]));
+    }
+    function barrelPaintColorAt(a, z, bands) {
+        if (a.barrelPaint) {
+            return bands.find(([start, end]) => z >= start && (z < end || z === end && end === a.barrelLength))?.[2];
+        }
+        if (a.barrelAccentStyle === 'split' && z >= a.barrelLength / 2) return undefined;
+        if (a.barrelAccentStyle === 'bands' && !((z > a.barrelLength * .18 && z < a.barrelLength * .3)
+            || (z > a.barrelLength * .68 && z < a.barrelLength * .8))) return undefined;
+        return a.barrelAccentColor;
     }
     function normalizeGripRegions(input, barrelLength = 50) {
         if (!Array.isArray(input)) return null;
@@ -434,6 +457,11 @@
             const t = z / barrelNoseLength;
             let rise = t;
             if (nose === 'rounded') rise = Math.sqrt(t * (2 - t));
+            if (nose === 'domed') {
+                const dome = Math.min(1, z / Math.min(barrelNoseLength - 1, shoulder));
+                rise = Math.sqrt(dome * (2 - dome));
+            }
+            if (nose === 'ogive') rise = t * (1.55 - .55 * t);
             if (nose === 'chamfered') rise = Math.min(1, z / 1.3);
             const noseRadius = pointJoint + (shoulder - pointJoint) * rise;
             // Blend into the existing barrel profile over the last millimetre.
@@ -571,17 +599,18 @@
         const { width, height } = ctx.canvas;
         const pixels = ctx.createImageData(width, height), previousColumn = new Float32Array(height);
         const rgb = color => [1, 3, 5].map(index => parseInt(color.slice(index, index + 2), 16));
-        const base = rgb(a.barrelColor), accent = rgb(a.barrelAccentColor), ranges = barrelPaintRanges(a);
+        const base = rgb(a.barrelColor), bands = barrelPaintBands(a);
         const groovesOnly = (a.barrelPaint?.mode ?? a.barrelAccentStyle) === 'grooves';
         for (let x = 0; x < width; x++) {
             const z = from + (to - from) * (x + .5) / width;
-            const radius = barrelBodyRadiusAt(a, z), painted = barrelPaintCovers(a, z, ranges);
+            const radius = barrelBodyRadiusAt(a, z), paint = barrelPaintColorAt(a, z, bands);
+            const accent = paint ? rgb(paint) : base;
             let previousRow = 0;
             for (let y = 0; y < height; y++) {
                 const projected = ((y + .5) / height * 2 - 1) * halfHeight;
                 const angle = Math.asin(clamp(projected / radius, -1, 1));
                 const cut = gripCutAt(a, z, angle);
-                const amount = painted ? (groovesOnly ? clamp(cut / .27, 0, 1) : 1) : 0;
+                const amount = groovesOnly ? clamp(cut / .27, 0, 1) : 1;
                 const shade = clamp(.75 + .31 * Math.cos(angle + .42) - cut * .33
                     + (cut - previousColumn[y]) * .65 + (cut - previousRow) * .4, .52, 1.18);
                 const offset = (y * width + x) * 4;
@@ -884,7 +913,7 @@
         }
         function barrelGeometry(a) {
             const key = ['barrel', a.barrelShape, a.barrelNose, a.barrelLength, a.barrelDiameter, ...a.gripSections, JSON.stringify(a.gripRegions), a.rearGripPattern,
-                a.barrelColor, a.barrelAccentColor, a.barrelAccentStyle, a.barrelPaint?.mode, a.barrelPaint?.sections.join(','),
+                a.barrelColor, a.barrelAccentColor, a.barrelAccentStyle, JSON.stringify(a.barrelPaint),
                 JSON.stringify(a.barrelRecesses)].join(':');
             return asset(key, () => {
                 // Axially symmetric grips need fewer angular samples. At a 4.2 mm radius,
@@ -903,13 +932,15 @@
                     const angle = i / around * Math.PI * 2;
                     return { angle, x: Math.cos(angle), y: Math.sin(angle) };
                 });
-                const base = new THREE.Color(a.barrelColor), accent = new THREE.Color(a.barrelAccentColor), color = new THREE.Color();
-                const paintRanges = barrelPaintRanges(a);
+                const base = new THREE.Color(a.barrelColor), accent = new THREE.Color(), color = new THREE.Color();
+                const paintBands = barrelPaintBands(a);
                 const groovesOnly = (a.barrelPaint?.mode ?? a.barrelAccentStyle) === 'grooves';
                 for (let j = 0; j <= along; j++) {
                     const z = j * a.barrelLength / along;
                     const radius = barrelBodyRadiusAt(a, z);
-                    const painted = barrelPaintCovers(a, z, paintRanges);
+                    const paintColor = barrelPaintColorAt(a, z, paintBands);
+                    if (paintColor) accent.set(paintColor);
+                    else accent.copy(base);
                     for (let i = 0; i <= around; i++) {
                         const { angle, x, y } = directions[i];
                         const cut = gripCutAt(a, z, angle);
@@ -917,7 +948,7 @@
                         vertices[vertex] = x * r * scale;
                         vertices[vertex + 1] = y * r * scale;
                         vertices[vertex + 2] = z * scale;
-                        const amount = painted ? (groovesOnly ? clamp(cut / .27, 0, 1) : 1) : 0;
+                        const amount = groovesOnly ? clamp(cut / .27, 0, 1) : 1;
                         color.copy(base).lerp(accent, amount);
                         colors[vertex] = color.r;
                         colors[vertex + 1] = color.g;
@@ -1124,9 +1155,11 @@
                     const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 4;
                     if (source && !artworkCache.get(source)?.image) {
                         loadFlightArtwork(source).then(image => {
-                            if (image && cache.get(mapKey)?.resource === texture) {
+                            const entry = cache.get(mapKey);
+                            if (image && entry?.resource === texture) {
                                 drawFlight(context, a, 256, source, image);
                                 texture.needsUpdate = true;
+                                if (entry.refs > 0) options.onArtworkReady?.();
                             }
                         });
                     }
@@ -1174,14 +1207,14 @@
             for (let i = 0; i < 4; i++) {
                 // Looking between wings i and i+1, the back cap of i is on the
                 // left and the front cap of i+1 is on the right.
-                const paints = a.flightArtworkFaces ? [
-                    flightPaint(getFlightArtworkFace(a, 2 * i)),
-                    flightPaint(getFlightArtworkFace(a, (2 * i + 7) % flightArtworkFaceCount)),
-                    sharedFlightPaint
-                ] : sharedFlightPaint;
+                const backArtwork = getFlightArtworkFace(a, 2 * i);
+                const frontArtwork = getFlightArtworkFace(a, (2 * i + 7) % flightArtworkFaceCount);
+                const paints = a.flightArtworkFaces
+                    ? [flightPaint(backArtwork), flightPaint(frontArtwork), sharedFlightPaint]
+                    : sharedFlightPaint;
                 const fin = mesh(wing, paints, d.flightStart);
                 fin.rotation.z = i * Math.PI / 2; fin.name = 'flight-wing'; fin.castShadow = !clear;
-                if (profile.rim) {
+                if (profile.rim && !backArtwork && !frontArtwork) {
                     const edge = asset(`flight-edge:${wingKey}`, () => new THREE.EdgesGeometry(wing, 35));
                     const edgePaint = asset(`flight-edge-paint:${a.flightSystem}:${a.flightColor}`, () => new THREE.LineBasicMaterial({
                         color: clear ? a.flightColor : new THREE.Color(a.flightColor).lerp(new THREE.Color('#a9bac5'), .35),
@@ -1231,7 +1264,7 @@
         barrelLengthRange, normalizeBarrelLength, barrelNoses, normalizeBarrelNose,
         tipLengthRange, normalizeTipLength, tipStylesWithFullGrip, tipFinishes, normalizeTipFinish, tipJoints, normalizeTipJoint,
         barrelPaintSectionCount, normalizeBarrelPaint, validBarrelPaint,
-        barrelPaintRanges, normalizeRearGripPattern, barrelRecessLimits, normalizeBarrelRecesses, validBarrelRecesses, rescaleBarrelRecesses, barrelBodyRadiusAt,
+        barrelPaintRanges, barrelPaintBands, normalizeRearGripPattern, barrelRecessLimits, normalizeBarrelRecesses, validBarrelRecesses, rescaleBarrelRecesses, barrelBodyRadiusAt,
         referenceGripPatterns, hasReferenceGrip, drawBarrelGripSurface,
         shaftInscriptionLimit, shaftInscriptionFontSize, normalizeShaftInscription, shaftInscriptionLayout, clearShaftOpacity, hasClearSeparateShaft,
         measureShaftInscription, integratedPartColorFields, normalizeIntegratedPartColor,

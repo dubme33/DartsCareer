@@ -33,30 +33,36 @@
         return field.sector === expected.sector && field.mult === expected.mult;
     }
     let cachedDarts = [], cachedPositions = [], cachedPresentations = [];
+    function separateDisplayDart(data, point, pose, previous, physics) {
+        const separated = physics.prepareSeparation(previous);
+        if (separated(point, pose)) return { point, pose };
+        const expected = physics.field(data);
+        const nearest = previous.reduce((best, dart) => Math.hypot(dart.x - point.x, dart.y - point.y) < Math.hypot(best.x - point.x, best.y - point.y) ? dart : best, previous[0]);
+        const away = Math.atan2(point.y - nearest.y, point.x - nearest.x) + previous.length * .37;
+        const directions = [0, .45, -.45, .9, -.9, 1.4, -1.4, 2, -2, Math.PI]
+            .map(offset => ({ cos: Math.cos(away + offset), sin: Math.sin(away + offset) }));
+        const maxTilt = Number.isFinite(data.dartStyle?.dartEntryAngle) && data.dartStyle.dartEntryAngle >= -10 && data.dartStyle.dartEntryAngle <= 45 ? .7 : -.17;
+        for (const distance of [0, .9, 1.8, 2.7, 4.5, 7, 12, 18, 26, 36, 48]) {
+            const candidates = directions.map(({ cos, sin }) => ({ cos, sin,
+                point: { x: point.x + cos * distance, y: point.y + sin * distance } }))
+                .filter(candidate => sameField(candidate.point, expected, physics));
+            for (const spread of [0, .18, .32, .46, .62, .8]) for (const candidate of candidates) {
+                const adjusted = { x: Math.max(-1, Math.min(maxTilt, pose.x + candidate.sin * spread)),
+                    y: Math.max(-.85, Math.min(.85, pose.y + candidate.cos * spread)), z: pose.z };
+                if (separated(candidate.point, adjusted)) return { point: candidate.point, pose: adjusted };
+            }
+        }
+        return { point, pose };
+    }
+
     function presentDarts(darts) {
         const positions = darts.map(data => [data.x, data.y, data.dartPose?.x, data.dartPose?.y, data.dartPose?.z, data.dartStyle?.dartEntryAngle].join(','));
         if (darts.length === cachedDarts.length && darts.every((data, index) => data === cachedDarts[index] && positions[index] === cachedPositions[index])) return cachedPresentations;
         const previous = [], physics = root.dartPhysics;
         const presentations = darts.map(data => {
             const point = toDisplayPoint(data), pose = data.dartPose || physics?.basePose(data);
-            let presentation = { point, pose };
-            if (!data.robinHood && physics && !physics.separated(point, pose, previous)) {
-                const expected = physics.field(data);
-                const nearest = previous.reduce((best, dart) => Math.hypot(dart.x - point.x, dart.y - point.y) < Math.hypot(best.x - point.x, best.y - point.y) ? dart : best, previous[0]);
-                const away = Math.atan2(point.y - nearest.y, point.x - nearest.x) + previous.length * .37;
-                search: for (const distance of [0, .9, 1.8, 2.7, 4.5, 7, 12, 18, 26, 36, 48]) {
-                    for (const spread of [0, .18, .32, .46, .62, .8]) for (const offset of [0, .45, -.45, .9, -.9, 1.4, -1.4, 2, -2, Math.PI]) {
-                        const angle = away + offset;
-                        const candidate = { x: point.x + Math.cos(angle) * distance, y: point.y + Math.sin(angle) * distance };
-                        if (!sameField(candidate, expected, physics)) continue;
-                        const maxTilt = Number.isFinite(data.dartStyle?.dartEntryAngle) && data.dartStyle.dartEntryAngle >= -10 && data.dartStyle.dartEntryAngle <= 45 ? .7 : -.17;
-                        const adjusted = { x: Math.max(-1, Math.min(maxTilt, pose.x + Math.sin(angle) * spread)),
-                            y: Math.max(-.85, Math.min(.85, pose.y + Math.cos(angle) * spread)), z: pose.z };
-                        if (!physics.separated(candidate, adjusted, previous)) continue;
-                        presentation = { point: candidate, pose: adjusted }; break search;
-                    }
-                }
-            }
+            const presentation = !data.robinHood && physics && previous.length
+                ? separateDisplayDart(data, point, pose, previous, physics) : { point, pose };
             // Only the view receives these corrections. The stored hit and pose are untouched.
             if (!data.robinHood) previous.push({ ...presentation.point, dartPose: presentation.pose });
             return presentation;

@@ -349,7 +349,7 @@ function getPlayerEditorRosterPlayers() {
     const roster = typeof pdcPlayers !== 'undefined' && Array.isArray(pdcPlayers)
         ? pdcPlayers.filter(candidate => candidate && !candidate.isBye && !isPlayerEditorDeleted(candidate))
         : [];
-    if (typeof player !== 'undefined' && player?.name && !roster.some(candidate => candidate === player || (candidate.id && candidate.id === player.id))) {
+    if (typeof player !== 'undefined' && player?.name && !player.isBye && !roster.some(candidate => candidate === player || (candidate.id && candidate.id === player.id))) {
         roster.push(player);
     }
     return roster;

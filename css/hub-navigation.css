@@ -207,6 +207,18 @@
     display: none !important;
 }
 
+#screen-hub:not([data-season-spectator="true"]) .season-spectator-only,
+#screen-hub[data-season-spectator="true"] :is(.hub-header, #hub-player-events, #hub-now-panel, #t-sim, #t-tile-tour, #t-btn-sim-to-match-hub, #tournament-travel-summary, #tournament-travel-button),
+#screen-hub[data-season-spectator="true"] #hub-menu-grid > [data-hub-category]:not([data-season-spectator-tile]),
+#screen-hub [data-hub-tab][hidden],
+[data-season-spectator-pause][hidden] {
+    display: none !important;
+}
+
+.season-spectator-controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.season-spectator-controls .action-btn { width: auto; margin: 0; }
+#season-spectator-status:empty { display: none; }
+
 #screen-hub .hub-more-heading {
     grid-column: 1 / -1;
     margin: 8px 0 0;

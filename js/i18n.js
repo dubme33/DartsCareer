@@ -2239,6 +2239,7 @@ const translations = {
             if(typeof refreshCareerTravelTranslations === 'function') refreshCareerTravelTranslations();
             if(typeof refreshLocalDartsTranslations === 'function') refreshLocalDartsTranslations();
             if(typeof refreshSpectatorExhibitionTranslations === 'function') refreshSpectatorExhibitionTranslations();
+            if(typeof refreshSeasonSpectatorUI === 'function') refreshSeasonSpectatorUI();
             if(typeof refreshPracticeTranslations === 'function') refreshPracticeTranslations();
             if(typeof refreshCareerSlotsTranslations === 'function') refreshCareerSlotsTranslations();
             if(typeof refreshWorldNewsTranslations === 'function') refreshWorldNewsTranslations();

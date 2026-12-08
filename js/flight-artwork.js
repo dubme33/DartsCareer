@@ -185,7 +185,7 @@
                     </select></label>
                     ${[['zoom',25,300,100,t.zoom],['x',-100,100,0,t.horizontal],['y',-100,100,0,t.vertical]].map(([key,min,max,value,label])=>`<label>${label} <output data-art-output="${key}">${value}</output><input type="range" data-art-option="${key}" min="${min}" max="${max}" value="${value}"></label>`).join('')}
                     <button type="button" data-art-rotate>${t.rotate}</button>
-                    <label class="flight-artwork-guide"><input type="checkbox" data-art-guides checked>${t.guides}</label>
+                    <label class="flight-artwork-guide"><input type="checkbox" data-art-guides>${t.guides}</label>
                 </div>
             </div>${controlsMarkup(shape)}
             <div class="flight-artwork-footer"><button type="button" data-art-cancel>${t.cancel}</button><button type="button" data-art-apply>${t.apply}</button></div>`;
