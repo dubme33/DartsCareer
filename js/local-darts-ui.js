@@ -92,6 +92,16 @@ async function localDartsArtwork(side,file){
   Object.assign(draft.appearance,artwork);draft.kit='custom';return true;
  }catch(_){alert(trAiDartEditor('artworkError'));return false;}finally{localDartsPendingArt--;renderLocalDarts();}
 }
+function fillLocalDartsArtwork(side) {
+ const draft=localDartsDrafts?.[side];
+ if (!draft || localDartsView!=='setup') return false;
+ const artwork=flightArtworkEditor.fillRemaining(draft.appearance);
+ if (!artwork) return false;
+ Object.assign(draft.appearance,artwork);
+ draft.kit='custom';
+ renderLocalDarts();
+ return true;
+}
 function localDartsEditor(side){
  const a=localDartsDrafts[side].appearance,esc=escapeHtml,index=Math.max(0,['pl','en','de','nl'].indexOf(currentLang));
  const control=field=>{
@@ -130,7 +140,7 @@ function localDartsEditor(side){
        ${group.title === 'barrel' ? dartPaintEditor.markup(scope, a.barrelPaint, a.barrelAccentColor, `value => localDartsEdit(${side}, 'barrelPaint', value)`)
         + dartRecessEditor.markup(scope, a, `(value, redraw) => localDartsEdit(${side}, 'barrelRecesses', value, redraw)`)
         + dartGripEditor.markup(scope, a) : ''}</fieldset>`).join('');
- return`<details class="local-kit-editor" data-local-editor="${side}"><summary>${esc(trLocal('customize'))}</summary>${groups}<div class="lw-fields">${control('dartEntryAngle')}<label>${esc(trAiDartEditor('artwork'))}<input type="file" data-local-art="${side}" accept="image/png,image/jpeg,image/webp" ${localDartsPendingArt?'disabled':''}></label></div><button type="button" data-local-remove-art="${side}" ${a.flightArtwork||a.flightArtworkFaces?'':'disabled'}>${esc(trAiDartEditor('removeArtwork'))}</button>${flightArtworkEditor.controlsMarkup(a.flightShape)}</details>`;
+ return`<details class="local-kit-editor" data-local-editor="${side}"><summary>${esc(trLocal('customize'))}</summary>${groups}<div class="lw-fields">${control('dartEntryAngle')}<label>${esc(trAiDartEditor('artwork'))}<input type="file" data-local-art="${side}" accept="image/png,image/jpeg,image/webp" ${localDartsPendingArt?'disabled':''}></label></div><button type="button" data-local-remove-art="${side}" ${a.flightArtwork||a.flightArtworkFaces?'':'disabled'}>${esc(trAiDartEditor('removeArtwork'))}</button>${flightArtworkEditor.controlsMarkup(a.flightShape,a,`fillLocalDartsArtwork(${side})`)}</details>`;
 }
 function startLocalDartsMatch(){
  if(localDartsView!=='setup'||localDartsBlocked()||localDartsPendingArt||!localDartsDrafts)return false;

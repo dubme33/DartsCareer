@@ -213,7 +213,7 @@ function refreshAiDartEditorPreview() {
     document.getElementById('ai-dart-editor-artwork-remove').disabled = !aiDartEditorPending.flightArtwork && !aiDartEditorPending.flightArtworkFaces;
     const templateTools = document.getElementById('ai-dart-template-tools');
     if (templateTools && typeof flightArtworkEditor !== 'undefined')
-        templateTools.innerHTML = flightArtworkEditor.controlsMarkup(aiDartEditorPending.flightShape);
+        templateTools.innerHTML = flightArtworkEditor.controlsMarkup(appearance.flightShape, appearance, 'fillAiDartArtwork()');
     if (typeof dartPreview !== 'undefined' && host.getClientRects().length)
         dartPreview.mount(host, appearance, trAiDartEditor('preview'));
 }
@@ -310,16 +310,23 @@ async function uploadAiDartArtwork(event) {
         const isCurrent = () => generation === aiDartEditorGeneration;
         const artwork = await flightArtworkEditor.importFile(file, aiDartEditorPending, isCurrent);
         if (!artwork || !isCurrent()) return false;
-        Object.assign(aiDartEditorPending, artwork);
-        aiDartEditorChanged = true;
-        aiDartEditorReset = false;
-        refreshAiDartEditorPreview();
-        setAiDartEditorStatus(trAiDartEditor('artworkReady'));
-        return true;
+        return applyAiDartArtwork(artwork);
     } catch (_) {
         if (generation === aiDartEditorGeneration) setAiDartEditorStatus(trAiDartEditor('artworkError'), true);
         return false;
     }
+}
+function applyAiDartArtwork(artwork) {
+    Object.assign(aiDartEditorPending, artwork);
+    aiDartEditorChanged = true;
+    aiDartEditorReset = false;
+    refreshAiDartEditorPreview();
+    setAiDartEditorStatus(trAiDartEditor('artworkReady'));
+    return true;
+}
+function fillAiDartArtwork() {
+    const artwork = flightArtworkEditor.fillRemaining(aiDartEditorPending);
+    return artwork ? applyAiDartArtwork(artwork) : false;
 }
 function removeAiDartArtwork() {
     if (!aiDartEditorPending?.flightArtwork && !aiDartEditorPending?.flightArtworkFaces) return false;

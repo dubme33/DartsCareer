@@ -910,18 +910,28 @@
         try {
             const artwork = await root.flightArtworkEditor.importFile(file, getDartLoadoutForPlayer(owner), () => player === owner);
             if (!artwork || player !== owner) return false;
-            const state = normalizeDartCustomization(owner);
-            Object.assign(state, artwork);
-            state.flightArtworkName = String(file.name || '').slice(0, 60);
-            if (typeof saveGame === 'function') saveGame(true);
-            if (typeof showShopScreen === 'function') showShopScreen();
-            else refreshPreview();
-            notifyChange('flightArtwork');
-            return true;
+            return applyCareerFlightArtwork(normalizeDartCustomization(owner), artwork, String(file.name || '').slice(0, 60));
         } catch (_error) {
             if (typeof alert === 'function') alert(tr('artworkInvalid'));
             return false;
         }
+    }
+
+    function applyCareerFlightArtwork(state, artwork, name) {
+        Object.assign(state, artwork);
+        state.flightArtworkName = name;
+        if (typeof saveGame === 'function') saveGame(true);
+        if (typeof showShopScreen === 'function') showShopScreen();
+        else refreshPreview();
+        notifyChange('flightArtwork');
+        return true;
+    }
+
+    function fillDartFlightArtwork() {
+        if (typeof player === 'undefined') return false;
+        const state = normalizeDartCustomization(player);
+        const artwork = root.flightArtworkEditor.fillRemaining(state);
+        return artwork ? applyCareerFlightArtwork(state, artwork, state.flightArtworkName) : false;
     }
 
     function removeDartFlightArtwork() {
@@ -1639,7 +1649,7 @@
                 <label class="dart-artwork-upload">${escapeHtml(tr(artworkThumbnail ? 'artworkChange' : 'artworkAdd'))}
                     <input type="file" accept="image/png,image/jpeg,image/webp" onchange="uploadDartFlightArtwork(this)"/></label>
                 ${artworkThumbnail ? `<button type="button" onclick="removeDartFlightArtwork()">${escapeHtml(tr('artworkRemove'))}</button>` : ''}
-                ${root.flightArtworkEditor ? root.flightArtworkEditor.controlsMarkup(state.selected.flightShape) : ''}
+                ${root.flightArtworkEditor ? root.flightArtworkEditor.controlsMarkup(state.selected.flightShape, state, 'fillDartFlightArtwork()') : ''}
                 </div></section>`;
             categories.forEach(category => {
                 html += `<section class="dart-customizer-category" data-dart-category="${category}"><h5>${escapeHtml(tr(category))}</h5>`;
@@ -1744,6 +1754,7 @@
     root.setDartShaftInscription = setDartShaftInscription;
     root.setDartGripSection = (index, id, control = null) => setDartGripZone(index, id, control);
     root.uploadDartFlightArtwork = uploadDartFlightArtwork;
+    root.fillDartFlightArtwork = fillDartFlightArtwork;
     root.removeDartFlightArtwork = removeDartFlightArtwork;
     if (typeof root.addEventListener === 'function') root.addEventListener('dart-flight-artwork-ready', () => {
         if (typeof document !== 'undefined' && document.getElementById('dart-kit-preview')) { refreshKitSlotPanel(); refreshPreview(); }

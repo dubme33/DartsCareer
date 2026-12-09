@@ -178,7 +178,7 @@
                 <div class="cl-item">
                     <span class="cl-tag fix">Dart Artwork</span>
                     <span class="cl-title">Flight Artwork in Previews and Matches</span>
-                    <p class="cl-desc">The 3D preview turns to the wing pair you just printed, including on moulded systems. Artwork stays on the assigned surfaces, the fitting outline is optional, and printed wings have no decorative edge. Saved images refresh the preview and match board as they load.</p>
+                    <p class="cl-desc">Repeat a design across all four folds or print each surface individually. Fill unprinted surfaces on saved designs without importing the image again. The 3D preview shows the selected wing pair, including on moulded systems, and saved artwork appears on the match board.</p>
                 </div>
                 <div class="cl-item">
                     <span class="cl-tag feature">Dart Customisation</span>
@@ -4802,13 +4802,13 @@
     <script src="js/match/turns.js?v=1.5.4&knockouts=1&robin-hood=1&ws-local=1&traits=1&mental=1&cover=1&grouping=3&visit-sim=1&checkout-tactics=2&bull-aim=1&bounce-outs=1&favorite-doubles=1&match-report=1&board-3d=5&tv-director=1&impact-ui=1&impact-continuation=1&double-training=1&peak-averages=1&match-incidents=1&bull-order=1&double-double=2&average-tail=2&ai-checkouts=1&amateur-performance=1&practice-thumbnails=1&spectator-exhibition=1"></script>
     <script src="js/dart-model.js?v=1.5.4&darts=5&match-detail=1&dart-editor-options=1&fine-grip-artwork-caller=1&points-pixel=1&barrel-width=1&free-grip=1&barrel-paint=1&point-editor=1&shaft-inscription=1&barrel-recess=1&rear-grip=1&reference-grips=1&tip-finish=1&clear-shaft=1&barrel-length=1&barrel-nose=1&kite-flight=1&integrated-colors=1&wide-bomb-barrel=1&flight-artwork-faces=1&moulded-systems=1&cup-lock=1&tip-joint=1&flight-artwork-render=1&dart-finishing=1"></script>
     <script src="js/dart-preview.js?v=1.5.4&darts=1&flight-artwork-render=1&dart-finishing=1"></script>
-    <script src="js/flight-artwork.js?v=1.5.4&fine-grip-artwork-caller=1&template-help=1&flight-artwork-faces=1&dart-finishing=1"></script>
+    <script src="js/flight-artwork.js?v=1.5.4&fine-grip-artwork-caller=1&template-help=1&flight-artwork-faces=1&dart-finishing=1&whole-flight=1"></script>
 
     <script src="js/grip-region-editor.js?v=1.5.4&free-grip=1&local-world=1"></script>
     <script src="js/barrel-recess-editor.js?v=1.5.4&barrel-recess=1"></script>
     <script src="js/dart-paint-editor.js?v=1.5.4&barrel-paint=1&dart-finishing=1"></script>
-    <script src="js/dart-customization.js?v=1.5.4&dart-customization=7&dart-editor-options=1&custom-colors=1&country-darts-fix=1&fine-grip-artwork-caller=1&points-pixel=1&barrel-width=1&free-grip=1&kit-slots=1&practice-thumbnails=1&local-world=1&barrel-paint=1&point-editor=1&shaft-inscription=1&barrel-recess=1&rear-grip=1&reference-grips=1&tip-finish=1&clear-shaft=1&barrel-length=1&barrel-nose=1&integrated-colors=1&wide-bomb-barrel=1&flight-artwork-faces=1&moulded-systems=1&cup-lock=1&tip-joint=1&dart-finishing=1"></script>
-    <script src="js/ai-dart-editor.js?v=1.5.4&ai-darts=1&dart-editor-options=1&fine-grip-artwork-caller=1&barrel-width=1&free-grip=1&barrel-paint=1&point-editor=1&shaft-inscription=1&barrel-recess=1&rear-grip=1&tip-finish=1&barrel-length=1&barrel-nose=1&integrated-colors=1&flight-artwork-faces=1&cup-lock=1&tip-joint=1&flight-artwork-render=1"></script>
+    <script src="js/dart-customization.js?v=1.5.4&dart-customization=7&dart-editor-options=1&custom-colors=1&country-darts-fix=1&fine-grip-artwork-caller=1&points-pixel=1&barrel-width=1&free-grip=1&kit-slots=1&practice-thumbnails=1&local-world=1&barrel-paint=1&point-editor=1&shaft-inscription=1&barrel-recess=1&rear-grip=1&reference-grips=1&tip-finish=1&clear-shaft=1&barrel-length=1&barrel-nose=1&integrated-colors=1&wide-bomb-barrel=1&flight-artwork-faces=1&moulded-systems=1&cup-lock=1&tip-joint=1&dart-finishing=1&whole-flight=1"></script>
+    <script src="js/ai-dart-editor.js?v=1.5.4&ai-darts=1&dart-editor-options=1&fine-grip-artwork-caller=1&barrel-width=1&free-grip=1&barrel-paint=1&point-editor=1&shaft-inscription=1&barrel-recess=1&rear-grip=1&tip-finish=1&barrel-length=1&barrel-nose=1&integrated-colors=1&flight-artwork-faces=1&cup-lock=1&tip-joint=1&flight-artwork-render=1&whole-flight=1"></script>
     <script src="js/ai-dart-pack.js?v=1.5.4&ai-darts=1&dart-editor-options=1&country-darts-fix=1"></script>
     <script src="js/match/board-layout.js?v=1.5.4&robin-hood=1&narrow-rings=2&bull=2&dart-editor-options=1&faster-simulation=1"></script>
     <script src="js/match/board-skin.js?v=1.5.4&mod-board=1&narrow-rings=1&winmau-wires=2"></script>
@@ -4878,7 +4878,7 @@
     <script src="js/career-travel.js?v=1.5.4&local-world=1"></script>
     <script src="js/career-travel-ui.js?v=1.5.4&local-world=1"></script>
     <script src="js/local-darts.js?v=1.5.4&local-world=1"></script>
-    <script src="js/local-darts-ui.js?v=1.5.4&local-world=1&barrel-paint=1&point-editor=1&shaft-inscription=1&barrel-recess=1&rear-grip=1&tip-finish=1&barrel-length=1&barrel-nose=1&integrated-colors=1&flight-artwork-faces=1&cup-lock=1&tip-joint=1"></script>
+    <script src="js/local-darts-ui.js?v=1.5.4&local-world=1&barrel-paint=1&point-editor=1&shaft-inscription=1&barrel-recess=1&rear-grip=1&tip-finish=1&barrel-length=1&barrel-nose=1&integrated-colors=1&flight-artwork-faces=1&cup-lock=1&tip-joint=1&whole-flight=1"></script>
     <script src="js/career-card.js?v=1.5.4&career-card=1"></script>
     <script src="js/career-card-ui.js?v=1.5.4&career-card=1&flight-artwork-faces=1"></script>
     <script src="js/uk-open-draw.js?v=1.5.4&uk-draw=1&uk-open-final=1"></script>
