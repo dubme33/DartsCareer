@@ -43,19 +43,23 @@
         pl: { placement: 'Nałóż grafikę na', all: 'Ten sam obraz na wszystkich 8 powierzchniach',
             spanAll: 'Wszystkie 4 pary skrzydełek przez zagięcie', span: 'Jedna para skrzydełek przez zagięcie',
             single: 'Jedną powierzchnię', pair: 'Para skrzydełek', face: 'Powierzchnia', left: 'Lewa', right: 'Prawa',
-            fill: 'Uzupełnij puste powierzchnie grafiką' },
+            fill: 'Uzupełnij puste powierzchnie grafiką', folds: 'Osobna grafika na każde zagięcie',
+            foldImage: 'Plik dla tego zagięcia', saved: 'Zapisana grafika', empty: 'Brak grafiki', invalid: 'Nie udało się wczytać obrazu.' },
         en: { placement: 'Apply artwork to', all: 'Same image on all 8 surfaces',
             spanAll: 'Across all 4 folds', span: 'Across one fold only',
             single: 'One surface', pair: 'Wing pair', face: 'Surface', left: 'Left', right: 'Right',
-            fill: 'Fill unprinted surfaces' },
+            fill: 'Fill unprinted surfaces', folds: 'Different artwork on each fold',
+            foldImage: 'Image for this fold', saved: 'Saved artwork', empty: 'No artwork', invalid: 'Could not load the image.' },
         de: { placement: 'Motiv auftragen auf', all: 'Gleiches Motiv auf allen 8 Flächen',
             spanAll: 'Über alle 4 Falze', span: 'Nur über einen Falz',
             single: 'Eine Fläche', pair: 'Flügelpaar', face: 'Fläche', left: 'Links', right: 'Rechts',
-            fill: 'Unbedruckte Flächen füllen' },
+            fill: 'Unbedruckte Flächen füllen', folds: 'Eigenes Motiv für jeden Falz',
+            foldImage: 'Bild für diesen Falz', saved: 'Gespeichertes Motiv', empty: 'Kein Motiv', invalid: 'Das Bild konnte nicht geladen werden.' },
         nl: { placement: 'Afbeelding toepassen op', all: 'Dezelfde afbeelding op alle 8 vlakken',
             spanAll: 'Over alle 4 vouwen', span: 'Over één vouw',
             single: 'Eén vlak', pair: 'Vleugelpaar', face: 'Vlak', left: 'Links', right: 'Rechts',
-            fill: 'Onbedrukte vlakken vullen' }
+            fill: 'Onbedrukte vlakken vullen', folds: 'Een eigen afbeelding per vouw',
+            foldImage: 'Afbeelding voor deze vouw', saved: 'Opgeslagen afbeelding', empty: 'Geen afbeelding', invalid: 'De afbeelding kon niet worden geladen.' }
     };
     const language = () => typeof currentLang === 'string' ? currentLang : 'en';
     const text = () => copy[language()] || copy.en;
@@ -152,11 +156,10 @@
         return artwork;
     }
 
-    async function importFile(file, appearance, isCurrent = () => true) {
+    async function loadArtworkFile(file) {
         if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
             throw new Error('Invalid artwork file');
         }
-        const importId = ++flightArtworkImportId;
         const url = URL.createObjectURL(file);
         try {
             const image = await new Promise((resolve, reject) => {
@@ -165,14 +168,20 @@
                 loaded.onerror = reject;
                 loaded.src = url;
             });
-            if (importId !== flightArtworkImportId || !isCurrent()) return null;
             if (!image.naturalWidth || !image.naturalHeight || image.naturalWidth > 8192 || image.naturalHeight > 8192) {
                 throw new Error('Invalid artwork dimensions');
             }
-            return await open(image, { shape: appearance.flightShape, filename: file.name, appearance });
+            return image;
         } finally {
             URL.revokeObjectURL(url);
         }
+    }
+
+    async function importFile(file, appearance, isCurrent = () => true) {
+        const importId = ++flightArtworkImportId;
+        const image = await loadArtworkFile(file);
+        if (importId !== flightArtworkImportId || !isCurrent()) return null;
+        return open(image, { shape: appearance.flightShape, filename: file.name, appearance });
     }
 
     function open(image,{shape='standard',filename='',appearance={}}={}) {
@@ -180,13 +189,13 @@
         const t=text(),dialog=document.createElement('dialog');dialog.className='flight-artwork-dialog';
         const p = placementCopy[language()] || placementCopy.en;
         dialog.setAttribute('aria-labelledby','flight-artwork-title');
-        dialog.innerHTML=`<h3 id="flight-artwork-title">${t.title}</h3><p>${p.hint}</p>
+        dialog.innerHTML=`<h3 id="flight-artwork-title">${t.title}</h3><p>${t.hint}</p>
             <div class="flight-artwork-layout">
                 <canvas width="360" height="360" aria-label="${t.title}"></canvas>
                 <div class="flight-artwork-controls">
                     <label>${p.placement}<select data-art-option="placement">
                         <option value="all">${p.all}</option><option value="spanAll">${p.spanAll}</option>
-                        <option value="span">${p.span}</option><option value="single">${p.single}</option>
+                        <option value="folds">${p.folds}</option><option value="span">${p.span}</option><option value="single">${p.single}</option>
                     </select></label>
                     <div class="flight-artwork-pair-controls" data-art-pair-controls hidden>
                         <label>${p.pair}<select data-art-option="pair">${[0,1,2,3].map(index => `<option value="${index}">${index+1}</option>`).join('')}</select></label>
@@ -194,6 +203,10 @@
                             <option value="left">${p.left}</option><option value="right">${p.right}</option>
                         </select></label>
                     </div>
+                    <label data-art-fold-upload hidden>${p.foldImage}
+                        <input type="file" data-art-fold-file accept="image/png,image/jpeg,image/webp">
+                        <small data-art-fold-status aria-live="polite"></small>
+                    </label>
                     <label>${t.fit}<select data-art-option="fit">
                         <option value="contain">${t.contain}</option><option value="cover">${t.cover}</option>
                         <option value="template">${t.template}</option>
@@ -209,23 +222,32 @@
         const sources=Array.from({ length:root.dartModel.flightArtworkFaceCount }, (_,index) => root.dartModel.getFlightArtworkFace(base,index));
         const options={placement:'all', pair:0, side:'left', fit:/flight-template/i.test(filename)?'template':'contain',
             zoom:100,x:0,y:0,rotation:0};
+        const folds = new Map(), pendingFolds = new Map(), failedFolds = new Set();
+        const rotate = dialog.querySelector('[data-art-rotate]'), apply = dialog.querySelector('[data-art-apply]');
+        const foldFile = dialog.querySelector('[data-art-fold-file]');
+        const ranges = [...dialog.querySelectorAll('input[type="range"][data-art-option]')];
         const fit=dialog.querySelector('[data-art-option="fit"]');
         const guides=dialog.querySelector('[data-art-guides]');
         const preview=dialog.querySelector('canvas'),ctx=preview.getContext('2d');
         const texture=document.createElement('canvas');texture.width=texture.height=256;
         const textureContext=texture.getContext('2d');
         const sides=['left','right'];
+        let settled = false;
+        const isByFold = () => options.placement === 'folds';
+        const editing = () => isByFold() ? folds.get(options.pair) : options;
+        const newFold = (image, name) => ({image, name, placement:'span', fit:'contain', zoom:100, x:0, y:0, rotation:0});
         const redraw=()=>{
             ctx.clearRect(0,0,360,360);ctx.fillStyle='#132a45';ctx.fillRect(0,0,360,360);
+            const settings = editing(), artwork = isByFold() ? settings?.image : image;
             for(const [index,side] of sides.entries()){
-                const applies=options.placement!=='single'||side===options.side;
+                const applies=artwork&&(options.placement!=='single'||side===options.side);
                 const source=sources[2*options.pair+index];
                 ctx.save();ctx.translate(180,22);ctx.scale(index ? 1 : -1,1);
                 ctx.scale(132/256,316/256);
                 trace(ctx,shape,256);ctx.clip();
                 if(applies){
                     ctx.fillStyle=base.flightColor;ctx.fillRect(0,0,256,256);
-                    ctx.drawImage(render(image,shape,options,256,side),0,0);
+                    ctx.drawImage(render(artwork,shape,settings,256,side),0,0);
                 }else{
                     root.dartModel.drawFlight(textureContext,base,256,source);
                     ctx.drawImage(texture,0,0);
@@ -240,15 +262,38 @@
         const updateControls=()=>{
             dialog.querySelector('[data-art-pair-controls]').hidden=options.placement==='all'||options.placement==='spanAll';
             dialog.querySelector('[data-art-face-control]').hidden=options.placement!=='single';
-            const spanning = spansFold(options.placement);
+            const byFold = isByFold(), settings = editing();
+            dialog.querySelector('[data-art-fold-upload]').hidden = !byFold;
+            if (byFold) {
+                const hasSaved = sources[2 * options.pair] || sources[2 * options.pair + 1];
+                dialog.querySelector('[data-art-fold-status]').textContent = failedFolds.has(options.pair) ? p.invalid
+                    : settings?.name || (hasSaved ? p.saved : p.empty);
+            }
+            const spanning = byFold || spansFold(options.placement);
             fit.querySelector('[value="template"]').disabled=spanning;
-            if(spanning&&options.fit==='template')options.fit='contain';
-            fit.value=options.fit;
-            for(const range of dialog.querySelectorAll('input[data-art-option]'))range.disabled=options.fit==='template';
+            if (spanning && settings?.fit === 'template') settings.fit = 'contain';
+            fit.disabled = !settings;
+            fit.value = settings?.fit || 'contain';
+            rotate.disabled = !settings || settings.fit === 'template';
+            for (const range of ranges) {
+                const key = range.dataset.artOption;
+                range.value = settings?.[key] ?? range.defaultValue;
+                range.disabled = rotate.disabled;
+                dialog.querySelector('[data-art-output="'+key+'"]').textContent = range.value;
+            }
+            apply.disabled = byFold && pendingFolds.size > 0;
         };
         function artworkPatch() {
             if (options.placement === 'all') return { flightArtwork: encodeArtwork(render(image,shape,options)), flightArtworkFaces: null };
             const next = [...sources];
+            if (isByFold()) {
+                for (const [pair, draft] of folds) {
+                    for (const [sideIndex, side] of sides.entries()) {
+                        next[2 * pair + sideIndex] = encodeArtwork(render(draft.image, shape, draft, 256, side));
+                    }
+                }
+                return { flightArtwork: null, flightArtworkFaces: root.dartModel.packFlightArtworkFaces(next) };
+            }
             const applyFace = side => {
                 const artwork = encodeArtwork(render(image,shape,options,256,side));
                 const offset = sides.indexOf(side);
@@ -261,19 +306,50 @@
             return { flightArtwork:null, flightArtworkFaces:root.dartModel.packFlightArtworkFaces(next) };
         }
         dialog.querySelectorAll('[data-art-option]').forEach(control=>control.addEventListener('input',()=>{
-            const key=control.dataset.artOption;options[key]=control.type==='range'||key==='pair'?Number(control.value):control.value;
-            const output=dialog.querySelector(`[data-art-output="${key}"]`);if(output)output.textContent=control.value;
+            const key = control.dataset.artOption;
+            if (key === 'placement') {
+                options.placement = control.value;
+                if (isByFold() && !folds.size) folds.set(options.pair, newFold(image, filename));
+            } else if (key === 'pair' || key === 'side') {
+                options[key] = key === 'pair' ? Number(control.value) : control.value;
+            } else {
+                const settings = editing();
+                if (settings) settings[key] = control.type === 'range' ? Number(control.value) : control.value;
+            }
             updateControls();redraw();
         }));
-        dialog.querySelector('[data-art-rotate]').addEventListener('click',()=>{if(options.fit!=='template'){options.rotation=(options.rotation+90)%360;redraw();}});
+        rotate.addEventListener('click',()=>{
+            const settings = editing();
+            if (settings && settings.fit !== 'template') { settings.rotation = (settings.rotation + 90) % 360; redraw(); }
+        });
+        foldFile.addEventListener('change', async () => {
+            const file = foldFile.files?.[0], pair = options.pair;
+            foldFile.value = '';
+            if (!file || !isByFold()) return;
+            const request = {};
+            pendingFolds.set(pair, request);
+            failedFolds.delete(pair);
+            updateControls();
+            try {
+                const replacement = await loadArtworkFile(file);
+                if (!settled && pendingFolds.get(pair) === request) folds.set(pair, newFold(replacement, file.name));
+            } catch (_error) {
+                if (!settled && pendingFolds.get(pair) === request) failedFolds.add(pair);
+            } finally {
+                if (!settled && pendingFolds.get(pair) === request) {
+                    pendingFolds.delete(pair);
+                    updateControls();redraw();
+                }
+            }
+        });
         guides.addEventListener('change',redraw);
         return new Promise((resolve,reject)=>{
-            let settled=false;
             const finish=(value,error)=>{if(settled)return;settled=true;if(active?.dialog===dialog)active=null;dialog.close?.();dialog.remove();if(error)reject(error);else resolve(value);};
             active={dialog,finish};
             dialog.querySelector('[data-art-cancel]').addEventListener('click',()=>finish(null));
             dialog.addEventListener('cancel',event=>{event.preventDefault();finish(null);});
-            dialog.querySelector('[data-art-apply]').addEventListener('click',()=>{
+            apply.addEventListener('click',()=>{
+                if (isByFold() && pendingFolds.size) return;
                 try { finish(artworkPatch()); } catch(error) { finish(null,error); }
             });
             updateControls();redraw();if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');

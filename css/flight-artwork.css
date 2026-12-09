@@ -17,7 +17,8 @@
 .flight-artwork-controls label { display:grid;gap:7px;font-size:13px; }
 .flight-artwork-pair-controls { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
 .flight-artwork-controls [hidden] { display:none !important; }
-.flight-artwork-controls input[type=range],.flight-artwork-controls select { width:100%;min-width:0;box-sizing:border-box; }
+.flight-artwork-controls input[type=range],.flight-artwork-controls input[type=file],.flight-artwork-controls select { width:100%;min-width:0;box-sizing:border-box; }
+.flight-artwork-controls [data-art-fold-status] { overflow-wrap:anywhere; }
 .flight-artwork-controls select { min-height:40px;background:#193e53;color:#fff;border:1px solid #50798c;border-radius:6px; }
 .flight-artwork-controls .flight-artwork-guide { display:flex;align-items:center;gap:8px; }
 .flight-artwork-dialog button { min-height:40px;padding:8px 13px;border:1px solid #567d8e;border-radius:6px;background:#24455c;color:#f2fbff;cursor:pointer; }

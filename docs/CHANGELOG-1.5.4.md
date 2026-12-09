@@ -14,7 +14,7 @@ Choose one qualification route to supply the seeds in an automatic knockout draw
 
 ## Flight Artwork in Previews and Matches
 
-Apply the same image to all eight surfaces, repeat a two-wing design across all four folds or print individual surfaces. **Fill unprinted surfaces** extends artwork from a saved design while keeping existing prints. The 3D preview turns to the wing pair you just printed, including on moulded systems. The fitting outline is optional, and saved artwork refreshes the preview and match board as soon as the texture loads.
+Choose **Different artwork on each fold** to upload and fit four separate images in one editor window. Each design spans the two wing surfaces that form its fold and keeps its own fit, zoom, position and rotation while you edit. You can also repeat the same design across all the folds or print individual surfaces. **Fill unprinted surfaces** extends artwork from a saved design while keeping existing prints. Saved artwork refreshes the preview and match board as soon as the texture loads.
 
 ## Two More Barrel Noses
 
