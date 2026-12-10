@@ -581,6 +581,21 @@ function getTournamentEditorParticipants(tournament, candidates, referenceDate =
     return getTournamentEditorEntry(tournament, candidates, referenceDate, options).participants;
 }
 
+function getTournamentEditorSpreadSlot(index, bits) {
+    let slot = 0;
+    for (let bit = 0; bit < bits; bit++) slot = slot * 2 + ((index >> bit) & 1);
+    return slot;
+}
+
+function getTournamentEditorPairSeedOrder(pairCount) {
+    // Mirrored tiers place seeds 1 and 4 in one half, and 2 and 3 in the other.
+    let order = [0];
+    for (let size = 2; size <= pairCount; size *= 2) {
+        order = order.flatMap(index => [index, size - 1 - index]);
+    }
+    return order;
+}
+
 function buildTournamentEditorSeededDraw(entrants, size, seeds, splitOpening = false) {
     const seedSet = new Set(seeds);
     const remaining = entrants.filter(candidate => !seedSet.has(candidate));
@@ -598,11 +613,8 @@ function buildTournamentEditorSeededDraw(entrants, size, seeds, splitOpening = f
         while (opponents.length) pairs.push([opponents.shift(), opponents.shift()]);
     }
     const draw = Array.from({ length: size }, () => ({ name: '(BYE)', isBye: true, country: 'Brak', ovr: 0, overall: 0 }));
-    const bits = Math.log2(size / 2);
-    pairs.forEach((pair, index) => {
-        let slot = 0;
-        for (let bit = 0; bit < bits; bit++) slot = slot * 2 + ((index >> bit) & 1);
-        pair.forEach((candidate, side) => { if (candidate) draw[slot * 2 + side] = candidate; });
+    getTournamentEditorPairSeedOrder(size / 2).forEach((index, slot) => {
+        pairs[index]?.forEach((candidate, side) => { if (candidate) draw[slot * 2 + side] = candidate; });
     });
     return draw;
 }
@@ -624,9 +636,7 @@ function buildTournamentEditorDraw(tournament, participants, seeds = []) {
     // Even with many empty places, two actual players survive to the final.
     const bits = Math.log2(size);
     shuffled.slice(0, size).forEach((candidate, index) => {
-        let slot = 0;
-        for (let bit = 0; bit < bits; bit++) slot = slot * 2 + ((index >> bit) & 1);
-        draw[slot] = candidate;
+        draw[getTournamentEditorSpreadSlot(index, bits)] = candidate;
     });
     return draw;
 }

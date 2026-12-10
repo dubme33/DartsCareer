@@ -458,6 +458,33 @@ function repairWorldChampionshipOpeningDraw(bracket, tournament, round) {
     return true;
 }
 
+function repairTournamentEditorOpeningDraw(tournament, bracket, round) {
+    const seedKeys = tournament?.bracketSeedPlayerKeys;
+    if (tournament?.editorQualification?.mode !== 'custom' || tournament.completed || currentMatch
+        || tournament.editorStructure?.draw === 'manual' || !Array.isArray(seedKeys) || seedKeys.length < 3
+        || !Array.isArray(bracket) || bracket.length !== round || seedKeys.length > round / 2
+        || typeof getTournamentEditorPairSeedOrder !== 'function') return false;
+    const size = typeof getCareerTourFieldSize === 'function' ? getCareerTourFieldSize(tournament) : Number(tournament.editorFieldSize) || 32;
+    if (round !== size || !Number.isInteger(Math.log2(round / 2))) return false;
+    const histories = [typeof tournamentMatchHistory !== 'undefined' ? tournamentMatchHistory : null, tournament.matchHistory];
+    if (histories.some(history => Array.isArray(history) ? history.length : history?.blocks?.length)
+        || Object.keys(tournament.spectatedMatchResults || {}).length
+        || String(tournament.historyLogs || '').trim() || String(lastTournamentResults || '').trim()) return false;
+
+    // Recognise the old slot order from the original seed list, then move whole
+    // opening matches. This preserves the opponents and BYEs already drawn.
+    const bits = Math.log2(round / 2);
+    const oldSlot = index => 2 * getTournamentEditorSpreadSlot(index, bits);
+    if (!seedKeys.every((key, index) => key && getTournamentSeedPlayerKey(bracket[oldSlot(index)]) === key)) return false;
+    const draw = getTournamentEditorPairSeedOrder(round / 2).flatMap(index => {
+        const slot = oldSlot(index);
+        return [bracket[slot], bracket[slot + 1]];
+    });
+    bracket.splice(0, bracket.length, ...draw);
+    currentRoundHTML = '';
+    return true;
+}
+
 function getTournamentSeedCount(tournament) {
     if (tournament?.editorQualification?.mode === 'custom')
         return tournament.editorQualification.routes?.find(route => route.seeded === true)?.places ?? 0;
@@ -792,6 +819,7 @@ function skipActiveTournament() {
             if (tournamentBracket?.length > 1 && !nativeWomensWorldMatchplay && !activeTournament?.qSchoolStage && !(typeof isWorldYouthTournament === 'function' && isWorldYouthTournament(activeTournament)) && typeof repairInjuredTournamentBracket === 'function') {
                 tournamentBracket = repairInjuredTournamentBracket(tournamentBracket);
             }
+            if (!nativeWomensSeries) repairTournamentEditorOpeningDraw(activeTournament, tournamentBracket, tournamentRound);
             if (tournamentBracket?.length && closeEmptyEditorTournament({ preservePlayedRounds: true })) return true;
             // --- ZABEZPIECZENIE: Jeśli turniej już trwa (drabinka jest wygenerowana), to tylko ją pokazujemy i kontynuujemy grę! ---
             if (tournamentBracket && tournamentBracket.length > 1) {

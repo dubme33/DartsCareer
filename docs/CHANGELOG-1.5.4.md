@@ -12,6 +12,8 @@ Choose a colour for each of the nine barrel sections. Apply colours to the surfa
 
 Choose one qualification route to supply the seeds in an automatic knockout draw. For example, seed the top 16 from the main Order of Merit and draw their opponents from the European Tour ranking. If a player qualifies through both routes, the seeded route takes priority and the other route rolls down to the next eligible player. Seed numbers appear in the bracket and on the match scoreboard.
 
+Fixed the ordering of seeded matches. Seeds 1 and 4 are in separate quarters of the top half, and seeds 2 and 3 are in separate quarters of the bottom half. Opening draws saved before any match was played receive the corrected positions and keep their original opponents.
+
 ## Flight Artwork in Previews and Matches
 
 Choose **Different artwork on each fold** to upload and fit four separate images in one editor window. Each design spans the two wing surfaces that form its fold and keeps its own fit, zoom, position and rotation while you edit. You can also repeat the same design across all the folds or print individual surfaces. **Fill unprinted surfaces** extends artwork from a saved design while keeping existing prints. Saved artwork refreshes the preview and match board as soon as the texture loads.
